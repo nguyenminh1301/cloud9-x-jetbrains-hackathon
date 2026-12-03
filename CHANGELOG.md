@@ -9,3 +9,4 @@
 - Repository checks (`scripts/check_repository.py`, `scripts/check_git.py`) and the CI and PR Lint workflows that run them; the repository check fails when GRID data or anything derived from it is about to be committed.
 - The implementation plan for the data foundation (`docs/superpowers/plans/2026-12-03-data-foundation-plan.md`): backend scaffold, GRID ingest into DuckDB, inferred player roles, as-of champion pool profiles and a read-only profile API.
 - The Python backend scaffold in `backend/` (uv project, `planner` command, data-directory and database-path configuration) and a CI job that runs its tests on Linux and Windows.
+- The DuckDB schema and a loader that reads the LoL rows of the metadata CSVs (series, games, teams, players, champions, active rosters) into it, with test helpers that write hand-made metadata fixtures.
