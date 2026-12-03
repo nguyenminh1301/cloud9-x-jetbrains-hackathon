@@ -26,9 +26,14 @@ def _setup(args: argparse.Namespace) -> int:
     return 0
 
 
-def _not_implemented(_args: argparse.Namespace) -> int:
-    print("not implemented yet", file=sys.stderr)
-    return 2
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from planner.api.app import create_app
+
+    db_path = Path(args.db) if args.db else default_db_path()
+    uvicorn.run(create_app(db_path), host=args.host, port=args.port)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -40,7 +45,10 @@ def main(argv: list[str] | None = None) -> int:
     setup.add_argument("--workers", type=int, default=None, help="parallel feed readers (default: CPU count)")
     setup.set_defaults(handler=_setup)
     serve = subparsers.add_parser("serve", help="serve the read-only profile API")
-    serve.set_defaults(handler=_not_implemented)
+    serve.add_argument("--db", help="database path (default: PLANNER_DB or .cache/planner.duckdb)")
+    serve.add_argument("--host", default="127.0.0.1", help="address to listen on (default: 127.0.0.1)")
+    serve.add_argument("--port", type=int, default=8000, help="port to listen on (default: 8000)")
+    serve.set_defaults(handler=_serve)
     args = parser.parse_args(argv)
     return args.handler(args)
 

@@ -30,6 +30,8 @@ uv run planner setup
 It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
 Player roles are not in the data, so they are inferred during the build; see [docs/decisions/0001-infer-player-roles.md](docs/decisions/0001-infer-player-roles.md).
 
+Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.0.1:8000/docs, or request `/api/teams`, `/api/teams/{team_id}/pool` and `/api/teams/{team_id}/bans`.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
