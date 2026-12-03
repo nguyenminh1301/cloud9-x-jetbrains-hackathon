@@ -15,3 +15,4 @@
 - The `planner setup` command, which builds `.cache/planner.duckdb` from the data clone in parallel, writes it atomically, records in-series champion repeats and incomplete drafts as ingest notes, and prints a build report; checks on the full data set run with `pytest -m real_data`.
 - The `tzdata` package on Windows, which has no system time-zone database, so DuckDB timestamps load there too.
 - As-of champion pool profiles: per team and role, per player, and ban tendencies by and against a team, counting only valid games before a chosen moment and weighting them by age and patch, with a smoothed win rate; the named SQL behind them lives in `backend/src/planner/sql/`.
+- The `planner serve` command and a read-only HTTP API (`/api/health`, `/api/teams`, `/api/teams/{team_id}/pool`, `/api/teams/{team_id}/bans`) that returns team pools and ban tendencies as of a chosen moment, with league, patch and start-date filters.
