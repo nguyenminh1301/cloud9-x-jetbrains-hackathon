@@ -63,7 +63,9 @@ def main():
         except UnicodeDecodeError:
             errors.append(f"Expected UTF-8: {name}")
             continue
-        if b"\r" in raw or not raw.endswith(b"\n"):
+        # IDE project files under .idea/ are rewritten by the IDE without a final newline; only line endings apply.
+        needs_final_newline = not name.startswith(".idea/")
+        if b"\r" in raw or (needs_final_newline and not raw.endswith(b"\n")):
             errors.append(f"Use LF line endings and a final newline: {name}")
         if path.suffix != ".md" and any(line.rstrip() != line for line in text.splitlines()):
             errors.append(f"Trailing whitespace: {name}")
