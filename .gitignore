@@ -1,0 +1,46 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# GRID hackathon data: licensed for this hackathon only, never commit (see .agents/rules/base.md §3)
+data/
+.cache/
+*.zst
+*.jsonl
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.joblib
+*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node.js / Vite
+node_modules/
+dist/
+*.tsbuildinfo
+
+# JetBrains: keep shared project settings, drop per-user state
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dataSources.local.xml
+.idea/dataSources/
+.idea/**/tasks.xml
+.idea/**/dictionaries/
+
+# Local files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local agent scratch files
+.worktrees/
