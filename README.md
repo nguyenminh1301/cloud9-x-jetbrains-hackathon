@@ -8,13 +8,27 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 
 ## Status
 
-Design approved; the Python backend scaffold with data-directory configuration and a CI job exists, and the data ingest is next.
+Design approved. The data ingest is in place: one command builds a local DuckDB database from the GRID data. Champion pool profiles and the profile API are next.
 The design is in [docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md](docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md).
 
 ## Data
 
 The app reads the official hackathon GRID data from your own clone of the data repository, set with `STL_DATA_DIR` (see [.env.example](.env.example)).
 The data is licensed for the hackathon only, so it is never bundled with or committed to this repository.
+
+## Run it
+
+Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 when needed) and a clone of the hackathon data repository.
+
+```bash
+git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
+cd backend
+uv run planner setup
+```
+
+`planner setup` reads the data from `--data <path>`, from `STL_DATA_DIR`, or from `../stl-hackathon-2026-grid-starter` next to this repository.
+It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
+Player roles are not in the data, so they are inferred during the build; see [docs/decisions/0001-infer-player-roles.md](docs/decisions/0001-infer-player-roles.md).
 
 ## Contributing
 
