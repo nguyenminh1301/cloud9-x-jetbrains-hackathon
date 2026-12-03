@@ -8,7 +8,6 @@ that were rolled back or abandoned are dropped by keeping only those game IDs.
 from __future__ import annotations
 
 import json
-from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -102,13 +101,15 @@ class _Session:
         if event.get("includesFullState") and event.get("seriesState"):
             self.final_state = event["seriesState"]
         actor = event.get("actor") or {}
-        if actor.get("type") != "player" or self.current_game is None:
+        game_id = self.current_game
+        player_id: str = actor.get("id") or ""
+        if actor.get("type") != "player" or game_id is None or not player_id:
             return
         state = actor.get("state") or {}
-        team_id = state.get("teamId")
+        team_id: str = state.get("teamId") or ""
         if not team_id:
             return
-        player = self.players.setdefault((self.current_game, actor["id"]), _PlayerState(team_id))
+        player = self.players.setdefault((game_id, player_id), _PlayerState(team_id))
         target = event.get("target") or {}
         target_name = (target.get("state") or {}).get("name") or target.get("id") or ""
         if kind == "player-purchased-item" and target_name in SUPPORT_ITEMS:
@@ -120,12 +121,13 @@ class _Session:
             return
         if kind in OBJECTIVE_TYPES:
             self.objectives.append(
-                ObjectiveEvent(self.current_game, team_id, actor["id"], kind, target_name, game_time)
+                ObjectiveEvent(game_id, team_id, player_id, kind, target_name, game_time)
             )
-        position = (state.get("game") or {}).get("position")
+        position = (state.get("game") or {}).get("position") or {}
         low, high = EARLY_WINDOW_S
         if (
-            position
+            "x" in position
+            and "y" in position
             and low <= game_time <= high
             and len(player.early_positions) < MAX_EARLY_POSITIONS
         ):
@@ -195,7 +197,6 @@ def _map_size(games: list[dict[str, Any]]) -> float:
 def read_feed(path: Path) -> list[SessionResult]:
     """Read one ``.jsonl.zst`` feed and return one result per feed session, numbered from 1."""
     sessions: list[_Session] = []
-    current: _Session | None = None
     with zstandard.open(path, "rt", encoding="utf-8") as stream:
         for line in stream:
             if not line.strip():
@@ -203,10 +204,9 @@ def read_feed(path: Path) -> list[SessionResult]:
             envelope = json.loads(line)
             occurred_at = parse_time(envelope["occurredAt"])
             for event in envelope.get("events") or []:
-                if event.get("type") == "grid-started-feed" or current is None:
-                    current = _Session(len(sessions) + 1)
-                    sessions.append(current)
-                    if event.get("type") == "grid-started-feed":
-                        continue
-                current.handle(event, occurred_at)
+                starts_session = event.get("type") == "grid-started-feed"
+                if starts_session or not sessions:
+                    sessions.append(_Session(len(sessions) + 1))
+                if not starts_session:
+                    sessions[-1].handle(event, occurred_at)
     return [s.result() for s in sessions]
