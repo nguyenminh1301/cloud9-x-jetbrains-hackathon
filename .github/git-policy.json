@@ -1,0 +1,28 @@
+{
+  "types": [
+    "feat",
+    "fix",
+    "refactor",
+    "test",
+    "chore",
+    "docs",
+    "perf",
+    "ci"
+  ],
+  "branch_types": [
+    "feat",
+    "fix",
+    "chore"
+  ],
+  "scopes": [
+    "ingest",
+    "engine",
+    "llm",
+    "api",
+    "web",
+    "deps",
+    "common",
+    "ci"
+  ],
+  "max_subject_length": 80
+}
