@@ -1,8 +1,11 @@
 """Helpers that write small hand-made GRID-shaped fixtures into a temporary directory."""
 
 import csv
+import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
+
+import zstandard
 
 SERIES_COLUMNS = ["series_id", "event", "stage", "scheduled_start", "teams", "file"]
 GAMES_COLUMNS = [
@@ -64,3 +67,132 @@ def write_meta(
     _write_csv(meta / "teams.csv", TEAMS_COLUMNS, teams, "lol")
     _write_csv(meta / "players.csv", PLAYERS_COLUMNS, players, "lol")
     _write_csv(meta / "characters.csv", CHAMPIONS_COLUMNS, champions, "lol")
+
+
+# --- Hand-made GRID feeds ---------------------------------------------------------------------
+# Only the fields the feed reader uses are written; every id and name below is invented.
+
+DRAFT_PATTERN = "bbbbbbppppppbbbbpppp"
+
+
+def envelope(seq: int, occurred_at: str, events: list[dict]) -> dict:
+    return {"id": f"env-{seq}", "occurredAt": occurred_at, "sequenceNumber": seq, "events": events}
+
+
+def feed_started() -> dict:
+    return {"type": "grid-started-feed"}
+
+
+def feed_ended() -> dict:
+    return {"type": "grid-ended-feed"}
+
+
+def started_game(game_id: str) -> dict:
+    return {"type": "series-started-game", "target": {"type": "game", "id": game_id}}
+
+
+def rolled_back_game(game_id: str) -> dict:
+    return {"type": "series-!started-game", "target": {"type": "game", "id": game_id}}
+
+
+def clock_started(game_id: str) -> dict:
+    return {
+        "type": "game-started-gameClock",
+        "actor": {"type": "game", "id": game_id},
+        "target": {"type": "gameClock", "id": game_id},
+    }
+
+
+def _player_actor(player_id: str, team_id: str, pos: tuple[float, float] | None) -> dict:
+    game: dict = {"id": f"state-{player_id}"}
+    if pos is not None:
+        game["position"] = {"x": pos[0], "y": pos[1]}
+    return {"type": "player", "id": player_id, "state": {"id": player_id, "teamId": team_id, "game": game}}
+
+
+def purchase(player_id: str, team_id: str, item: str, pos: tuple[float, float] | None = None) -> dict:
+    return {
+        "type": "player-purchased-item",
+        "actor": _player_actor(player_id, team_id, pos),
+        "target": {"type": "item", "id": f"item-{item}", "state": {"name": item}},
+    }
+
+
+def npc_kill(tier: str, player_id: str, team_id: str, name: str, pos: tuple[float, float] | None = None) -> dict:
+    return {
+        "type": f"player-killed-{tier}TierNPC",
+        "actor": _player_actor(player_id, team_id, pos),
+        "target": {"type": "npc", "id": f"npc-{name}", "state": {"name": name}},
+    }
+
+
+def player_seen(player_id: str, team_id: str, pos: tuple[float, float]) -> dict:
+    """Any player-actor event that carries a position (a kill on another player here)."""
+    return {
+        "type": "player-killed-player",
+        "actor": _player_actor(player_id, team_id, pos),
+        "target": {"type": "player", "id": "someone-else"},
+    }
+
+
+def draft(game_id: str, blue: str, red: str, champions: list[str]) -> list[dict]:
+    """20 draft actions in the standard order; champions[i] goes to action i (blue drafts first)."""
+    actions = []
+    for i, (kind, champion) in enumerate(zip(DRAFT_PATTERN, champions), start=1):
+        team = blue if i % 2 == 1 else red
+        actions.append(
+            {
+                "id": f"{game_id}-d{i}",
+                "sequenceNumber": i,
+                "type": "ban" if kind == "b" else "pick",
+                "drafter": {"id": team, "type": "team"},
+                "draftable": {"id": champion, "type": "character", "name": f"Champion {champion}"},
+            }
+        )
+    return actions
+
+
+def box_score(team_id: str, players: dict[str, tuple[int, int]]) -> dict:
+    """A team in the final game state; players maps player id to (lane minions, jungle monsters) killed."""
+    return {
+        "id": team_id,
+        "players": [
+            {
+                "id": player_id,
+                "unitKills": [
+                    {"unitName": "minion", "count": minions},
+                    {"unitName": "neutralMinion", "count": monsters},
+                ],
+            }
+            for player_id, (minions, monsters) in players.items()
+        ],
+    }
+
+
+def game_state(
+    game_id: str, draft_actions: list[dict], size: float = 15000.0, teams: list[dict] | None = None
+) -> dict:
+    return {
+        "id": game_id,
+        "map": {"name": "Summoner's Rift", "bounds": {"min": {"x": 0, "y": 0}, "max": {"x": size, "y": size}}},
+        "draftActions": draft_actions,
+        "teams": teams or [],
+    }
+
+
+def final_state(series_id: str, games: list[dict], valid: bool = True, fmt: str = "best-of-3") -> dict:
+    return {
+        "type": "series-ended-series",
+        "includesFullState": True,
+        "seriesState": {"id": series_id, "format": fmt, "valid": valid, "games": games},
+    }
+
+
+def write_feed(path: Path, sessions: list[list[dict]]) -> Path:
+    """Write envelopes as zstd-compressed JSON lines; sessions are concatenated in order."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zstandard.open(path, "wt", encoding="utf-8") as stream:
+        for session in sessions:
+            for env in session:
+                stream.write(json.dumps(env) + "\n")
+    return path

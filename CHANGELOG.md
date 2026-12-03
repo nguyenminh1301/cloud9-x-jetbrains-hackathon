@@ -10,3 +10,4 @@
 - The implementation plan for the data foundation (`docs/superpowers/plans/2026-12-03-data-foundation-plan.md`): backend scaffold, GRID ingest into DuckDB, inferred player roles, as-of champion pool profiles and a read-only profile API.
 - The Python backend scaffold in `backend/` (uv project, `planner` command, data-directory and database-path configuration) and a CI job that runs its tests on Linux and Windows.
 - The DuckDB schema and a loader that reads the LoL rows of the metadata CSVs (series, games, teams, players, champions, active rosters) into it, with test helpers that write hand-made metadata fixtures.
+- A streaming reader for GRID League of Legends feeds that splits feed sessions, keeps only games that were actually played, and extracts draft actions in order, objective kills with game time, and per-player role signals (support item, scuttle crabs, early positions, end-of-game minion and monster kills).
