@@ -13,3 +13,4 @@
 - A streaming reader for GRID League of Legends feeds that splits feed sessions, keeps only games that were actually played, and extracts draft actions in order, objective kills with game time, and per-player role signals (support item, scuttle crabs, early positions, end-of-game minion and monster kills).
 - Player role inference: GRID leaves player roles empty, so each player's role is detected per game from box-score kills, the support item and early lane positions, then taken as their most common role within a team, with roster order only as a last resort.
 - The `planner setup` command, which builds `.cache/planner.duckdb` from the data clone in parallel, writes it atomically, records in-series champion repeats and incomplete drafts as ingest notes, and prints a build report; checks on the full data set run with `pytest -m real_data`.
+- The `tzdata` package on Windows, which has no system time-zone database, so DuckDB timestamps load there too.
