@@ -1,0 +1,32 @@
+[project]
+name = "planner"
+version = "0.1.0"
+description = "Data foundation and API for the Fearless Series Planner"
+authors = [
+    { name = "Nguyen Quang Minh", email = "nguyenminh1301.dev@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "fastapi>=0.165.1",
+    "pydantic>=2.14.4",
+    "uvicorn[standard]>=0.55.0",
+    "zstandard>=0.25.0",
+]
+
+[project.scripts]
+planner = "planner.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+markers = ["real_data: needs STL_DATA_DIR"]
+addopts = "-m 'not real_data'"

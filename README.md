@@ -8,7 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 
 ## Status
 
-Design approved; implementation has not started.
+Design approved; the Python backend scaffold with data-directory configuration and a CI job exists, and the data ingest is next.
 The design is in [docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md](docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md).
 
 ## Data
