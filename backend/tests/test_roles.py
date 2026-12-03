@@ -46,6 +46,16 @@ def test_box_score_beats_support_item():
     assert detect_game_roles(sigs, SIZE) == {f"p-{role}": role for role in ROLES}
 
 
+def test_jungler_with_fewer_minions_than_support_is_still_jungle():
+    sigs = [
+        PlayerGameSignals("g1", "t1", f"p-{r}", False, 0, (SPOTS[r],),
+                          minion_kills={"top": 250, "jungle": 22, "mid": 260, "bot": 280, "support": 37}[r],
+                          neutral_kills={"jungle": 210, "top": 24}.get(r, 3))
+        for r in ROLES
+    ]
+    assert detect_game_roles(sigs, SIZE) == {f"p-{role}": role for role in ROLES}
+
+
 def test_detect_returns_none_without_unique_support_item():
     no_support = [signals("g1", f"p-{r}", r, support_item=False) for r in ROLES]
     two_supports = [signals("g1", f"p-{r}", r, support_item=r in ("bot", "support")) for r in ROLES]
