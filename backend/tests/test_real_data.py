@@ -77,3 +77,29 @@ def test_model_beats_popularity_baseline(real_build):
     assert report.test_games > 0
     assert report.model["all"].top5 > report.baseline["all"].top5
     assert report.seconds < 600
+
+
+def test_plan_is_fast_enough_on_a_real_bo5(real_build):
+    from planner.rules import PRESETS, GameDraft, PlayedAction
+    from planner.simulator import SeriesState, plan_for
+
+    _, _, con = real_build
+    series_id = con.execute(
+        "SELECT g.series_id FROM games AS g JOIN series AS s USING (series_id) "
+        "WHERE g.valid AND s.format = 'best-of-5' AND g.game_number = 2 ORDER BY g.started_at DESC LIMIT 1"
+    ).fetchone()[0]
+    game_id, blue, red, first, winner, started = con.execute(
+        "SELECT game_id, blue_team_id, red_team_id, first_team_id, winner_team_id, started_at "
+        "FROM games WHERE series_id = ? AND game_number = 1",
+        [series_id],
+    ).fetchone()
+    actions = tuple(
+        PlayedAction(a, t, c)
+        for a, t, c in con.execute(
+            "SELECT action, team_id, champion_id FROM draft_actions WHERE game_id = ? ORDER BY seq", [game_id]
+        ).fetchall()
+    )
+    state = SeriesState(5, PRESETS["hard"], blue, red, (GameDraft(1, blue, red, first, actions),), (winner,))
+    result = plan_for(con, state, started)
+    assert result.seconds < 2.0
+    assert result.recommendations
