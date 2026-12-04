@@ -22,7 +22,7 @@ description: Always active. Sets communication, scope, data-licence boundaries a
 - Apply `naming.md` to every tracked name and explanation; do not make committed artifacts depend on private task context.
 - Inspect applicable rules, current files and Git state; preserve unrelated user changes.
 - Adapt imported conventions to the current manifests and source; do not inherit another project's commands, architecture or tooling.
-- Use the main checkout, never Git worktrees.
+- Work in the main checkout, or in a Git worktree under `.worktrees/` as described in `git_workflow.md`.
 - Load `git_workflow.md` before branches, commits or PRs.
 - Use one agent unless delegation is explicitly requested.
 - For small, clear documentation/configuration edits, proceed directly without separate design approval or application-test ceremony.

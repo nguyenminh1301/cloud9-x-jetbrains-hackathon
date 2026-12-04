@@ -11,6 +11,11 @@ class HealthOut(BaseModel):
     database: bool
 
 
+class ChampionOut(BaseModel):
+    champion_id: str
+    name: str
+
+
 class TeamOut(BaseModel):
     team_id: str
     name: str
@@ -68,6 +73,35 @@ class ActionIn(BaseModel):
     action: Literal["ban", "pick"]
     team_id: str
     champion_id: str
+
+
+class SeriesSummaryOut(BaseModel):
+    series_id: str
+    league: str | None
+    event: str | None
+    started_at: datetime
+    best_of: int
+    team_a: str
+    team_a_name: str
+    team_b: str
+    team_b_name: str
+    wins_a: int
+    wins_b: int
+
+
+class ReplayGameOut(BaseModel):
+    game_number: int
+    blue_team_id: str
+    red_team_id: str
+    first_team_id: str
+    winner_team_id: str
+    actions: list[ActionIn]
+
+
+class SeriesDetailOut(BaseModel):
+    summary: SeriesSummaryOut
+    as_of: datetime
+    games: list[ReplayGameOut]
 
 
 class GameIn(BaseModel):

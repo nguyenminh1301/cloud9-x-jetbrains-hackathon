@@ -168,10 +168,12 @@ This is guidance, not a failing check.
 
 ## Git worktrees
 
-Never create, use or keep a Git worktree for implementation work in this repository.
-All work happens in the main checkout.
-`.worktrees/` is Git-ignored for this reason; a directory found there is leftover state, not a place to work from.
-Verify that any leftover checkout is clean and pushed before removing it.
+Worktrees are allowed for parallel agent work.
+Create them only under the Git-ignored `.worktrees/` directory.
+Cut each worktree's branch from an up-to-date `develop` and name it by the branch rules above.
+The main checkout stays the integration point, so merges and pushes to `develop` happen from there.
+Never let two worktrees write the same files.
+Remove a worktree with `git worktree remove` once its branch is merged or abandoned, after checking that it is clean and pushed.
 
 ## Direct pushes to main
 
