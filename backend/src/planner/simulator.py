@@ -71,9 +71,34 @@ class SeriesState:
     winners: tuple[str, ...] = ()
     current: GameDraft | None = None
 
+    def __post_init__(self) -> None:
+        teams = {self.us, self.them}
+        if len(self.winners) != len(self.previous):
+            raise ValueError("each previous game needs exactly one winner")
+        if any(winner not in teams for winner in self.winners):
+            raise ValueError("every winner must be one of the two teams")
+        games = (*self.previous, *((self.current,) if self.current else ()))
+        for game in games:
+            if game.first_team_id not in teams:
+                raise ValueError(f"game {game.game_number} names an unknown team as first drafter")
+            for action in game.actions:
+                if action.team_id not in teams:
+                    raise ValueError(f"draft action by unknown team {action.team_id}")
+        if self.current and self.current.game_number != self.current_number:
+            raise ValueError(f"the current game must be game {self.current_number}")
+
     @property
     def current_number(self) -> int:
         return len(self.previous) + 1
+
+    @property
+    def draft_complete(self) -> bool:
+        return self.current is not None and len(self.current.actions) >= len(STANDARD_ORDER)
+
+    @property
+    def open_game(self) -> int:
+        """The first game whose draft can still change: the next one when the current draft is finished."""
+        return self.current_number + 1 if self.draft_complete else self.current_number
 
 
 @dataclass(frozen=True)
@@ -134,13 +159,14 @@ def locked_for(
     return set(picks.get(side, ()))
 
 
-def _weighted_choice(rng: random.Random, options: list[str], weights: list[float]) -> str | None:
+def _weighted_choice(u: float, options: list[str], weights: list[float]) -> str | None:
+    """Pick with probability proportional to weight, driven by one uniform number ``u`` in [0, 1)."""
     if not options:
         return None
     total = sum(weights)
     if total <= 0:
-        return options[rng.randrange(len(options))]
-    point = rng.random() * total
+        return options[min(int(u * len(options)), len(options) - 1)]
+    point = u * total
     for option, weight in zip(options, weights):
         point -= weight
         if point <= 0:
@@ -154,7 +180,11 @@ class _Playout:
     def __init__(self, state: SeriesState, us: SimTeam, them: SimTeam, seed: int, candidate: Candidate | None):
         self.state = state
         self.teams: dict[Side, SimTeam] = {"us": us, "them": them}
-        self.rng = random.Random(seed)
+        # Common random numbers: every (game, step) has its own uniform, drawn up front, so a candidate that
+        # skips or adds a draw cannot shift the draws of later steps and games.
+        rng = random.Random(seed)
+        steps = len(STANDARD_ORDER) + 1
+        self.uniforms = {g: [rng.random() for _ in range(steps)] for g in range(state.current_number, state.best_of + 1)}
         self.candidate = candidate
         self.picks: dict[Side, list[str]] = {"us": [], "them": []}
         self.side_of: dict[str, Side] = {state.us: "us", state.them: "them"}
@@ -167,67 +197,77 @@ class _Playout:
         return locked_for(self.state.preset, self.state.best_of, self.picks, side, game_number)
 
     def play_game(self, game_number: int, known: GameDraft | None) -> dict[tuple[str, str], float]:
+        """Play one game; each role's avail is frozen when its team picks for it (later bans cannot touch it)."""
         state = self.state
+        uniforms = self.uniforms[game_number]
         if known is not None:
-            first: Side = self.side_of.get(known.first_team_id, "us")
+            first: Side = self.side_of[known.first_team_id]
             actions = list(known.actions)
         else:
-            first = "us" if self.rng.random() < 0.5 else "them"
+            first = "us" if uniforms[-1] < 0.5 else "them"
             actions = []
         second: Side = "them" if first == "us" else "us"
         locked = {side: self.locked(side, game_number) for side in ("us", "them")}
-        used: set[str] = set()
-        bans: set[str] = set()
-        picked: dict[Side, dict[str, str]] = {"us": {}, "them": {}}
-        for action in actions:
-            side = self.side_of.get(action.team_id, "us")
-            used.add(action.champion_id)
-            if action.action == "ban":
-                bans.add(action.champion_id)
-            else:
-                role = self.teams[side].best_role(action.champion_id, [r for r in ROLES if r not in picked[side]])
-                picked[side][role or next(r for r in ROLES if r not in picked[side])] = action.champion_id
-        is_current = game_number == state.current_number
+        candidate = self.candidate
         reserved = (
-            self.candidate.champion_id
-            if self.candidate and self.candidate.kind == "save" and game_number <= state.current_number
-            else None
+            {candidate.champion_id}
+            if candidate and candidate.kind == "save" and game_number <= state.open_game
+            else set()
         )
-        forced = self.candidate if (self.candidate and is_current and self.candidate.kind in ("ban", "take")) else None
-        for step in STANDARD_ORDER[len(actions):]:
+        forced = candidate if (candidate and game_number == state.current_number and candidate.kind in ("ban", "take")) else None
+        used: set[str] = set()
+        picked: dict[Side, dict[str, str]] = {"us": {}, "them": {}}
+        values: dict[tuple[str, str], float] = {}
+
+        def record(side: Side, role: str, champion: str | None) -> None:
+            unavailable = locked[side] | used | (reserved if side == "us" else set())
+            values[(side, role)] = avail_for(self.teams[side], role, unavailable)
+            picked[side][role] = champion or ""
+            if champion:
+                used.add(champion)
+
+        for action in actions:
+            side = self.side_of[action.team_id]
+            if action.action == "ban":
+                used.add(action.champion_id)
+                continue
+            open_roles = [r for r in ROLES if r not in picked[side]]
+            if open_roles:
+                record(side, self.teams[side].best_role(action.champion_id, open_roles) or open_roles[0], action.champion_id)
+        for index in range(len(actions), len(STANDARD_ORDER)):
+            step = STANDARD_ORDER[index]
             side = first if step.drafter == "first" else second
             other: Side = "them" if side == "us" else "us"
+            u = uniforms[index]
             if step.action == "ban":
-                choice = self._ban(side, other, used, locked, forced)
+                choice = self._ban(side, other, used, locked, picked, forced, u)
                 if forced and forced.kind == "ban" and choice == forced.champion_id:
                     forced = None
                 if choice:
                     used.add(choice)
-                    bans.add(choice)
             else:
-                choice, role = self._pick(side, picked[side], used, locked[side], reserved, forced)
+                choice, role = self._pick(side, picked[side], used, locked[side], reserved if side == "us" else set(), forced, u)
                 if forced and forced.kind == "take" and choice == forced.champion_id:
                     forced = None
                 if role:
-                    picked[side][role] = choice or ""
-                if choice:
-                    used.add(choice)
-        values = {}
+                    record(side, role, choice)
         for side in ("us", "them"):
-            unavailable = locked[side] | bans
             for role in ROLES:
-                values[(side, role)] = avail_for(self.teams[side], role, unavailable)
+                if (side, role) not in values:
+                    values[(side, role)] = avail_for(self.teams[side], role, locked[side] | used)
         for side in ("us", "them"):
             self.picks[side].extend(c for c in picked[side].values() if c)
         return values
 
-    def _ban(self, side: Side, other: Side, used: set[str], locked: dict, forced: Candidate | None) -> str | None:
+    def _ban(
+        self, side: Side, other: Side, used: set[str], locked: dict, picked: dict, forced: Candidate | None, u: float
+    ) -> str | None:
         enemy = self.teams[other]
         if side == "us":
             if forced and forced.kind == "ban" and forced.champion_id not in used:
                 return forced.champion_id
             best: tuple[float, str] | None = None
-            for role in ROLES:
+            for role in (r for r in ROLES if r not in picked[other]):
                 for champion, value in enemy.ranked.get(role, ()):
                     if champion in used or champion in locked[other]:
                         continue
@@ -241,11 +281,11 @@ class _Playout:
             if champion not in used and champion not in both_locked:
                 options.append(champion)
                 weights.append(weight)
-        return _weighted_choice(self.rng, options, weights)
+        return _weighted_choice(u, options, weights)
 
     def _pick(
-        self, side: Side, picked: dict[str, str], used: set[str], locked: set[str], reserved: str | None,
-        forced: Candidate | None,
+        self, side: Side, picked: dict[str, str], used: set[str], locked: set[str], reserved: set[str],
+        forced: Candidate | None, u: float,
     ) -> tuple[str | None, str | None]:
         team = self.teams[side]
         open_roles = [r for r in ROLES if r not in picked]
@@ -258,7 +298,7 @@ class _Playout:
             best: tuple[float, str, str] | None = None
             for role in open_roles:
                 for champion, value in team.ranked.get(role, ()):
-                    if champion in used or champion in locked or champion == reserved:
+                    if champion in used or champion in locked or champion in reserved:
                         continue
                     if best is None or value > best[0]:
                         best = (value, champion, role)
@@ -274,7 +314,7 @@ class _Playout:
                     seen.add(champion)
                     options.append(champion)
         weights = [team.pick_weight.get(c, 0.0) + 1e-9 for c in options]
-        choice = _weighted_choice(self.rng, options, weights)
+        choice = _weighted_choice(u, options, weights)
         if choice is None:
             return None, open_roles[0]
         return choice, team.best_role(choice, open_roles)
@@ -319,6 +359,19 @@ def _current_counts(state: SeriesState) -> dict[tuple[Side, str], int]:
     return counts
 
 
+def _open_roles(state: SeriesState, side: Side, team: SimTeam) -> list[str]:
+    """Roles a side has not filled yet in the current game, assigning its recorded picks like the playouts do."""
+    filled: list[str] = []
+    side_team = state.us if side == "us" else state.them
+    if state.current:
+        for action in state.current.actions:
+            if action.action == "pick" and action.team_id == side_team:
+                free = [r for r in ROLES if r not in filled]
+                if free:
+                    filled.append(team.best_role(action.champion_id, free) or free[0])
+    return [r for r in ROLES if r not in filled]
+
+
 def _unavailable_now(state: SeriesState, side: Side) -> set[str]:
     playout = _Playout(state, *(_EMPTY, _EMPTY), seed=0, candidate=None)
     unavailable = playout.locked(side, state.current_number)
@@ -337,18 +390,18 @@ def candidates_for(state: SeriesState, us: SimTeam, them: SimTeam) -> list[Candi
     theirs_out = _unavailable_now(state, "them")
     found: list[Candidate] = []
 
-    def top(team: SimTeam, excluded: set[str]) -> list[str]:
+    def top(team: SimTeam, excluded: set[str], roles: Iterable[str] = ROLES) -> list[str]:
         best: dict[str, float] = {}
-        for role in ROLES:
+        for role in roles:
             for champion, value in team.ranked.get(role, ()):
                 if champion not in excluded:
                     best[champion] = max(best.get(champion, 0.0), value)
         return [c for c, _ in sorted(best.items(), key=lambda item: (-item[1], item[0]))[:TOP_CANDIDATES]]
 
-    def threats(team: SimTeam, excluded: set[str]) -> list[str]:
-        """Champions whose ban costs the team the most avail in their best role; comfort breaks ties."""
+    def threats(team: SimTeam, excluded: set[str], roles: Iterable[str]) -> list[str]:
+        """Champions whose ban costs the team the most avail in an open role; comfort breaks ties."""
         drop: dict[str, tuple[float, float]] = {}
-        for role in ROLES:
+        for role in roles:
             before = avail_for(team, role, excluded)
             for champion, value in team.ranked.get(role, ()):
                 if champion in excluded:
@@ -359,11 +412,12 @@ def candidates_for(state: SeriesState, us: SimTeam, them: SimTeam) -> list[Candi
         ranked = sorted(drop.items(), key=lambda item: (-item[1][0], -item[1][1], item[0]))
         return [c for c, _ in ranked[:TOP_CANDIDATES]]
 
-    if counts[("us", "ban")] < BANS_PER_TEAM and state.current_number in games:
-        found += [Candidate("ban", c) for c in threats(them, theirs_out)]
-    if counts[("us", "pick")] < 5 and state.current_number in games:
-        found += [Candidate("take", c) for c in top(us, ours_out)]
-    if any(g > state.current_number and p > 0 for g, p in games.items()):
+    live = not state.draft_complete and state.current_number in games
+    if live and counts[("us", "ban")] < BANS_PER_TEAM:
+        found += [Candidate("ban", c) for c in threats(them, theirs_out, _open_roles(state, "them", them))]
+    if live and counts[("us", "pick")] < 5:
+        found += [Candidate("take", c) for c in top(us, ours_out, _open_roles(state, "us", us))]
+    if any(g > state.open_game and p > 0 for g, p in games.items()):
         found += [Candidate("save", c) for c in top(us, ours_out)]
     return found
 
@@ -417,7 +471,7 @@ def plan(state: SeriesState, us: SimTeam, them: SimTeam, playouts: int = 96, see
                     candidate,
                     round(gain, 4),
                     _reasons(candidate, base, alt, games, them, state),
-                    state.current_number + 1 if candidate.kind == "save" else None,
+                    state.open_game + 1 if candidate.kind == "save" else None,
                 )
             )
     recommendations.sort(key=lambda r: (-r.gain, r.candidate.kind, r.candidate.champion_id))

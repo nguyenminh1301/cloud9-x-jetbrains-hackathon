@@ -42,15 +42,14 @@ def test_avail_counts_missing_second_champion_as_zero():
 
 def test_objective_weights_games_by_play_probability():
     shared = pools("x")
-    same = team("t", shared)
-    objective, _ = simulate(state(), team("u", shared), same, playouts=8, seed=1)
-    assert objective == pytest.approx(0.0)
-
     hollow = {**shared, "mid": {}}
     objective, means = simulate(state(), team("u", shared), team("t", hollow), playouts=8, seed=1)
     probabilities = {1: 1.0, 2: 1.0, 3: 0.5}
-    expected = sum(p * means[("us", "mid", g)] for g, p in probabilities.items())
+    expected = sum(
+        p * sum(means[("us", r, g)] - means[("them", r, g)] for r in ROLES) for g, p in probabilities.items()
+    )
     assert objective == pytest.approx(expected)
+    assert all(means[("them", "mid", g)] == 0 for g in probabilities)
 
 
 def star_mid_team() -> SimTeam:
@@ -136,3 +135,63 @@ def test_reasons_name_side_role_game_and_percent():
     for recommendation in result.recommendations:
         assert recommendation.reasons
         assert any(pattern.match(reason) for reason in recommendation.reasons)
+
+
+def test_symmetric_series_does_not_recommend_saving_everything():
+    shared = pools("x", 0.6, depth=4)
+    result = plan(state(), team("u", shared), team("t", shared), playouts=16, seed=2)
+    kinds = [r.candidate.kind for r in result.recommendations]
+    assert kinds.count("save") < len(ROLES)
+
+
+def test_saving_costs_the_current_game():
+    ours = pools("u", 0.3)
+    ours["top"] = {"ace": 0.9, "backup": 0.5}
+    us, them = team("u", ours), team("t", pools("t"))
+    _, base = simulate(state(), us, them, playouts=16, seed=5)
+    _, saved = simulate(state(), us, them, playouts=16, seed=5, candidate=Candidate("save", "ace"))
+    assert saved[("us", "top", 1)] < base[("us", "top", 1)]
+
+
+def test_bans_on_filled_roles_are_not_candidates():
+    theirs = pools("t", 0.7, depth=4)
+    first_picks = [a for a in full_draft("u", "t")[:12]]
+    # Replace their first three picks with their best top, jungle and mid champions.
+    their_picks = iter(["t-top-0", "t-jungle-0", "t-mid-0"])
+    actions = tuple(
+        PlayedAction(a.action, a.team_id, next(their_picks)) if a.action == "pick" and a.team_id == "t" else a
+        for a in first_picks
+    )
+    current = GameDraft(1, "u", "t", "u", actions)
+    found = candidates_for(state(current=current), team("u", pools("u")), team("t", theirs))
+    banned_roles = {c.champion_id.split("-")[1] for c in found if c.kind == "ban"}
+    assert banned_roles and banned_roles.isdisjoint({"top", "jungle", "mid"})
+
+
+def test_candidates_keep_the_same_random_draws_as_the_baseline():
+    # With no options left for a ban, the old stream skipped a draw and shifted every later coin flip.
+    us, them = team("u", pools("u")), team("t", {"top": {"only": 0.9}})
+    base, _ = simulate(state(), us, them, playouts=8, seed=4)
+    same, _ = simulate(state(), us, them, playouts=8, seed=4, candidate=Candidate("ban", "missing"))
+    assert same == pytest.approx(base)
+
+
+def test_winners_must_match_previous_games():
+    with pytest.raises(ValueError, match="winner"):
+        state(previous=(GameDraft(1, "u", "t", "u"),), winners=())
+    with pytest.raises(ValueError, match="winner"):
+        state(previous=(GameDraft(1, "u", "t", "u"),), winners=("x",))
+
+
+def test_unknown_team_in_a_draft_is_rejected():
+    with pytest.raises(ValueError, match="team"):
+        state(current=GameDraft(1, "u", "t", "u", (PlayedAction("ban", "x", "a"),)))
+
+
+def test_saves_after_a_finished_draft_target_the_game_after_next():
+    current = GameDraft(1, "u", "t", "u", full_draft("u", "t"))
+    ours = pools("u", 0.3)
+    ours["top"] = {"ace": 0.9, "backup": 0.5}
+    result = plan(state(current=current), team("u", ours), team("t", pools("t")), playouts=16, seed=1)
+    saves = [r for r in result.recommendations if r.candidate.kind == "save"]
+    assert all(r.from_game == 3 for r in saves)

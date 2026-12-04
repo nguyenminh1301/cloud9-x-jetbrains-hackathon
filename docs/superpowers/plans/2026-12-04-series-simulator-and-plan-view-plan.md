@@ -141,8 +141,8 @@ frontend/src/App.tsx                   + "Plan" navigation item under Prepare
   - **`avail_for(team: SimTeam, role: str, unavailable: frozenset[str]) -> float`**: the mean of the top 2.
   - **`build_team(con, team_id: str, opponent_id: str, as_of: datetime, priors: Priors, weights: MixtureWeights) -> SimTeam`**
   - **`simulate(state: SeriesState, us: SimTeam, them: SimTeam, role_share: Mapping[str, Mapping[str, float]], playouts: int, seed: int, candidate: Candidate | None = None) -> tuple[float, dict[tuple[str, str, int], float]]`**: the mean objective, and the mean `avail` per (side, role, game).
-  - **`plan(state: SeriesState, us: SimTeam, them: SimTeam, role_share, playouts: int = 64, seed: int = 7) -> SeriesPlan`**
-  - **`plan_for(con, state: SeriesState, as_of: datetime, db_path: Path | None = None, playouts: int = 64) -> SeriesPlan`**: builds the teams and priors and calls `plan`. It reads the fitted weights from the evaluation report next to `db_path` when present.
+  - **`plan(state: SeriesState, us: SimTeam, them: SimTeam, role_share, playouts: int = 96, seed: int = 7) -> SeriesPlan`**
+  - **`plan_for(con, state: SeriesState, as_of: datetime, db_path: Path | None = None, playouts: int = 96) -> SeriesPlan`**: builds the teams and priors and calls `plan`. It reads the fitted weights from the evaluation report next to `db_path` when present.
 
 - [ ] **Step 1: Write the failing tests** with hand-made `SimTeam`s of 2–4 champions per role and fixed seeds.
   - `test_avail_counts_missing_second_champion_as_zero`: one available champion at 0.8 gives 0.4, and an empty pool gives 0.0.
@@ -171,7 +171,7 @@ frontend/src/App.tsx                   + "Plan" navigation item under Prepare
 
 **Interfaces:**
 - Produces:
-  - **`POST /api/plan`.** The body is `PlanRequestIn{as_of?, preset, best_of, us, them, previous: [GameIn], winners: [team_id], current: GameIn | null, playouts?: int (default 64, max 256)}`.
+  - **`POST /api/plan`.** The body is `PlanRequestIn{as_of?, preset, best_of, us, them, previous: [GameIn], winners: [team_id], current: GameIn | null, playouts?: int (default 96, max 256)}`.
   - **Response:** `PlanOut` contains:
     - `games: [{game_number, p_played, rows: [{side, role, avail}]}]`;
     - `recommendations: [{kind, champion_id, name, from_game, gain, reasons}]`;
