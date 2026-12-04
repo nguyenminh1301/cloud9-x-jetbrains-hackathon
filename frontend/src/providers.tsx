@@ -1,12 +1,7 @@
-import { MantineProvider, createTheme } from '@mantine/core'
+import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-
-export const theme = createTheme({
-  primaryColor: 'cyan',
-  defaultRadius: 'md',
-  fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-})
+import { theme } from './theme'
 
 export function makeQueryClient(): QueryClient {
   return new QueryClient({

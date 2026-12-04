@@ -1,0 +1,101 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import * as client from '../api/client'
+import type { BanTendencyOut, ChampionComfortOut, TeamOut, TeamPoolOut } from '../api/types'
+import * as ddragon from '../champions/ddragon'
+import { renderWithProviders } from '../test/render'
+import { ScoutView } from './ScoutView'
+
+const team = (team_id: string, name: string): TeamOut => ({
+  team_id, name, league: 'LCS', games: 20, last_played: '2026-05-01T00:00:00Z',
+})
+
+const champ = (id: string, comfort: number, games = 4): ChampionComfortOut => ({
+  champion_id: id, champion_name: `Champ ${id}`, games, wins: 2, n_eff: games, win_rate_smoothed: 0.55,
+  comfort, last_played: '2026-04-20T00:00:00Z',
+})
+
+function pool(teamId: string, mid: ChampionComfortOut[] = [champ('m1', 0.8), champ('m2', 0.4)]): TeamPoolOut {
+  return {
+    team_id: teamId,
+    as_of: '2026-05-01T00:00:00Z',
+    roles: { top: [champ('t1', 0.7, 6)], jungle: [champ('j1', 0.6, 6)], mid, bot: [champ('b1', 0.5, 6)], support: [] },
+    players: {
+      top: [{ player_id: 'p1', name: 'Topper', games: 6 }], jungle: [], mid: [{ player_id: 'p3', name: 'Middy', games: 6 }],
+      bot: [], support: [],
+    },
+  }
+}
+
+const bans: BanTendencyOut[] = Array.from({ length: 10 }, (_, i) => ({
+  champion_id: `x${i}`, champion_name: `Banned ${i}`, ban_rate_by_team: 0, ban_rate_against_team: (10 - i) / 20,
+  phase1_share_by_team: 0,
+}))
+
+beforeEach(() => {
+  vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
+  vi.spyOn(client, 'getTeams').mockResolvedValue([team('t-a', 'Team Alpha'), team('c9', 'Cloud9 Kia'), team('t-b', 'Team Bravo')])
+  vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: ['LCS', 'LEC'], patches: ['16.9', '16.8'], first_game: null, last_game: null })
+  vi.spyOn(client, 'getPool').mockImplementation(async (teamId) => pool(teamId))
+  vi.spyOn(client, 'getBans').mockResolvedValue(bans)
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+test('defaults to cloud9 kia when present', async () => {
+  renderWithProviders(<ScoutView />)
+  expect(await screen.findByRole('heading', { name: 'Cloud9 Kia' })).toBeInTheDocument()
+  await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: [] })))
+})
+
+test('role tables show comfort ordered champions', async () => {
+  renderWithProviders(<ScoutView />)
+  const mid = await screen.findByRole('region', { name: 'Cloud9 Kia mid' })
+  const rows = within(mid).getAllByRole('row').slice(1)
+  expect(rows.map((row) => within(row).getByText(/^Champ /).textContent)).toEqual(['Champ m1', 'Champ m2'])
+  expect(within(mid).getByText('Middy')).toBeInTheDocument()
+})
+
+test('role without games shows empty state', async () => {
+  renderWithProviders(<ScoutView />)
+  const support = await screen.findByRole('region', { name: 'Cloud9 Kia support' })
+  expect(within(support).getByText('No games in this window')).toBeInTheDocument()
+})
+
+test('bans against list shows top eight', async () => {
+  renderWithProviders(<ScoutView />)
+  const list = await screen.findByRole('list', { name: 'Most banned against Cloud9 Kia' })
+  const items = within(list).getAllByRole('listitem')
+  expect(items).toHaveLength(8)
+  expect(items[0]).toHaveTextContent('Banned 0')
+  expect(items[0]).toHaveTextContent('50%')
+})
+
+test('changing league refetches with filter', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await screen.findByRole('heading', { name: 'Cloud9 Kia' })
+  const leagueInput = screen
+    .getAllByLabelText('Leagues')
+    .find((element) => element.tagName === 'INPUT' && element.getAttribute('type') !== 'hidden')
+  await user.click(leagueInput as HTMLElement)
+  await user.click(await screen.findByRole('option', { name: 'LEC' }))
+  await waitFor(() =>
+    expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'] })),
+  )
+})
+
+test('api error renders hint', async () => {
+  vi.spyOn(client, 'getPool').mockRejectedValue(new client.ApiError(503, 'database not found'))
+  renderWithProviders(<ScoutView />)
+  expect(await screen.findByText(/uv run planner setup/)).toBeInTheDocument()
+})
+
+test('role filter shows only the chosen role', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await screen.findByRole('region', { name: 'Cloud9 Kia top' })
+  await user.click(screen.getByRole('radio', { name: 'Mid' }))
+  expect(screen.queryByRole('region', { name: 'Cloud9 Kia top' })).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Cloud9 Kia mid' })).toBeInTheDocument()
+})
