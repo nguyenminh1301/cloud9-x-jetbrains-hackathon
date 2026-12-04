@@ -1,49 +1,77 @@
-import { AppShell, Container, Group, Tabs, Text, Title } from '@mantine/core'
+import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
+import { useState, type ReactNode } from 'react'
+import { MethodView } from './method/MethodView'
+import { ScoutView } from './scout/ScoutView'
+import { LogoMark, MethodIcon, ScoutIcon } from './shell/icons'
+import { tokens } from './theme'
 
+// Riot's "Legal Jibber Jabber" policy asks fan projects that use its assets (here, Data Dragon icons) for this notice.
 export const RIOT_NOTICE =
-  'Fearless Series Planner is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games ' +
-  'or anyone officially involved in producing or managing League of Legends.'
+  'Fearless Series Planner was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by ' +
+  'Riot Games. Riot Games does not endorse or sponsor this project.'
 
+type Page = 'scout' | 'method'
+
+const NAV: { group: string; items: { page: Page; label: string; icon: ReactNode }[] }[] = [
+  { group: 'Prepare', items: [{ page: 'scout', label: 'Scout', icon: <ScoutIcon /> }] },
+  { group: 'About', items: [{ page: 'method', label: 'Method', icon: <MethodIcon /> }] },
+]
+
+/** The console shell: grouped navigation on the canvas, the current page in a panel. */
 export default function App() {
+  const [page, setPage] = useState<Page>('scout')
   return (
-    <AppShell header={{ height: 64 }} footer={{ height: 56 }} padding="md">
-      <AppShell.Header>
-        <Container size="xl" h="100%">
-          <Group h="100%" justify="space-between">
-            <Title order={1} size="h3">
-              Fearless Series Planner
-            </Title>
-            <Text size="sm" c="dimmed">
-              Plan a whole Fearless series, not one game
-            </Text>
-          </Group>
-        </Container>
-      </AppShell.Header>
-      <AppShell.Main>
-        <Container size="xl">
-          <Tabs defaultValue="scout" keepMounted={false}>
-            <Tabs.List mb="md">
-              <Tabs.Tab value="scout">Scout</Tabs.Tab>
-              <Tabs.Tab value="method">Method</Tabs.Tab>
-            </Tabs.List>
-            <Tabs.Panel value="scout">
-              <Text c="dimmed">Scout view</Text>
-            </Tabs.Panel>
-            <Tabs.Panel value="method">
-              <Text c="dimmed">Method</Text>
-            </Tabs.Panel>
-          </Tabs>
-        </Container>
-      </AppShell.Main>
-      <AppShell.Footer>
-        <Container size="xl" h="100%">
-          <Group h="100%">
-            <Text size="xs" c="dimmed">
-              {RIOT_NOTICE}
-            </Text>
-          </Group>
-        </Container>
-      </AppShell.Footer>
-    </AppShell>
+    <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
+      <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <LogoMark />
+          <Text fw={600}>Fearless Series Planner</Text>
+        </UnstyledButton>
+        <Stack component="nav" aria-label="Main" gap="md">
+          {NAV.map((section) => (
+            <div key={section.group}>
+              <Text c="dimmed" fz="xs" lh="xs" px={8} pb={4}>
+                {section.group}
+              </Text>
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.page}
+                  component="button"
+                  label={item.label}
+                  leftSection={item.icon}
+                  active={page === item.page}
+                  aria-current={page === item.page ? 'page' : undefined}
+                  onClick={() => setPage(item.page)}
+                  variant="subtle"
+                  color="gray"
+                  h={32}
+                  px={8}
+                  style={{ borderRadius: 6, fontWeight: page === item.page ? 600 : 400 }}
+                />
+              ))}
+            </div>
+          ))}
+        </Stack>
+        <Text c="dimmed" fz="xs" lh="xs" px={8} mt="auto">
+          Data: GRID match data from your own clone
+        </Text>
+      </Box>
+      <Box component="main" style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
+        <Paper
+          withBorder
+          radius="lg"
+          bg={tokens.panel}
+          px={32}
+          py={24}
+          mih="calc(100vh - 16px)"
+          style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
+        >
+          {page === 'scout' ? <ScoutView /> : <MethodView />}
+          <Text c="dimmed" fz="xs" lh="xs" mt="auto">
+            {RIOT_NOTICE}
+          </Text>
+        </Paper>
+      </Box>
+    </Box>
   )
 }

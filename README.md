@@ -22,9 +22,13 @@ Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 when nee
 
 ```bash
 git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
+cd frontend && npm ci && npm run build && cd ..
 cd backend
 uv run planner setup
+uv run planner serve
 ```
+
+Then open http://127.0.0.1:8000. Building the web UI needs Node 24 or newer, once.
 
 `planner setup` reads the data from `--data <path>`, from `STL_DATA_DIR`, or from `../stl-hackathon-2026-grid-starter` next to this repository.
 It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
@@ -37,6 +41,7 @@ Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.
 The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`).
 
 `GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
+
 ## Develop the web UI
 
 The frontend lives in `frontend/` (Vite, React, TypeScript; Node 24 LTS, see `frontend/.nvmrc`). Use two terminals:
@@ -61,4 +66,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Source code is released under the [MIT License](LICENSE). The GRID match data keeps its own licence.
 
-League of Legends is a trademark of Riot Games, Inc. This project is not endorsed by Riot Games, Cloud9, GRID or JetBrains.
+Fearless Series Planner was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. It is not endorsed by Cloud9, GRID or JetBrains either.

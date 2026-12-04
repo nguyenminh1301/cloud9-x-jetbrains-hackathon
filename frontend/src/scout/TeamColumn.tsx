@@ -1,0 +1,95 @@
+import { Alert, Box, Group, Skeleton, Text, Title } from '@mantine/core'
+import { ApiError } from '../api/client'
+import { useBans, usePool } from '../api/hooks'
+import type { Role, ScoutFilters, TeamOut } from '../api/types'
+import { tokens } from '../theme'
+import { percent } from './format'
+import { RolePool } from './RolePool'
+
+const BANS_SHOWN = 8
+
+export function ErrorHint({ error }: { error: unknown }) {
+  const message = error instanceof ApiError ? error.hint : String(error)
+  return (
+    <Alert color="red" variant="outline" title="Could not load the data" role="alert">
+      {message}
+    </Alert>
+  )
+}
+
+interface TeamColumnProps {
+  team: TeamOut
+  filters: ScoutFilters
+  roles: Role[]
+  color: string
+}
+
+/** Everything the scout view shows about one team: role pools, main players and bans aimed at them. */
+export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
+  const pool = usePool(team.team_id, filters)
+  const bans = useBans(team.team_id, filters)
+  const games = pool.data ? pool.data.roles.top.reduce((sum, c) => sum + c.games, 0) : null
+  const against = (bans.data ?? []).filter((b) => b.ban_rate_against_team > 0).slice(0, BANS_SHOWN)
+  return (
+    <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden', alignSelf: 'start' }}>
+      <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
+        <Box aria-hidden w={10} h={10} style={{ borderRadius: 2, background: color }} />
+        <Title order={2} fz={16} lh="24px">
+          {team.name}
+        </Title>
+        <Text c="dimmed" fz="xs" ml="auto">
+          {team.league ?? 'Unknown league'}
+          {games !== null && ` · ${games} games in window`}
+        </Text>
+      </Group>
+      {pool.isError && (
+        <Box p={16}>
+          <ErrorHint error={pool.error} />
+        </Box>
+      )}
+      {pool.isPending && <Skeleton height={480} radius={0} />}
+      {pool.data &&
+        roles.map((role) => (
+          <RolePool
+            key={role}
+            teamName={team.name}
+            role={role}
+            champions={pool.data.roles[role] ?? []}
+            players={pool.data.players[role] ?? []}
+            asOf={pool.data.as_of}
+            color={color}
+          />
+        ))}
+      <Box px={16} py={12}>
+        <Text fw={600} mb={8}>
+          Most banned against them
+        </Text>
+        {bans.isPending && <Skeleton height={24} />}
+        {bans.data && against.length === 0 && (
+          <Text c="dimmed" fz="sm">
+            No bans in this window
+          </Text>
+        )}
+        {against.length > 0 && (
+          <Box component="ul" aria-label={`Most banned against ${team.name}`} m={0} p={0} style={{ listStyle: 'none', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {against.map((b) => (
+              <Box
+                component="li"
+                key={b.champion_id}
+                px={10}
+                h={24}
+                fz="xs"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 9999, border: `1px solid ${tokens.border}` }}
+              >
+                {b.champion_name}
+                <Text span c="dimmed" fz="xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {percent(b.ban_rate_against_team)}
+                </Text>
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  )
+}

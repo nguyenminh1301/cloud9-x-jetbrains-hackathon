@@ -4,5 +4,5 @@ import { Providers, makeQueryClient } from '../providers'
 
 /** Render inside the app's providers with a fresh query cache per test. */
 export function renderWithProviders(ui: ReactElement) {
-  return render(<Providers client={makeQueryClient()}>{ui}</Providers>)
+  return render(<Providers client={makeQueryClient()} env="test">{ui}</Providers>)
 }
