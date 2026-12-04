@@ -80,3 +80,140 @@ def test_league_filter_repeats(client):
     assert response.json()["roles"] == {role: [] for role in ROLES}
     kept = client.get("/api/teams/alpha/pool", params=[("league", "LCS"), ("as_of", AFTER_ALL_GAMES)])
     assert kept.json()["roles"]["jungle"]
+
+
+def _game(blue="alpha", red="bravo", first="alpha", actions=()):
+    return {
+        "blue_team_id": blue,
+        "red_team_id": red,
+        "first_team_id": first,
+        "actions": [{"action": a, "team_id": t, "champion_id": c} for a, t, c in actions],
+    }
+
+
+def _request(previous=(), current=None, preset="hard", best_of=3):
+    return {
+        "as_of": AFTER_ALL_GAMES,
+        "preset": preset,
+        "best_of": best_of,
+        "team_a": "alpha",
+        "team_b": "bravo",
+        "previous": list(previous),
+        "current": current or _game(),
+    }
+
+
+def _alpha_game_one():
+    picks = [("pick", "alpha", c) for c in ("c1", "c4", "c5", "c8", "c9")]
+    picks += [("pick", "bravo", c) for c in ("c2", "c3", "c6", "c7", "c10")]
+    return _game(actions=picks)
+
+
+def _six_bans():
+    teams = ["alpha", "bravo"] * 3
+    return [("ban", team, f"c{20 + i}") for i, team in enumerate(teams)]
+
+
+def test_presets_listed(client):
+    response = client.get("/api/rules/presets")
+    assert response.status_code == 200
+    by_name = {p["name"]: p for p in response.json()}
+    assert by_name["hard"] == {"name": "hard", "fearless": "hard", "final_game_reset": False}
+    assert by_name["hard-final-reset"]["final_game_reset"] is True
+    assert by_name["off"]["fearless"] == "off"
+
+
+def test_next_returns_step_legal_and_predictions(client):
+    response = client.post("/api/draft/next", json=_request())
+    assert response.status_code == 200
+    body = response.json()
+    assert body["step"] == {"seq": 1, "action": "ban", "team_id": "alpha"}
+    assert len(body["legal"]) == 60
+    predictions = body["predictions"]
+    assert len(predictions) == 20
+    assert set(predictions[0]) == {"champion_id", "name", "probability"}
+    assert predictions[0]["name"] == f"Champion {predictions[0]['champion_id']}"
+    probabilities = [p["probability"] for p in predictions]
+    assert probabilities == sorted(probabilities, reverse=True)
+    assert 0 < sum(probabilities) <= 1.0 + 1e-9
+
+
+def test_next_after_complete_draft_has_no_step(client):
+    picks_and_bans = [
+        ("ban", "alpha", "c21"), ("ban", "bravo", "c22"), ("ban", "alpha", "c23"),
+        ("ban", "bravo", "c24"), ("ban", "alpha", "c25"), ("ban", "bravo", "c26"),
+        ("pick", "alpha", "c31"), ("pick", "bravo", "c32"), ("pick", "bravo", "c33"),
+        ("pick", "alpha", "c34"), ("pick", "alpha", "c35"), ("pick", "bravo", "c36"),
+        ("ban", "bravo", "c27"), ("ban", "alpha", "c28"), ("ban", "bravo", "c29"), ("ban", "alpha", "c30"),
+        ("pick", "bravo", "c37"), ("pick", "alpha", "c38"), ("pick", "alpha", "c39"), ("pick", "bravo", "c40"),
+    ]
+    response = client.post("/api/draft/next", json=_request(current=_game(actions=picks_and_bans)))
+    assert response.status_code == 200
+    assert response.json() == {"step": None, "legal": [], "predictions": []}
+
+
+def test_next_rejects_repeat_pick_under_hard_fearless(client):
+    actions = _six_bans() + [("pick", "alpha", "c1")]
+    response = client.post("/api/draft/next", json=_request([_alpha_game_one()], _game(actions=actions)))
+    assert response.status_code == 422
+    assert "c1 cannot be picked at step 7 by alpha" in response.json()["detail"]
+    allowed = client.post("/api/draft/next", json=_request([_alpha_game_one()], _game(actions=actions), preset="off"))
+    assert allowed.status_code == 200
+
+
+def test_next_rejects_action_by_the_wrong_team(client):
+    response = client.post("/api/draft/next", json=_request(current=_game(actions=[("ban", "bravo", "c20")])))
+    assert response.status_code == 422
+    assert "step 1" in response.json()["detail"]
+
+
+def test_unknown_champion_is_422(client):
+    current = _game(actions=[("ban", "alpha", "typo-champion")])
+    response = client.post("/api/draft/next", json=_request(current=current))
+    assert response.status_code == 422
+    assert "typo-champion" in response.json()["detail"]
+    previous = _game(actions=[("pick", "alpha", "ghost")])
+    response = client.post("/api/draft/next", json=_request(previous=[previous]))
+    assert response.status_code == 422
+    assert "ghost" in response.json()["detail"]
+
+
+def test_unknown_team_is_422(client):
+    body = _request()
+    body["team_b"] = "nobody"
+    response = client.post("/api/draft/next", json=body)
+    assert response.status_code == 422
+    assert "nobody" in response.json()["detail"]
+
+
+def test_unknown_preset_is_422(client):
+    response = client.post("/api/draft/next", json=_request(preset="nope"))
+    assert response.status_code == 422
+    assert "nope" in response.json()["detail"]
+
+
+def test_evaluation_404_then_200(tiny_db):
+    from datetime import UTC, datetime
+
+    import duckdb
+
+    from planner.evaluation import evaluate, report_path, write_report
+
+    client = TestClient(create_app(tiny_db))
+    missing = client.get("/api/model/evaluation")
+    assert missing.status_code == 404
+    assert missing.json()["detail"] == "no evaluation yet; run `uv run planner evaluate`"
+    con = duckdb.connect(str(tiny_db), read_only=True)
+    try:
+        report = evaluate(
+            con, cutoff=datetime(2025, 3, 15, tzinfo=UTC), validation_start=datetime(2025, 1, 1, tzinfo=UTC)
+        )
+    finally:
+        con.close()
+    write_report(report, report_path(tiny_db))
+    found = client.get("/api/model/evaluation")
+    assert found.status_code == 200
+    body = found.json()
+    assert body["cutoff"] == report.cutoff
+    assert set(body["model"]) == {"all", "pick", "ban"}
+    assert body["baseline"]["all"]["steps"] == report.baseline["all"].steps

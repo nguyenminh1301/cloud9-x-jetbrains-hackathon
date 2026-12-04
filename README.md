@@ -34,6 +34,8 @@ Player roles are not in the data, so they are inferred during the build; see [do
 
 Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.0.1:8000/docs, or request `/api/teams`, `/api/teams/{team_id}/pool` and `/api/teams/{team_id}/bans`.
 
+The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
