@@ -1,4 +1,4 @@
-import type { BanTendencyOut, EvaluationOut, MetaOut, ScoutFilters, TeamOut, TeamPoolOut } from './types'
+import type { BanTendencyOut, EvaluationOut, MetaOut, PlanOut, PlanRequest, ScoutFilters, TeamOut, TeamPoolOut } from './types'
 
 /** An API failure with a hint that tells a coach or judge what to run next. */
 export class ApiError extends Error {
@@ -61,3 +61,6 @@ export async function getEvaluation(): Promise<EvaluationOut | null> {
     throw error
   }
 }
+
+export const getPlan = (body: PlanRequest) =>
+  request<PlanOut>('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

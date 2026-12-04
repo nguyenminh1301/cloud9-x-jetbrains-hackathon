@@ -4,6 +4,9 @@ const base = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke
 export const ScoutIcon = () => (
   <svg {...base}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
 )
+export const PlanIcon = () => (
+  <svg {...base}><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 5-6" /></svg>
+)
 export const MethodIcon = () => (
   <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
 )

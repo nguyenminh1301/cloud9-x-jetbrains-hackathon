@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMeta, useTeams } from '../api/hooks'
 import { ROLES } from '../api/types'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
+import { useSeries } from '../series/SeriesContext'
 import { PageHeader } from '../shell/PageHeader'
 import { ShieldIcon } from '../shell/icons'
 import { tokens } from '../theme'
@@ -40,8 +41,7 @@ function AsOfLabel() {
 export function ScoutView() {
   const teams = useTeams()
   const meta = useMeta()
-  const [ours, setOurs] = useState<string | null>(null)
-  const [opponent, setOpponent] = useState<string | null>(null)
+  const { ours, setOurs, opponent, setOpponent } = useSeries()
   const [leagues, setLeagues] = useState<string[]>([])
   const [patches, setPatches] = useState<string[]>([])
   const [since, setSince] = useState('')
@@ -50,7 +50,7 @@ export function ScoutView() {
 
   useEffect(() => {
     if (ours === null && teams.data) setOurs(defaultTeam(teams.data))
-  }, [ours, teams.data])
+  }, [ours, setOurs, teams.data])
 
   const filters: ScoutFilters = useMemo(
     () => ({ asOf: asOf || today(), since: since || null, leagues, patches }),
@@ -76,7 +76,7 @@ export function ScoutView() {
       ) : (
         <>
           <Group align="flex-end" gap="sm" wrap="wrap">
-            <Select label="Our team" data={options} value={ours} onChange={setOurs} searchable w={200} />
+            <Select label="Our team" data={options.filter((o) => o.value !== opponent)} value={ours} onChange={setOurs} searchable w={200} />
             <Select label="Opponent" placeholder="Pick an opponent" data={options.filter((o) => o.value !== ours)} value={opponent} onChange={setOpponent} searchable clearable w={200} />
             <MultiSelect label="Leagues" placeholder="All leagues" data={meta.data?.leagues ?? []} value={leagues} onChange={setLeagues} clearable w={170} />
             <MultiSelect label="Patches" placeholder="All patches" data={meta.data?.patches ?? []} value={patches} onChange={setPatches} searchable clearable w={150} />
