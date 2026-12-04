@@ -217,3 +217,34 @@ def test_evaluation_404_then_200(tiny_db):
     assert body["cutoff"] == report.cutoff
     assert set(body["model"]) == {"all", "pick", "ban"}
     assert body["baseline"]["all"]["steps"] == report.baseline["all"].steps
+
+
+def test_meta_lists_leagues_and_patches(client):
+    response = client.get("/api/meta")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["leagues"] == ["LCS"]
+    assert body["patches"] == ["15.6", "15.4"]
+    assert body["first_game"] and body["last_game"]
+    assert body["first_game"] <= body["last_game"]
+
+
+def test_root_without_build_explains_how_to_build(tiny_db, tmp_path):
+    client = TestClient(create_app(tiny_db, ui_dir=tmp_path / "none"))
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "npm run build" in response.text
+
+
+def test_built_ui_is_served_with_spa_fallback(tiny_db, tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<html>planner ui</html>", encoding="utf-8")
+    (tmp_path / "assets" / "app.js").write_text("console.log('ui');", encoding="utf-8")
+    client = TestClient(create_app(tiny_db, ui_dir=tmp_path))
+    assert "planner ui" in client.get("/").text
+    assert "planner ui" in client.get("/scout").text
+    assert client.get("/assets/app.js").text == "console.log('ui');"
+    assert client.get("/api/health").json() == {"status": "ok", "database": True}
+    unknown = client.get("/api/does-not-exist")
+    assert unknown.status_code == 404
+    assert unknown.headers["content-type"].startswith("application/json")

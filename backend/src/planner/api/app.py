@@ -8,6 +8,8 @@ from typing import Annotated
 
 import duckdb
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from planner.api.models import (
     BanTendencyOut,
@@ -16,20 +18,34 @@ from planner.api.models import (
     EvaluationOut,
     GameIn,
     HealthOut,
+    MetaOut,
     PredictionOut,
     PresetOut,
     StepOut,
     TeamOut,
     TeamPoolOut,
 )
+from planner.config import default_ui_dir
 from planner.evaluation import read_report, report_path
 from planner.next_action import Priors, TeamContext, load_priors, predict
-from planner.profiles import ProfileQuery, ban_tendencies, role_players, team_role_pool
+from planner.profiles import ProfileQuery, ban_tendencies, patch_key, role_players, team_role_pool
 from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
 
 DB_MISSING = "database not found; run `uv run planner setup` first"
 NO_EVALUATION = "no evaluation yet; run `uv run planner evaluate`"
 PREDICTIONS_SHOWN = 20
+UI_NOT_BUILT = (
+    "<!doctype html><html><body><p>The web UI is not built yet. "
+    "Run <code>npm ci</code> and <code>npm run build</code> in <code>frontend/</code>, "
+    "then restart <code>planner serve</code>.</p></body></html>"
+)
+
+LEAGUES_SQL = """
+SELECT DISTINCT s.league FROM games AS g JOIN series AS s USING (series_id)
+WHERE g.valid AND s.league IS NOT NULL AND s.league <> ''
+"""
+PATCHES_SQL = "SELECT DISTINCT patch FROM games WHERE valid AND patch IS NOT NULL AND patch <> ''"
+GAME_SPAN_SQL = "SELECT min(started_at), max(started_at) FROM games WHERE valid"
 
 TEAMS_SQL = """
 SELECT t.team_id, t.name, latest.league, counts.games, counts.last_played
@@ -58,8 +74,9 @@ ORDER BY t.name, t.team_id
 """
 
 
-def create_app(db_path: Path) -> FastAPI:
+def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
     db_path = Path(db_path)
+    ui_dir = Path(ui_dir) if ui_dir is not None else default_ui_dir()
     app = FastAPI(title="Fearless Series Planner API")
 
     def connect() -> duckdb.DuckDBPyConnection:
@@ -134,6 +151,18 @@ def create_app(db_path: Path) -> FastAPI:
         return [
             TeamOut(team_id=r[0], name=r[1] or r[0], league=r[2], games=r[3], last_played=r[4]) for r in rows
         ]
+
+    @app.get("/api/meta")
+    def meta() -> MetaOut:
+        con = connect()
+        try:
+            leagues = sorted(r[0] for r in con.execute(LEAGUES_SQL).fetchall())
+            patches = [r[0] for r in con.execute(PATCHES_SQL).fetchall()]
+            first_game, last_game = con.execute(GAME_SPAN_SQL).fetchone()
+        finally:
+            con.close()
+        patches.sort(key=patch_key, reverse=True)
+        return MetaOut(leagues=leagues, patches=patches, first_game=first_game, last_game=last_game)
 
     @app.get("/api/teams/{team_id}/pool")
     def pool(
@@ -217,6 +246,23 @@ def create_app(db_path: Path) -> FastAPI:
         if report is None:
             raise HTTPException(status_code=404, detail=NO_EVALUATION)
         return EvaluationOut(**asdict(report))
+
+    index_file = ui_dir / "index.html"
+    if index_file.is_file():
+        if (ui_dir / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=ui_dir / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def ui(path: str) -> FileResponse:
+            if path == "api" or path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not Found")
+            return FileResponse(index_file)
+
+    else:
+
+        @app.get("/", include_in_schema=False)
+        def ui_not_built() -> HTMLResponse:
+            return HTMLResponse(UI_NOT_BUILT)
 
     return app
 
