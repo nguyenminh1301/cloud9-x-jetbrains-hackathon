@@ -92,17 +92,18 @@ def _params(q: ProfileQuery, **extra: Any) -> dict[str, Any]:
     }
 
 
-def _rows(con: duckdb.DuckDBPyConnection, name: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+def query_rows(con: duckdb.DuckDBPyConnection, name: str, params: dict[str, Any]) -> list[dict[str, Any]]:
     cursor = con.execute(_sql(name), params)
     columns = [d[0] for d in cursor.description]
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
-class _Weigher:
+class GameWeigher:
     """Weight per game: age from ``as_of`` and the number of newer patches seen before ``as_of``."""
 
     def __init__(self, con: duckdb.DuckDBPyConnection, q: ProfileQuery, p: ComfortParams) -> None:
         self.as_of = _utc(q.as_of).timestamp()
+        self.as_of_iso = _utc(q.as_of).isoformat()
         self.p = p
         patches = con.execute(
             "SELECT DISTINCT patch FROM games WHERE valid AND patch IS NOT NULL "
@@ -118,7 +119,7 @@ class _Weigher:
         return game_weight(age_days, distance, self.p)
 
 
-def _comforts(rows: Iterable[dict[str, Any]], weigh: _Weigher, p: ComfortParams) -> list[ChampionComfort]:
+def _comforts(rows: Iterable[dict[str, Any]], weigh: GameWeigher, p: ComfortParams) -> list[ChampionComfort]:
     acc: dict[str, dict[str, Any]] = {}
     for row in rows:
         entry = acc.setdefault(
@@ -146,9 +147,9 @@ def _comforts(rows: Iterable[dict[str, Any]], weigh: _Weigher, p: ComfortParams)
 def team_role_pool(
     con: duckdb.DuckDBPyConnection, team_id: str, q: ProfileQuery, p: ComfortParams = ComfortParams()
 ) -> dict[str, list[ChampionComfort]]:
-    weigh = _Weigher(con, q, p)
+    weigh = GameWeigher(con, q, p)
     by_role: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for row in _rows(con, "team_role_pool.sql", _params(q, team_id=team_id)):
+    for row in query_rows(con, "team_role_pool.sql", _params(q, team_id=team_id)):
         by_role[row["role"]].append(row)
     return {role: _comforts(by_role.get(role, []), weigh, p) for role in ROLES}
 
@@ -156,8 +157,8 @@ def team_role_pool(
 def player_pool(
     con: duckdb.DuckDBPyConnection, player_id: str, q: ProfileQuery, p: ComfortParams = ComfortParams()
 ) -> list[ChampionComfort]:
-    weigh = _Weigher(con, q, p)
-    return _comforts(_rows(con, "player_pool.sql", _params(q, player_id=player_id)), weigh, p)
+    weigh = GameWeigher(con, q, p)
+    return _comforts(query_rows(con, "player_pool.sql", _params(q, player_id=player_id)), weigh, p)
 
 
 def role_players(
@@ -167,7 +168,7 @@ def role_players(
     result: dict[str, list[tuple[str, str, int]]] = {role: [] for role in ROLES}
     games: dict[tuple[str, str], int] = defaultdict(int)
     names: dict[str, str] = {}
-    for row in _rows(con, "team_role_pool.sql", _params(q, team_id=team_id)):
+    for row in query_rows(con, "team_role_pool.sql", _params(q, team_id=team_id)):
         games[(row["role"], row["player_id"])] += 1
         names[row["player_id"]] = row["player_name"] or row["player_id"]
     for (role, player_id), count in sorted(games.items(), key=lambda item: (-item[1], item[0][1])):
@@ -180,13 +181,13 @@ def ban_tendencies(
     con: duckdb.DuckDBPyConnection, team_id: str, q: ProfileQuery, p: ComfortParams = ComfortParams()
 ) -> list[BanTendency]:
     """Weighted ban rates by and against a team, as a share of the team's weighted games."""
-    weigh = _Weigher(con, q, p)
+    weigh = GameWeigher(con, q, p)
     params = _params(q, team_id=team_id)
-    game_weight_total = sum(weigh(r["started_epoch"], r["patch"]) for r in _rows(con, "team_games.sql", params))
+    game_weight_total = sum(weigh(r["started_epoch"], r["patch"]) for r in query_rows(con, "team_games.sql", params))
     if game_weight_total == 0:
         return []
     acc: dict[str, dict[str, Any]] = {}
-    for row in _rows(con, "ban_tendencies.sql", params):
+    for row in query_rows(con, "ban_tendencies.sql", params):
         entry = acc.setdefault(row["champion_id"], {"name": row["champion_name"] or row["champion_id"], "by": 0.0, "against": 0.0, "phase1": 0.0})
         weight = weigh(row["started_epoch"], row["patch"])
         if row["by_team"]:

@@ -21,3 +21,4 @@
 - DuckDB is the project SQL dialect in the shared IDE settings, so the IDE checks and completes the embedded and named SQL.
 - Ingest records which team drafts first in each game (`games.first_team_id`), because since 2026 the side and the right to draft first are chosen separately; the spec's draft rules now take both per game.
 - A pure Fearless draft rule engine (`planner.rules`): the 20-step draft order relative to the team that drafts first, hard, soft and off Fearless presets with an optional reset in the last possible game, and legality checks that reject repeated picks and bans of champions no team can use; `python -m planner.rules --check` replays the built database through it.
+- A next-action model that gives every legal champion a probability at the next draft step, mixing the acting team's comfort in its open roles (or, for bans, its ban habits and the opponent's comfort) with league and overall usage, all computed as of a chosen moment.
