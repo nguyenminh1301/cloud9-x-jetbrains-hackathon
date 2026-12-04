@@ -141,6 +141,61 @@ def _candidates(
     return (step[0].action, candidates) if candidates else None
 
 
+@dataclass(frozen=True)
+class Components:
+    """The distributions ``predict`` mixes for one step, kept apart so weights can be refitted cheaply."""
+
+    action: str
+    candidates: list[str]
+    team: dict[str, float]
+    own_bans: dict[str, float]
+    league: dict[str, float]
+    overall: dict[str, float]
+
+
+def components(
+    game: GameDraft,
+    previous: Sequence[GameDraft],
+    best_of: int,
+    preset: RulePreset,
+    acting: TeamContext,
+    opponent: TeamContext,
+    priors: Priors,
+    champions: Iterable[str],
+) -> Components | None:
+    """The per-step distributions over the legal candidates, or None when no step or candidate is left."""
+    found = _candidates(game, previous, best_of, preset, champions)
+    if found is None:
+        return None
+    action, candidates = found
+    if action == "pick":
+        team = _distribution(_role_comfort(acting, game, priors), candidates)
+        own: dict[str, float] = {}
+    else:
+        team = _distribution(_role_comfort(opponent, game, priors), candidates)
+        own = _distribution({b.champion_id: b.ban_rate_by_team for b in acting.bans}, candidates)
+    return Components(
+        action,
+        candidates,
+        team,
+        own,
+        _distribution(priors.league.get(acting.league, Usage()).of(action), candidates),
+        _distribution(priors.overall.of(action), candidates),
+    )
+
+
+def combine(parts: Components, w: MixtureWeights) -> list[tuple[str, float]]:
+    """Mix the components with the weights; highest probability first."""
+    mixed = {}
+    for c in parts.candidates:
+        team = parts.team[c]
+        if parts.action == "ban":
+            team = w.own_bans * parts.own_bans[c] + (1 - w.own_bans) * team
+        mixed[c] = w.team * team + w.league * parts.league[c] + w.overall * parts.overall[c]
+    total = sum(mixed.values())
+    return sorted(((c, v / total) for c, v in mixed.items()), key=lambda item: (-item[1], item[0]))
+
+
 def predict(
     game: GameDraft,
     previous: Sequence[GameDraft],
@@ -153,21 +208,8 @@ def predict(
     w: MixtureWeights = MixtureWeights(),
 ) -> list[tuple[str, float]]:
     """Probability of each legal champion at the next step, highest first; empty when the draft is over."""
-    found = _candidates(game, previous, best_of, preset, champions)
-    if found is None:
-        return []
-    action, candidates = found
-    if action == "pick":
-        team = _distribution(_role_comfort(acting, game, priors), candidates)
-    else:
-        own = _distribution({b.champion_id: b.ban_rate_by_team for b in acting.bans}, candidates)
-        threat = _distribution(_role_comfort(opponent, game, priors), candidates)
-        team = {c: w.own_bans * own[c] + (1 - w.own_bans) * threat[c] for c in candidates}
-    league = _distribution(priors.league.get(acting.league, Usage()).of(action), candidates)
-    overall = _distribution(priors.overall.of(action), candidates)
-    mixed = {c: w.team * team[c] + w.league * league[c] + w.overall * overall[c] for c in candidates}
-    total = sum(mixed.values())
-    return sorted(((c, v / total) for c, v in mixed.items()), key=lambda item: (-item[1], item[0]))
+    parts = components(game, previous, best_of, preset, acting, opponent, priors, champions)
+    return [] if parts is None else combine(parts, w)
 
 
 def popularity_baseline(

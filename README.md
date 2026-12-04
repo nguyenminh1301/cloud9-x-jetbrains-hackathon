@@ -30,6 +30,8 @@ uv run planner setup
 It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
 Player roles are not in the data, so they are inferred during the build; see [docs/decisions/0001-infer-player-roles.md](docs/decisions/0001-infer-player-roles.md).
 
+`planner setup` ends by measuring the next-action model on games after 2026-04-01, which it never trains on, against a popularity baseline; run `uv run planner evaluate` to repeat that measurement.
+
 Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.0.1:8000/docs, or request `/api/teams`, `/api/teams/{team_id}/pool` and `/api/teams/{team_id}/bans`.
 
 ## Contributing
