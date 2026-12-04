@@ -2,7 +2,7 @@ CREATE TABLE series (series_id VARCHAR PRIMARY KEY, league VARCHAR, event VARCHA
   scheduled_start TIMESTAMPTZ, format VARCHAR);
 CREATE TABLE games (game_id VARCHAR PRIMARY KEY, series_id VARCHAR, game_number INTEGER, session INTEGER,
   patch VARCHAR, started_at TIMESTAMPTZ, blue_team_id VARCHAR, red_team_id VARCHAR,
-  winner_team_id VARCHAR, valid BOOLEAN);
+  winner_team_id VARCHAR, valid BOOLEAN, first_team_id VARCHAR);
 CREATE TABLE teams (team_id VARCHAR PRIMARY KEY, name VARCHAR);
 CREATE TABLE players (player_id VARCHAR PRIMARY KEY, name VARCHAR);
 CREATE TABLE champions (champion_id VARCHAR PRIMARY KEY, name VARCHAR);
