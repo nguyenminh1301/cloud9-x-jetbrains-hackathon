@@ -87,6 +87,46 @@ class DraftRequestIn(BaseModel):
     current: GameIn
 
 
+class PlanRequestIn(BaseModel):
+    as_of: datetime | None = None
+    preset: str
+    best_of: Literal[1, 3, 5]
+    us: str
+    them: str
+    previous: list[GameIn] = []
+    winners: list[str] = []
+    current: GameIn | None = None
+    playouts: int = Field(default=96, ge=1, le=256)
+
+
+class RoleOutlookOut(BaseModel):
+    side: Literal["us", "them"]
+    role: str
+    avail: float
+
+
+class GameOutlookOut(BaseModel):
+    game_number: int
+    p_played: float
+    rows: list[RoleOutlookOut]
+
+
+class RecommendationOut(BaseModel):
+    kind: Literal["ban", "take", "save"]
+    champion_id: str
+    name: str
+    from_game: int | None
+    gain: float
+    reasons: list[str]
+
+
+class PlanOut(BaseModel):
+    games: list[GameOutlookOut]
+    recommendations: list[RecommendationOut]
+    playouts: int
+    seconds: float
+
+
 class StepOut(BaseModel):
     seq: int
     action: Literal["ban", "pick"]

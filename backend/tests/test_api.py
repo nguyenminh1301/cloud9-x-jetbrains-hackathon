@@ -248,3 +248,63 @@ def test_built_ui_is_served_with_spa_fallback(tiny_db, tmp_path):
     unknown = client.get("/api/does-not-exist")
     assert unknown.status_code == 404
     assert unknown.headers["content-type"].startswith("application/json")
+
+
+def _plan_request(previous=(), winners=(), current=None, preset="hard", best_of=3, **extra):
+    return {
+        "as_of": AFTER_ALL_GAMES,
+        "preset": preset,
+        "best_of": best_of,
+        "us": "alpha",
+        "them": "bravo",
+        "previous": list(previous),
+        "winners": list(winners),
+        "current": current,
+        "playouts": 8,
+        **extra,
+    }
+
+
+def test_plan_for_new_bo3_returns_three_games(client):
+    response = client.post("/api/plan", json=_plan_request())
+    assert response.status_code == 200
+    body = response.json()
+    assert [g["game_number"] for g in body["games"]] == [1, 2, 3]
+    assert [g["p_played"] for g in body["games"]] == [1, 1, 0.5]
+    assert {r["side"] for r in body["games"][0]["rows"]} == {"us", "them"}
+    assert body["playouts"] == 8
+    assert body["seconds"] >= 0
+    for item in body["recommendations"]:
+        assert item["kind"] in ("ban", "take", "save")
+        assert item["name"]
+        assert item["gain"] > 0
+        assert isinstance(item["reasons"], list)
+
+
+def test_plan_rejects_unknown_ids(client):
+    unknown_team = client.post("/api/plan", json=_plan_request(current=_game(actions=[("ban", "zulu", "c1")])))
+    assert unknown_team.status_code == 422
+    assert "zulu" in unknown_team.json()["detail"]
+    unknown_champion = client.post("/api/plan", json=_plan_request(current=_game(actions=[("ban", "alpha", "nope")])))
+    assert unknown_champion.status_code == 422
+    assert "nope" in unknown_champion.json()["detail"]
+    assert client.post("/api/plan", json=_plan_request(us="nobody")).status_code == 422
+    assert client.post("/api/plan", json=_plan_request(preset="nope")).status_code == 422
+    assert client.post("/api/plan", json=_plan_request(best_of=4)).status_code == 422
+
+
+def test_plan_rejects_mismatched_winners(client):
+    response = client.post("/api/plan", json=_plan_request(previous=[_alpha_game_one()], winners=[]))
+    assert response.status_code == 422
+    assert "winner" in response.json()["detail"]
+
+
+def test_plan_after_game_one_locks_its_picks(client):
+    request = _plan_request(previous=[_alpha_game_one()], winners=["alpha"])
+    response = client.post("/api/plan", json=request)
+    assert response.status_code == 200
+    body = response.json()
+    assert [g["game_number"] for g in body["games"]] == [2, 3]
+    locked = {"c1", "c4", "c5", "c8", "c9", "c2", "c3", "c6", "c7", "c10"}
+    offered = {r["champion_id"] for r in body["recommendations"] if r["kind"] in ("take", "save")}
+    assert not offered & locked

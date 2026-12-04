@@ -17,10 +17,15 @@ from planner.api.models import (
     DraftRequestIn,
     EvaluationOut,
     GameIn,
+    GameOutlookOut,
     HealthOut,
     MetaOut,
+    PlanOut,
+    PlanRequestIn,
     PredictionOut,
     PresetOut,
+    RecommendationOut,
+    RoleOutlookOut,
     StepOut,
     TeamOut,
     TeamPoolOut,
@@ -30,6 +35,7 @@ from planner.evaluation import read_report, report_path
 from planner.next_action import Priors, TeamContext, load_priors, predict
 from planner.profiles import ProfileQuery, ban_tendencies, patch_key, role_players, team_role_pool
 from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
+from planner.simulator import SeriesState, plan_for
 
 DB_MISSING = "database not found; run `uv run planner setup` first"
 NO_EVALUATION = "no evaluation yet; run `uv run planner evaluate`"
@@ -240,6 +246,57 @@ def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
             ],
         )
 
+    @app.post("/api/plan")
+    def series_plan(request: PlanRequestIn) -> PlanOut:
+        if not db_path.is_file():
+            raise HTTPException(status_code=503, detail=DB_MISSING)
+        preset = PRESETS.get(request.preset)
+        if preset is None:
+            raise HTTPException(status_code=422, detail=f"unknown preset {request.preset}")
+        as_of = request.as_of or datetime.now(UTC)
+        if as_of.tzinfo is None:
+            as_of = as_of.replace(tzinfo=UTC)
+        as_of = as_of.astimezone(UTC)
+        previous = tuple(_to_draft(g, number) for number, g in enumerate(request.previous, start=1))
+        current = _to_draft(request.current, len(previous) + 1) if request.current else None
+        con = connect()
+        try:
+            names = dict(con.execute("SELECT champion_id, name FROM champions").fetchall())
+            known_teams = {row[0] for row in con.execute("SELECT team_id FROM teams").fetchall()}
+            _require_known_plan(request, previous, current, names, known_teams)
+            try:
+                state = SeriesState(
+                    request.best_of, preset, request.us, request.them, previous, tuple(request.winners), current
+                )
+                result = plan_for(con, state, as_of, db_path, request.playouts)
+            except ValueError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
+        finally:
+            con.close()
+        return PlanOut(
+            games=[
+                GameOutlookOut(
+                    game_number=g.game_number,
+                    p_played=g.p_played,
+                    rows=[RoleOutlookOut(side=r.side, role=r.role, avail=r.avail) for r in g.rows],
+                )
+                for g in result.games
+            ],
+            recommendations=[
+                RecommendationOut(
+                    kind=r.candidate.kind,
+                    champion_id=r.candidate.champion_id,
+                    name=names.get(r.candidate.champion_id, r.candidate.champion_id),
+                    from_game=r.from_game,
+                    gain=r.gain,
+                    reasons=list(r.reasons),
+                )
+                for r in result.recommendations
+            ],
+            playouts=result.playouts,
+            seconds=result.seconds,
+        )
+
     @app.get("/api/model/evaluation")
     def evaluation() -> EvaluationOut:
         report = read_report(report_path(db_path))
@@ -292,6 +349,27 @@ def _require_known(
         if team_id not in teams:
             raise HTTPException(status_code=422, detail=f"unknown team {team_id}")
     for game in (*previous, current):
+        for action in game.actions:
+            if action.champion_id not in champions:
+                raise HTTPException(status_code=422, detail=f"unknown champion {action.champion_id}")
+
+
+def _require_known_plan(
+    request: PlanRequestIn,
+    previous: tuple[GameDraft, ...],
+    current: GameDraft | None,
+    champions: dict[str, str],
+    teams: set[str],
+) -> None:
+    games = (*previous, *((current,) if current else ()))
+    team_ids = [request.us, request.them, *request.winners]
+    for game in games:
+        team_ids += [game.blue_team_id, game.red_team_id, game.first_team_id]
+        team_ids += [a.team_id for a in game.actions]
+    for team_id in team_ids:
+        if team_id not in teams:
+            raise HTTPException(status_code=422, detail=f"unknown team {team_id}")
+    for game in games:
         for action in game.actions:
             if action.champion_id not in champions:
                 raise HTTPException(status_code=422, detail=f"unknown champion {action.champion_id}")

@@ -38,7 +38,7 @@ Player roles are not in the data, so they are inferred during the build; see [do
 
 Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.0.1:8000/docs, or request `/api/teams`, `/api/teams/{team_id}/pool` and `/api/teams/{team_id}/bans`.
 
-The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`).
+The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`). `POST /api/plan` plans the rest of a series and returns each remaining game's chance of being played, both teams' comfort per role and ranked ban, take-now and save recommendations with reasons.
 
 `GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
 
