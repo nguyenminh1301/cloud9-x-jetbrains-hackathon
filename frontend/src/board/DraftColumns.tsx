@@ -1,0 +1,100 @@
+import { Box, Group, Text } from '@mantine/core'
+import type { DraftNextOut } from '../api/types'
+import { ChampionIcon } from '../champions/ChampionIcon'
+import type { BoardGame } from '../series/board'
+import { tokens } from '../theme'
+
+const SLOTS = 5
+
+interface Side {
+  teamId: string
+  name: string
+  color: string
+}
+
+function Slot({ label, champion, next, compact = false }: { label: string; champion: string | null; next: boolean; compact?: boolean }) {
+  return (
+    <Group
+      gap={8}
+      h={40}
+      px={8}
+      wrap="nowrap"
+      data-next={next}
+      style={{
+        border: `1px solid ${next ? tokens.attention : tokens.borderMuted}`,
+        background: next ? '#2b2410' : 'transparent',
+        borderRadius: 6,
+      }}
+    >
+      {champion ? <ChampionIcon name={champion} size={24} /> : !compact && <Box w={24} />}
+      {/* Ban slots are narrow: they show the icon alone, or the ban number while empty. */}
+      {(!compact || !champion) && (
+        <Text fz="sm" c={champion ? undefined : 'dimmed'} truncate aria-label={compact ? label : undefined}>
+          {champion ?? (compact ? label.replace('Ban ', '') : label)}
+        </Text>
+      )}
+    </Group>
+  )
+}
+
+function Column({ side, game, step, names }: { side: Side; game: BoardGame; step: DraftNextOut['step']; names: Map<string, string> }) {
+  const mine = game.actions.filter((a) => a.team_id === side.teamId)
+  const bans = mine.filter((a) => a.action === 'ban').map((a) => names.get(a.champion_id) ?? a.champion_id)
+  const picks = mine.filter((a) => a.action === 'pick').map((a) => names.get(a.champion_id) ?? a.champion_id)
+  const nextBan = step?.team_id === side.teamId && step.action === 'ban' ? bans.length : -1
+  const nextPick = step?.team_id === side.teamId && step.action === 'pick' ? picks.length : -1
+  const sideLabel = `${game.blue === side.teamId ? 'Blue' : 'Red'} side${game.first === side.teamId ? ' · drafts first' : ''}`
+  return (
+    <Box
+      component="section"
+      aria-label={`${side.name} draft`}
+      style={{ flex: '1 1 260px', border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}
+    >
+      <Group gap={8} px={16} py={10} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
+        <Box aria-hidden w={10} h={10} style={{ borderRadius: 2, background: side.color }} />
+        <Text fw={600}>{side.name}</Text>
+        <Text c="dimmed" fz="sm" ml="auto">
+          {sideLabel}
+        </Text>
+      </Group>
+      <Box p={12} style={{ display: 'grid', gap: 6 }}>
+        <Text c="dimmed" fz="xs">
+          Bans
+        </Text>
+        <Box style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
+          {Array.from({ length: SLOTS }, (_, i) => (
+            <Slot key={i} label={`Ban ${i + 1}`} champion={bans[i] ?? null} next={i === nextBan} compact />
+          ))}
+        </Box>
+        <Text c="dimmed" fz="xs" mt={6}>
+          Picks
+        </Text>
+        {Array.from({ length: SLOTS }, (_, i) => (
+          <Slot key={i} label={`Pick ${i + 1}`} champion={picks[i] ?? null} next={i === nextPick} />
+        ))}
+      </Box>
+    </Box>
+  )
+}
+
+/** Both teams' bans and picks for one game; the slot to fill next is outlined. */
+export function DraftColumns({
+  game,
+  ours,
+  theirs,
+  step,
+  names,
+}: {
+  game: BoardGame
+  ours: Side
+  theirs: Side
+  step: DraftNextOut['step']
+  names: Map<string, string>
+}) {
+  return (
+    <Group align="stretch" gap="md" wrap="wrap">
+      <Column side={ours} game={game} step={step} names={names} />
+      <Column side={theirs} game={game} step={step} names={names} />
+    </Group>
+  )
+}

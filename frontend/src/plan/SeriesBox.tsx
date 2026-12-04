@@ -10,7 +10,7 @@ function note(game: GameOutlookOut, first: number): string {
 }
 
 /** The series at a glance: both teams, every game still possible and how likely it is to be played. */
-export function SeriesBox({ ours, theirs, games }: { ours: TeamOut; theirs: TeamOut; games: GameOutlookOut[] }) {
+export function SeriesBox({ ours, theirs, games, lockNote }: { ours: TeamOut; theirs: TeamOut; games: GameOutlookOut[]; lockNote: string }) {
   const first = games[0]?.game_number ?? 1
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
@@ -48,7 +48,7 @@ export function SeriesBox({ ours, theirs, games }: { ours: TeamOut; theirs: Team
         ))}
       </Box>
       <Text c="dimmed" fz="xs" px={16} pb={12}>
-        No champions are locked yet. Picks entered on the series board will lock here.
+        {lockNote}
       </Text>
     </Box>
   )

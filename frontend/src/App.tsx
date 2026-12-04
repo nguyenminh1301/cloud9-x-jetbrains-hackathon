@@ -1,9 +1,10 @@
 import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useState, type ReactNode } from 'react'
+import { SeriesBoardView } from './board/SeriesBoardView'
 import { MethodView } from './method/MethodView'
 import { PlanView } from './plan/PlanView'
 import { ScoutView } from './scout/ScoutView'
-import { LogoMark, MethodIcon, PlanIcon, ScoutIcon } from './shell/icons'
+import { BoardIcon, LogoMark, MethodIcon, PlanIcon, ScoutIcon } from './shell/icons'
 import { SeriesProvider } from './series/SeriesContext'
 import { tokens } from './theme'
 
@@ -12,7 +13,7 @@ export const RIOT_NOTICE =
   'Fearless Series Planner was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by ' +
   'Riot Games. Riot Games does not endorse or sponsor this project.'
 
-type Page = 'scout' | 'plan' | 'method'
+type Page = 'scout' | 'plan' | 'board' | 'method'
 
 const NAV: { group: string; items: { page: Page; label: string; icon: ReactNode }[] }[] = [
   {
@@ -22,6 +23,7 @@ const NAV: { group: string; items: { page: Page; label: string; icon: ReactNode 
       { page: 'plan', label: 'Plan', icon: <PlanIcon /> },
     ],
   },
+  { group: 'During the series', items: [{ page: 'board', label: 'Series board', icon: <BoardIcon /> }] },
   { group: 'About', items: [{ page: 'method', label: 'Method', icon: <MethodIcon /> }] },
 ]
 
@@ -75,7 +77,15 @@ export default function App() {
             mih="calc(100vh - 16px)"
             style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
           >
-            {page === 'scout' ? <ScoutView /> : page === 'plan' ? <PlanView /> : <MethodView />}
+            {page === 'scout' ? (
+              <ScoutView />
+            ) : page === 'plan' ? (
+              <PlanView />
+            ) : page === 'board' ? (
+              <SeriesBoardView onOpenPlan={() => setPage('plan')} />
+            ) : (
+              <MethodView />
+            )}
             <Text c="dimmed" fz="xs" lh="xs" mt="auto">
               {RIOT_NOTICE}
             </Text>
