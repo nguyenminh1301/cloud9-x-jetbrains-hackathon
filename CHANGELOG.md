@@ -36,3 +36,7 @@
 - A Monte-Carlo series simulator that plays out the rest of a Fearless series (our side comfort-greedy, the opponent sampled from the next-action model), estimates each role's remaining comfort per game, and scores ban, take-now and save recommendations against the same random streams, each with plain-number reasons. A role's comfort is taken when its team picks for it, so later bans cannot touch it and a saved champion costs the current game; a real Bo5 plan takes about one second.
 - `POST /api/plan`, which takes a series state (teams, format, rule preset, previous games with winners, the current draft) and returns each remaining game with its play chance and per-role comfort for both teams, plus ban, take-now and save recommendations with gains and reasons; unknown teams or champions, mismatched winners and illegal drafts give HTTP 422.
 - The Plan page: the series at a glance with each game's chance of being played, the comfort every role keeps in every remaining game (red once a role has lost half of it), and ranked ban, take-now and save recommendations with their reasons; the opponent chosen in Scout carries over, and the Method page now describes the simulation.
+
+### Changed
+
+- Git worktrees under `.worktrees/` are now allowed for parallel agent work; the main checkout remains the integration point.
