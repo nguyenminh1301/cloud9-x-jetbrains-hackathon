@@ -38,6 +38,7 @@
 - The Plan page: the series at a glance with each game's chance of being played, the comfort every role keeps in every remaining game (red once a role has lost half of it), and ranked ban, take-now and save recommendations with their reasons; the opponent chosen in Scout carries over, and the Method page now describes the simulation.
 - Read-only API routes for the champion list sorted by name (`GET /api/champions`), replayable historical series newest first with optional team filtering (`GET /api/series`), and a series' full drafts, game winners and pre-series `as_of` cutoff (`GET /api/series/{series_id}`); series with missing, invalid or incomplete games are excluded.
 - The Series board, under "During the series": both teams' bans and picks for the current game, a champion search that types, arrows and locks in with Enter (Backspace undoes, even across games), the next-action model's likely picks, and B/R to record each game's winner; the next game opens with the loser on blue, and the Plan page now plans from the recorded games.
+- Replay on the Series board: pick any replayable historical series (optionally filtered by team), step through its recorded bans and picks with the arrow keys, Home and End, and see at each step the next-action model's predictions, the real next action and the planner's recommendations, all computed only from games played before the series started.
 
 ### Changed
 
