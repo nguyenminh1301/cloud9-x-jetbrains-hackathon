@@ -36,6 +36,8 @@ Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.
 
 The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`).
 
+`GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

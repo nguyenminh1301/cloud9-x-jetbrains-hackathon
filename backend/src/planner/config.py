@@ -33,6 +33,10 @@ def resolve_data_dir(cli_value: str | None) -> Path:
     return path
 
 
+def default_ui_dir() -> Path:
+    return REPO_ROOT / "frontend" / "dist"
+
+
 def default_db_path() -> Path:
     override = os.environ.get("PLANNER_DB")
     if override:
