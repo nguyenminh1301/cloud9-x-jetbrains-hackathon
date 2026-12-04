@@ -100,11 +100,13 @@ def _collect(
     priors_cache: dict[datetime, Priors] = {}
     teams_cache: dict[tuple[str, datetime, str], TeamContext] = {}
 
-    def team(team_id: str, as_of: datetime, league: str) -> TeamContext:
-        key = (team_id, as_of, league)
+    def team(member: str, moment: datetime, member_league: str) -> TeamContext:
+        key = (member, moment, member_league)
         if key not in teams_cache:
-            q = ProfileQuery(as_of=as_of)
-            teams_cache[key] = TeamContext(team_id, league, team_role_pool(con, team_id, q), ban_tendencies(con, team_id, q))
+            q = ProfileQuery(as_of=moment)
+            teams_cache[key] = TeamContext(
+                member, member_league, team_role_pool(con, member, q), ban_tendencies(con, member, q)
+            )
         return teams_cache[key]
 
     steps: list[_Step] = []
