@@ -30,3 +30,4 @@
 - A typed API client for the web UI whose errors tell the user which command to run, and champion icons from Riot's Data Dragon matched by display name, with initials when the CDN cannot be reached.
 - The Scout view in a console-style web shell: our team (Cloud9 Kia by default) beside an opponent, each with comfort-ordered champion pools per role, main players and the champions most banned against them, filtered by league, patch, date window and role; every page carries Riot Games' "Legal Jibber Jabber" notice.
 - A Method page that explains how comfort and the next-action model are computed and shows the model's hold-out accuracy against the popularity baseline.
+- README run instructions that build the web UI once and serve it with the API from one `planner serve` process, and Riot Games' required "Legal Jibber Jabber" notice.
