@@ -1,7 +1,8 @@
-import { Box, Button, Group, Kbd, Skeleton, Text, UnstyledButton } from '@mantine/core'
-import { useEffect, useMemo } from 'react'
-import { useChampions, useDraftNext, useTeams } from '../api/hooks'
-import type { DraftNextRequest } from '../api/types'
+import { Box, Button, Group, Kbd, SegmentedControl, Skeleton, Text, UnstyledButton } from '@mantine/core'
+import { useEffect, useMemo, useState } from 'react'
+import { useChampions, useDraftNext, usePlan, useTeams } from '../api/hooks'
+import type { DraftNextRequest, PlanRequest } from '../api/types'
+import { Recommendations } from '../plan/Recommendations'
 import { ErrorHint } from '../scout/TeamColumn'
 import { currentGame, DRAFT_LENGTH, hasRecording, isDecided, score, seriesRequest, unavailableReason } from '../series/board'
 import { useSeries } from '../series/SeriesContext'
@@ -10,13 +11,16 @@ import { tokens } from '../theme'
 import { ChampionSearch } from './ChampionSearch'
 import { DraftColumns } from './DraftColumns'
 import { LikelyNext } from './LikelyNext'
+import { ReplayControls } from './ReplayControls'
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
 
 /** Spec F-8: record a Fearless series as it is played, from the keyboard. */
 export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
-  const { ours, opponent, bestOf, preset, board, asOf, record, restart } = useSeries()
+  const { ours, opponent, bestOf, preset, board, asOf, record, restart, leaveReplay } = useSeries()
+  const [mode, setMode] = useState<'live' | 'replay'>(asOf ? 'replay' : 'live')
+  const replay = mode === 'replay'
   const teams = useTeams()
   const champions = useChampions()
   const game = currentGame(board)
@@ -34,12 +38,20 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   const fresh = next.data && !next.isPlaceholderData ? next.data : null
   const legal = useMemo(() => (fresh ? new Set(fresh.legal) : null), [fresh])
 
+  // While stepping through a replay, plan only the step the viewer stops on.
+  const settledBoard = useDebounced(board, 400)
+  const planRequest: PlanRequest | null = useMemo(() => {
+    if (!replay || !ours || !opponent || isDecided(settledBoard)) return null
+    return { preset, best_of: bestOf, us: ours, them: opponent, ...seriesRequest(settledBoard), ...(asOf ? { as_of: asOf } : {}) }
+  }, [replay, ours, opponent, settledBoard, preset, bestOf, asOf])
+  const plan = usePlan(planRequest)
+
   const name = (teamId: string) => teams.data?.find((t) => t.team_id === teamId)?.name ?? teamId
   const names = useMemo(() => new Map((champions.data ?? []).map((c) => [c.champion_id, c.name])), [champions.data])
 
   // With no search box on screen (draft complete or series over), B/R record the winner and Backspace undoes.
   useEffect(() => {
-    if (!game || !draftDone) return
+    if (!game || !draftDone || replay) return
     const onKey = (event: KeyboardEvent) => {
       if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
       const key = event.key.toLowerCase()
@@ -51,7 +63,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [game, draftDone, record])
+  }, [game, draftDone, replay, record])
 
   const header = (
     <PageHeader
@@ -59,9 +71,24 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
       subtitle="Enter bans and picks as they happen; Fearless locks and the plan update."
       right={
         <>
-          <Button variant="subtle" color="gray" size="sm" onClick={restart} disabled={!hasRecording(board)}>
-            Restart series
-          </Button>
+          <SegmentedControl
+            aria-label="Mode"
+            size="sm"
+            value={mode}
+            onChange={(value) => {
+              if (value === 'live') leaveReplay()
+              setMode(value === 'replay' ? 'replay' : 'live')
+            }}
+            data={[
+              { value: 'live', label: 'Live' },
+              { value: 'replay', label: 'Replay' },
+            ]}
+          />
+          {!replay && (
+            <Button variant="subtle" color="gray" size="sm" onClick={restart} disabled={!hasRecording(board)}>
+              Restart series
+            </Button>
+          )}
           <Button variant="default" size="sm" onClick={onOpenPlan} disabled={!game}>
             Open the updated plan
           </Button>
@@ -69,13 +96,15 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
       }
     />
   )
+  const replayControls = replay && <ReplayControls names={names} />
   if (!ours || !opponent || !game) {
     return (
       <>
         {header}
-        <Box p="xl" style={{ border: `1px dashed ${tokens.border}`, borderRadius: 6 }}>
+        {replayControls}
+        {!replay && <Box p="xl" style={{ border: `1px dashed ${tokens.border}`, borderRadius: 6 }}>
           <Text c="dimmed">Pick both teams in Scout to record a series.</Text>
-        </Box>
+        </Box>}
       </>
     )
   }
@@ -88,6 +117,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   return (
     <>
       {header}
+      {replayControls}
       <Box component="ol" aria-label="Games" m={0} p={0} style={{ listStyle: 'none', display: 'flex', gap: 4, borderBottom: `1px solid ${tokens.border}` }}>
         {Array.from({ length: bestOf }, (_, i) => {
           const played = board.games[i]
@@ -113,7 +143,20 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
 
       <DraftColumns game={game} ours={side(ours)} theirs={side(opponent)} step={fresh?.step ?? null} names={names} />
 
-      {decided ? (
+      {replay ? (
+        <Group align="flex-start" gap="md" wrap="wrap">
+          {fresh?.step ? (
+            <LikelyNext teamName={name(fresh.step.team_id)} color={fresh.step.team_id === ours ? tokens.ours : tokens.theirs} predictions={fresh.predictions} />
+          ) : null}
+          {plan.isError ? (
+            <ErrorHint error={plan.error} />
+          ) : plan.data && planRequest ? (
+            <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? gameNumber} />
+          ) : planRequest ? (
+            <Skeleton height={160} style={{ flex: '1 1 340px' }} />
+          ) : null}
+        </Group>
+      ) : decided ? (
         <Box p="md" style={{ border: `1px solid ${tokens.border}`, borderRadius: 6 }}>
           <Text fw={600}>
             Series over: {name(game.winner as string)} wins {wins.get(game.winner as string)}–
@@ -191,4 +234,13 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
       )}
     </>
   )
+}
+
+function useDebounced<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms)
+    return () => clearTimeout(timer)
+  }, [value, ms])
+  return settled
 }

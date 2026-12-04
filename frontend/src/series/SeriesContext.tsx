@@ -21,6 +21,8 @@ export interface SeriesSetup {
   record: (event: BoardEvent) => void
   /** Clear the recorded games and start again from game 1 with the same teams and format. */
   restart: () => void
+  /** Leave a replay: back to live recording with the same teams, from game 1. */
+  leaveReplay: () => void
   loadReplay: (replay: { ours: string; opponent: string; bestOf: number; asOf: string; games: BoardGame[] }) => void
 }
 
@@ -63,12 +65,16 @@ interface Series {
   board: BoardState
 }
 
-type SeriesEvent = SetupEvent | { type: 'record'; event: BoardEvent } | { type: 'load'; games: BoardGame[] } | { type: 'restart' }
+type SeriesEvent = SetupEvent | { type: 'record'; event: BoardEvent } | { type: 'load'; games: BoardGame[] } | { type: 'restart' } | { type: 'live' }
 
 function seriesReducer(state: Series, event: SeriesEvent): Series {
   switch (event.type) {
     case 'record':
       return { ...state, board: boardReducer(state.board, event.event) }
+    case 'live': {
+      const setup = { ...state.setup, asOf: null }
+      return { setup, board: freshBoard(setup) }
+    }
     case 'restart':
       return { ...state, board: freshBoard(state.setup) }
     case 'load':
@@ -94,13 +100,14 @@ export function SeriesProvider({ children }: { children: ReactNode }) {
   const setBestOf = useCallback((bestOf: number) => dispatch({ type: 'bestOf', bestOf }), [])
   const record = useCallback((event: BoardEvent) => dispatch({ type: 'record', event }), [])
   const restart = useCallback(() => dispatch({ type: 'restart' }), [])
+  const leaveReplay = useCallback(() => dispatch({ type: 'live' }), [])
   const loadReplay = useCallback<SeriesSetup['loadReplay']>(({ ours, opponent, bestOf, asOf, games }) => {
     dispatch({ type: 'replay', ours, opponent, bestOf, asOf })
     dispatch({ type: 'load', games })
   }, [])
   const value = useMemo(
-    () => ({ ...setup, preset, board, setOurs, setOpponent, setBestOf, setPreset, record, restart, loadReplay }),
-    [setup, preset, board, setOurs, setOpponent, setBestOf, record, restart, loadReplay],
+    () => ({ ...setup, preset, board, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
+    [setup, preset, board, setOurs, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
   )
   return <SeriesContext.Provider value={value}>{children}</SeriesContext.Provider>
 }
