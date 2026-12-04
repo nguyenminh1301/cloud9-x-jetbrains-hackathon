@@ -2,7 +2,8 @@
 
 Teams Alpha (blue) and Bravo (red) play series 1001 (two games) and series 1002 (one game).
 Every id, name and number is invented. Game g2 deliberately repeats a champion that Alpha
-picked in g1, so the build has exactly one in-series Fearless repeat to report.
+picked in g1, so the build has exactly one in-series Fearless repeat to report. In g4 Bravo drafts
+first from the red side, as the 2026 rules allow.
 """
 
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 
 from feedfactory import (
     DRAFT_PATTERN,
+    DRAFTER_PATTERN,
     box_score,
     clock_started,
     draft,
@@ -42,15 +44,19 @@ GAMES = [
     ("g1", "1001", 1, "15.4", "2025-03-01T10:00:00Z", [f"c{i}" for i in range(1, 21)], "alpha"),
     ("g2", "1001", 2, "15.4", "2025-03-01T11:00:00Z", ["c7" if i == 27 else f"c{i}" for i in range(21, 41)], "bravo"),
     ("g3", "1002", 1, "15.6", "2025-04-01T10:00:00Z", [f"c{i}" for i in range(1, 21)], "alpha"),
+    ("g4", "1002", 2, "15.6", "2025-04-01T11:00:00Z", [f"c{i}" for i in range(41, 61)], "bravo"),
 ]
+# The team that drafts first in each game; Alpha is always on the blue side.
+FIRST_DRAFTER = {"g4": "bravo"}
 
 
-def picks_by_team(champions: list[str]) -> dict[str, list[str]]:
-    """Picks per team in draft order; odd draft actions belong to blue (alpha)."""
+def picks_by_team(champions: list[str], first: str = "alpha") -> dict[str, list[str]]:
+    """Picks per team in draft order, following the standard order of who drafts at each step."""
+    second = "bravo" if first == "alpha" else "alpha"
     picks: dict[str, list[str]] = {"alpha": [], "bravo": []}
-    for i, (kind, champion) in enumerate(zip(DRAFT_PATTERN, champions), start=1):
+    for kind, drafter, champion in zip(DRAFT_PATTERN, DRAFTER_PATTERN, champions):
         if kind == "p":
-            picks["alpha" if i % 2 == 1 else "bravo"].append(champion)
+            picks[first if drafter == "F" else second].append(champion)
     return picks
 
 
@@ -58,7 +64,8 @@ def make_tiny_data_dir(root: Path) -> Path:
     series_rows, game_rows, roster_rows = [], [], []
     feeds: dict[str, list[dict]] = {}
     for game_id, series_id, number, patch, start, champions, winner in GAMES:
-        picks = picks_by_team(champions)
+        first = FIRST_DRAFTER.get(game_id, "alpha")
+        picks = picks_by_team(champions, first)
         game_rows.append({
             "series_id": series_id, "game_id": game_id, "game_number": number, "map": "Summoner's Rift",
             "patch": patch, "started_at": start, "finished": "True", "winner_team_id": winner,
@@ -80,7 +87,8 @@ def make_tiny_data_dir(root: Path) -> Path:
             for player, role in zip(PLAYERS[team], ROLES)
         ]
         teams = [box_score(team, {p: KILLS[r] for p, r in zip(PLAYERS[team], ROLES)}) for team in TEAMS]
-        state = game_state(game_id, draft(game_id, "alpha", "bravo", champions), teams=teams)
+        second = "bravo" if first == "alpha" else "alpha"
+        state = game_state(game_id, draft(game_id, first, second, champions), teams=teams)
         feeds.setdefault(series_id, []).append((game_id, seen, state))
     for series_id, games in feeds.items():
         series_rows.append({
@@ -107,7 +115,7 @@ def make_tiny_data_dir(root: Path) -> Path:
         rosters=roster_rows,
         teams=[{"team_id": t, "name": n} for t, n in TEAMS.items()],
         players=[{"player_id": p, "name": p.title()} for ps in PLAYERS.values() for p in ps],
-        champions=[{"character_id": f"c{i}", "name": f"Champion c{i}"} for i in range(1, 41)],
+        champions=[{"character_id": f"c{i}", "name": f"Champion c{i}"} for i in range(1, 61)],
     )
     return root
 

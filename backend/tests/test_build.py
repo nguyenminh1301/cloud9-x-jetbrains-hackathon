@@ -19,9 +19,9 @@ def query(db_path, sql):
 
 def test_build_produces_expected_counts(tiny_data_dir, tmp_path):
     report = build_database(tiny_data_dir, tmp_path / "db" / "p.duckdb", workers=1)
-    assert (report.series, report.games, report.valid_games) == (2, 3, 3)
-    assert report.draft_actions == 3 * 20
-    assert report.valid_games_with_20_actions == 3
+    assert (report.series, report.games, report.valid_games) == (2, 4, 4)
+    assert report.draft_actions == 4 * 20
+    assert report.valid_games_with_20_actions == 4
     assert query(tmp_path / "db" / "p.duckdb", "SELECT format FROM series ORDER BY series_id") == [
         ("best-of-3",),
         ("best-of-3",),
@@ -71,5 +71,16 @@ def test_setup_prints_report(tiny_data_dir, tmp_path, capsys):
     code = main(["setup", "--data", str(tiny_data_dir), "--db", str(tmp_path / "p.duckdb"), "--workers", "1"])
     assert code == 0
     out = capsys.readouterr().out
-    assert re.search(r"^games:\s+3$", out, re.M)
+    assert re.search(r"^games:\s+4$", out, re.M)
     assert re.search(r"^in_series_repeats:\s+1$", out, re.M)
+
+
+def test_first_team_is_recorded_from_draft(tiny_db):
+    rows = dict(query(tiny_db, "SELECT game_id, first_team_id FROM games"))
+    assert rows["g1"] == "alpha"
+    assert rows["g4"] == "bravo"
+
+
+def test_report_counts_red_first_drafts(tiny_data_dir, tmp_path):
+    report = build_database(tiny_data_dir, tmp_path / "p.duckdb", workers=1)
+    assert report.first_drafter_red == 1

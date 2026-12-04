@@ -73,6 +73,8 @@ def write_meta(
 # Only the fields the feed reader uses are written; every id and name below is invented.
 
 DRAFT_PATTERN = "bbbbbbppppppbbbbpppp"
+# Who acts at each of the 20 steps: F = the team that drafts first, S = the other team.
+DRAFTER_PATTERN = "FSFSFSFSSFFSSFSFSFFS"
 
 
 def envelope(seq: int, occurred_at: str, events: list[dict]) -> dict:
@@ -135,11 +137,11 @@ def player_seen(player_id: str, team_id: str, pos: tuple[float, float]) -> dict:
     }
 
 
-def draft(game_id: str, blue: str, red: str, champions: list[str]) -> list[dict]:
-    """20 draft actions in the standard order; champions[i] goes to action i (blue drafts first)."""
+def draft(game_id: str, first: str, second: str, champions: list[str]) -> list[dict]:
+    """20 draft actions in the standard order; champions[i] goes to action i (``first`` drafts first)."""
     actions = []
     for i, (kind, champion) in enumerate(zip(DRAFT_PATTERN, champions), start=1):
-        team = blue if i % 2 == 1 else red
+        team = first if DRAFTER_PATTERN[i - 1] == "F" else second
         actions.append(
             {
                 "id": f"{game_id}-d{i}",

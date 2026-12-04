@@ -31,6 +31,7 @@ class BuildReport:
     objectives: int
     valid_games_with_20_actions: int
     in_series_repeats: int
+    first_drafter_red: int
     team_games_detected: int
     team_games_total: int
     role_source_counts: dict[str, int] = field(default_factory=dict)
@@ -118,6 +119,11 @@ def _store_feeds(con: duckdb.DuckDBPyConnection, feeds: list[list[SessionResult]
         con.executemany("INSERT INTO objectives VALUES (?, ?, ?, ?, ?, ?)", objectives)
     if formats:
         con.executemany("UPDATE series SET format = ? WHERE series_id = ?", [(f, s) for s, f in formats.items()])
+    # Since 2026 the side and the right to draft first are chosen separately (decision 0002).
+    con.execute(
+        "UPDATE games SET first_team_id = d.team_id FROM draft_actions AS d "
+        "WHERE d.game_id = games.game_id AND d.seq = 1"
+    )
     return _store_roles(con, signals, map_size)
 
 
@@ -203,6 +209,7 @@ def _report(con: duckdb.DuckDBPyConnection, detected: int, total: int, seconds: 
             "WHERE valid GROUP BY game_id HAVING count(*) = 20)"
         ),
         in_series_repeats=scalar("SELECT count(*) FROM ingest_notes WHERE kind = 'in_series_repeat'"),
+        first_drafter_red=scalar("SELECT count(*) FROM games WHERE valid AND first_team_id = red_team_id"),
         team_games_detected=detected,
         team_games_total=total,
         role_source_counts=dict(sources),

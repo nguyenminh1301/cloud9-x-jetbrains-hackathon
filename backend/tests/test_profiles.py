@@ -53,16 +53,16 @@ def test_team_role_pool_has_all_roles_sorted(con):
     assert list(pool) == list(ROLES)
     for champions in pool.values():
         assert [c.comfort for c in champions] == sorted((c.comfort for c in champions), reverse=True)
-    # Alpha's jungler played c9 in g1 and g3 (both won) and c29 in g2 (lost).
+    # Alpha's jungler played c10 in g1 and g3 (both won), c30 in g2 and c49 in g4 (both lost).
     jungle = {c.champion_id: c for c in pool["jungle"]}
-    assert (jungle["c9"].games, jungle["c9"].wins) == (2, 2)
-    assert jungle["c9"].comfort > jungle["c29"].comfort
+    assert (jungle["c10"].games, jungle["c10"].wins) == (2, 2)
+    assert jungle["c10"].comfort > jungle["c30"].comfort
 
 
 def test_game_at_as_of_is_excluded(con):
     at_g2 = ProfileQuery(as_of=datetime(2025, 3, 1, 11, 0, tzinfo=UTC))
     jungle = team_role_pool(con, "alpha", at_g2)["jungle"]
-    assert [(c.champion_id, c.games) for c in jungle] == [("c9", 1)]
+    assert [(c.champion_id, c.games) for c in jungle] == [("c10", 1)]
 
 
 def test_invalid_games_are_ignored(tiny_db, tmp_path):
@@ -72,28 +72,28 @@ def test_invalid_games_are_ignored(tiny_db, tmp_path):
     writable.execute("UPDATE games SET valid = false WHERE game_id = 'g3'")
     jungle = {c.champion_id: c.games for c in team_role_pool(writable, "alpha", LATER)["jungle"]}
     writable.close()
-    assert jungle == {"c9": 1, "c29": 1}
+    assert jungle == {"c10": 1, "c30": 1, "c49": 1}
 
 
 def test_league_and_since_filters(con):
     assert team_role_pool(con, "alpha", ProfileQuery(as_of=LATER.as_of, leagues=("LEC",)))["jungle"] == []
     since_april = ProfileQuery(as_of=LATER.as_of, since=datetime(2025, 4, 1, tzinfo=UTC))
-    assert [c.games for c in team_role_pool(con, "alpha", since_april)["jungle"]] == [1]
+    assert [c.games for c in team_role_pool(con, "alpha", since_april)["jungle"]] == [1, 1]
 
 
 def test_player_pool_and_role_players(con):
-    assert {c.champion_id for c in player_pool(con, "alpha-jungle", LATER)} == {"c9", "c29"}
+    assert {c.champion_id for c in player_pool(con, "alpha-jungle", LATER)} == {"c10", "c30", "c49"}
     players = role_players(con, "alpha", LATER)
-    assert players["jungle"] == [("alpha-jungle", "Alpha-Jungle", 3)]
+    assert players["jungle"] == [("alpha-jungle", "Alpha-Jungle", 4)]
 
 
 def test_ban_tendencies_split_by_and_against_team(con):
     bans = {b.champion_id: b for b in ban_tendencies(con, "alpha", LATER)}
-    # Alpha (blue) bans the odd draft actions 1, 3, 5, 13, 15: c1 and c13 in g1 and g3.
+    # Alpha drafts first in g1 and g3 and bans at steps 1, 3, 5 (phase 1) and 14, 16 (phase 2).
     assert bans["c1"].ban_rate_by_team > 0 and bans["c1"].ban_rate_against_team == 0
     assert bans["c2"].ban_rate_against_team > 0 and bans["c2"].ban_rate_by_team == 0
     assert bans["c1"].phase1_share_by_team == 1.0
-    assert bans["c13"].phase1_share_by_team == 0.0
+    assert bans["c14"].phase1_share_by_team == 0.0
 
 
 def test_team_without_history_has_empty_profiles(con):

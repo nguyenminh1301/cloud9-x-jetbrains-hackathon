@@ -78,6 +78,7 @@ def load_meta(con: duckdb.DuckDBPyConnection, data_dir: Path) -> None:
             row["game_id"], row["series_id"], _integer(row["game_number"]), _integer(row["session"]),
             _text(row["patch"]), _timestamp(row["started_at"]), blue_id, red_id,
             _text(row["winner_team_id"]), _flag(row["finished"]) and _flag(row["session_valid"]),
+            None,  # first_team_id comes from the feed's draft
         ))
     _insert(con, "games", game_rows)
 
