@@ -19,6 +19,13 @@ class TeamOut(BaseModel):
     last_played: datetime
 
 
+class MetaOut(BaseModel):
+    leagues: list[str]
+    patches: list[str]
+    first_game: datetime | None
+    last_game: datetime | None
+
+
 class ChampionComfortOut(BaseModel):
     champion_id: str
     champion_name: str
