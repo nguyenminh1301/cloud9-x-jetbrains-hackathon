@@ -18,7 +18,7 @@ const STEPS = [
   {
     tag: 'Comfort',
     title: 'How at home a player is on a champion',
-    body: 'Grows with games played. Recent games and recent patches count more: half weight every 90 days, 15% less per newer patch. Win rate is pulled toward 50% so a few games never look decisive.',
+    body: 'Grows with games played. Recent games and recent patches count more: half weight every 90 days, 15% less per newer patch. Win rate is pulled toward 50% so a few games never look decisive. Only games before the chosen date count, so a replay never sees the future.',
   },
   {
     tag: 'Next action',
@@ -26,9 +26,9 @@ const STEPS = [
     body: "For every legal champion: the team's comfort in the roles it still has to fill (for bans, its habits and the other team's comfort), plus how often the league and everyone pick or ban it.",
   },
   {
-    tag: 'No look-ahead',
-    title: 'Only what was known at the time',
-    body: 'Every profile counts only games before the chosen date, so a replay or an evaluation never sees the game it is about.',
+    tag: 'Simulation',
+    title: 'What each choice costs over the series',
+    body: 'Simulated series under Fearless locks show how a ban, an early pick or a save changes the comfort both teams keep in later games. Each later game counts by the chance it is played.',
   },
 ]
 

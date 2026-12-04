@@ -1,0 +1,121 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useEffect } from 'react'
+import * as client from '../api/client'
+import type { PlanOut, Role, TeamOut } from '../api/types'
+import { ROLES } from '../api/types'
+import * as ddragon from '../champions/ddragon'
+import { ScoutView } from '../scout/ScoutView'
+import { useSeries } from '../series/SeriesContext'
+import { renderWithProviders } from '../test/render'
+import { PlanView } from './PlanView'
+
+const team = (team_id: string, name: string): TeamOut => ({ team_id, name, league: 'LCS', games: 10, last_played: '2026-05-01T00:00:00Z' })
+const rows = (low: Partial<Record<Role, number>> = {}) =>
+  (['us', 'them'] as const).flatMap((side) =>
+    ROLES.map((role) => ({ side, role, avail: side === 'them' && role in low ? (low[role] as number) : 0.6 })),
+  )
+
+const plan: PlanOut = {
+  games: [
+    { game_number: 1, p_played: 1, rows: rows() },
+    { game_number: 2, p_played: 1, rows: rows() },
+    { game_number: 3, p_played: 1, rows: rows({ mid: 0.2 }) },
+    { game_number: 4, p_played: 0.75, rows: rows({ mid: 0.1 }) },
+    { game_number: 5, p_played: 0.375, rows: rows({ mid: 0.05 }) },
+  ],
+  recommendations: [
+    { kind: 'ban', champion_id: 'c1', name: 'Taliyah', from_game: null, gain: 0.0381, reasons: ['Their mid comfort in game 4: −38%'] },
+    { kind: 'save', champion_id: 'c2', name: 'Gnar', from_game: 2, gain: 0.0213, reasons: ['Our top comfort in game 3: +12%'] },
+  ],
+  playouts: 96,
+  seconds: 1.1,
+}
+
+function WithOpponent({ id }: { id: string }) {
+  const { setOpponent, setOurs } = useSeries()
+  useEffect(() => {
+    setOurs('c9')
+    setOpponent(id)
+  }, [id, setOpponent, setOurs])
+  return <PlanView />
+}
+
+beforeEach(() => {
+  vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
+  vi.spyOn(client, 'getTeams').mockResolvedValue([team('c9', 'Cloud9 Kia'), team('opp', 'Opponent')])
+  vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: [], patches: [], first_game: null, last_game: null })
+  vi.spyOn(client, 'getPlan').mockResolvedValue(plan)
+  vi.spyOn(client, 'getPool').mockRejectedValue(new client.ApiError(503, 'not needed'))
+  vi.spyOn(client, 'getBans').mockResolvedValue([])
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+test('plan shows games with play chance', async () => {
+  renderWithProviders(<WithOpponent id="opp" />)
+  const games = await screen.findByRole('list', { name: 'Games' })
+  expect(within(games).getAllByRole('listitem')).toHaveLength(5)
+  expect(games).toHaveTextContent('75% chance')
+  expect(games).toHaveTextContent('37.5% chance')
+})
+
+test('matrix marks low comfort', async () => {
+  renderWithProviders(<WithOpponent id="opp" />)
+  const matrix = await screen.findByRole('table', { name: 'Comfort left by role and game' })
+  const theirMid = within(matrix).getByRole('row', { name: /Their mid/ })
+  expect(within(theirMid).getByText('5%')).toHaveAttribute('data-low', 'true')
+  expect(within(theirMid).getAllByText('60%')[0]).toHaveAttribute('data-low', 'false')
+})
+
+test('recommendations show kind gain and reasons', async () => {
+  renderWithProviders(<WithOpponent id="opp" />)
+  const list = await screen.findByRole('list', { name: 'Recommendations' })
+  const [ban, save] = within(list).getAllByRole('listitem')
+  expect(ban).toHaveTextContent('Ban')
+  expect(ban).toHaveTextContent('Taliyah')
+  expect(ban).toHaveTextContent('+0.038')
+  expect(ban).toHaveTextContent('Their mid comfort in game 4: −38%')
+  expect(save).toHaveTextContent('Save')
+  expect(save).toHaveTextContent('Gnar for game 2 or later')
+})
+
+test('opponent chosen in scout carries to plan', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(
+    <>
+      <ScoutView />
+      <PlanView />
+    </>,
+  )
+  await screen.findByRole('heading', { name: 'Cloud9 Kia' })
+  const opponentInput = screen.getAllByLabelText('Opponent').find((el) => el.tagName === 'INPUT') as HTMLElement
+  await user.click(opponentInput)
+  await user.click(await screen.findByRole('option', { name: /Opponent/ }))
+  await screen.findByRole('list', { name: 'Recommendations' })
+  expect(client.getPlan).toHaveBeenCalledWith(expect.objectContaining({ us: 'c9', them: 'opp', best_of: 5, preset: 'hard' }))
+})
+
+test('plan without opponent shows hint', async () => {
+  renderWithProviders(<PlanView />)
+  expect(await screen.findByText(/Pick an opponent/)).toBeInTheDocument()
+  expect(client.getPlan).not.toHaveBeenCalled()
+})
+
+test('choosing the opponent as our team clears the opponent', async () => {
+  function Swap() {
+    const { setOurs, setOpponent, ours, opponent } = useSeries()
+    useEffect(() => {
+      setOpponent('opp')
+    }, [setOpponent])
+    return (
+      <button type="button" onClick={() => setOurs('opp')}>
+        {`${ours}-${opponent}`}
+      </button>
+    )
+  }
+  const user = userEvent.setup()
+  renderWithProviders(<Swap />)
+  await user.click(await screen.findByRole('button', { name: 'null-opp' }))
+  expect(screen.getByRole('button')).toHaveTextContent('opp-null')
+})

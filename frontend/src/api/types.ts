@@ -82,3 +82,56 @@ export interface ScoutFilters {
   leagues: string[]
   patches: string[]
 }
+
+export interface PlanActionIn {
+  action: 'ban' | 'pick'
+  team_id: string
+  champion_id: string
+}
+
+export interface PlanGameIn {
+  blue_team_id: string
+  red_team_id: string
+  first_team_id: string
+  actions: PlanActionIn[]
+}
+
+export interface PlanRequest {
+  as_of?: string
+  preset: string
+  best_of: number
+  us: string
+  them: string
+  previous: PlanGameIn[]
+  winners: string[]
+  current: PlanGameIn | null
+  playouts?: number
+}
+
+export interface RoleOutlookOut {
+  side: 'us' | 'them'
+  role: Role
+  avail: number
+}
+
+export interface GameOutlookOut {
+  game_number: number
+  p_played: number
+  rows: RoleOutlookOut[]
+}
+
+export interface RecommendationOut {
+  kind: 'ban' | 'take' | 'save'
+  champion_id: string
+  name: string
+  from_game: number | null
+  gain: number
+  reasons: string[]
+}
+
+export interface PlanOut {
+  games: GameOutlookOut[]
+  recommendations: RecommendationOut[]
+  playouts: number
+  seconds: number
+}
