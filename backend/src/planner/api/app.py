@@ -12,7 +12,9 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from planner.api.models import (
+    ActionIn,
     BanTendencyOut,
+    ChampionOut,
     DraftNextOut,
     DraftRequestIn,
     EvaluationOut,
@@ -25,7 +27,10 @@ from planner.api.models import (
     PredictionOut,
     PresetOut,
     RecommendationOut,
+    ReplayGameOut,
     RoleOutlookOut,
+    SeriesDetailOut,
+    SeriesSummaryOut,
     StepOut,
     TeamOut,
     TeamPoolOut,
@@ -77,6 +82,78 @@ LEFT JOIN (
     GROUP BY team_id
 ) AS latest USING (team_id)
 ORDER BY t.name, t.team_id
+"""
+
+CHAMPIONS_SQL = """
+SELECT champion_id, name
+FROM champions
+ORDER BY coalesce(NULLIF(name, ''), champion_id), champion_id
+"""
+
+SERIES_SQL = """
+WITH action_counts AS (
+    SELECT game_id, count(*) AS actions
+    FROM draft_actions
+    GROUP BY game_id
+),
+series_teams AS (
+    SELECT
+        s.series_id,
+        NULLIF(s.league, '') AS league,
+        NULLIF(s.event, '') AS event,
+        s.format,
+        coalesce(min(g.started_at), s.scheduled_start) AS started_at,
+        least(s.scheduled_start, min(g.started_at)) AS as_of,
+        arg_min(g.blue_team_id, g.game_number) AS team_a,
+        arg_min(g.red_team_id, g.game_number) AS team_b,
+        bool_or(
+            CAST($team AS VARCHAR) IS NOT NULL
+            AND CAST($team AS VARCHAR) IN (g.blue_team_id, g.red_team_id)
+        ) AS has_team
+    FROM series AS s
+    JOIN games AS g USING (series_id)
+    LEFT JOIN action_counts AS ac USING (game_id)
+    WHERE CAST($series_id AS VARCHAR) IS NULL OR s.series_id = CAST($series_id AS VARCHAR)
+    GROUP BY s.series_id, s.league, s.event, s.format, s.scheduled_start
+    HAVING count(*) >= 1
+       AND bool_and(coalesce(g.valid, false) AND coalesce(ac.actions, 0) = 20)
+)
+SELECT
+    st.series_id,
+    st.league,
+    st.event,
+    st.started_at,
+    st.as_of,
+    st.format,
+    st.team_a,
+    coalesce(NULLIF(ta.name, ''), st.team_a) AS team_a_name,
+    st.team_b,
+    coalesce(NULLIF(tb.name, ''), st.team_b) AS team_b_name,
+    count(*) FILTER (WHERE g.winner_team_id = st.team_a) AS wins_a,
+    count(*) FILTER (WHERE g.winner_team_id = st.team_b) AS wins_b
+FROM series_teams AS st
+JOIN games AS g USING (series_id)
+LEFT JOIN teams AS ta ON ta.team_id = st.team_a
+LEFT JOIN teams AS tb ON tb.team_id = st.team_b
+WHERE CAST($team AS VARCHAR) IS NULL OR st.has_team
+GROUP BY ALL
+ORDER BY st.started_at DESC, st.series_id DESC
+LIMIT $limit
+"""
+
+SERIES_GAMES_SQL = """
+SELECT game_id, game_number, blue_team_id, red_team_id, first_team_id, winner_team_id
+FROM games
+WHERE series_id = $series_id
+ORDER BY game_number, game_id
+"""
+
+SERIES_ACTIONS_SQL = """
+SELECT g.game_id, d.action, d.team_id, d.champion_id
+FROM games AS g
+JOIN draft_actions AS d USING (game_id)
+WHERE g.series_id = $series_id
+ORDER BY g.game_number, d.seq
 """
 
 
@@ -304,6 +381,55 @@ def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail=NO_EVALUATION)
         return EvaluationOut(**asdict(report))
 
+    @app.get("/api/champions")
+    def champions() -> list[ChampionOut]:
+        con = connect()
+        try:
+            rows = con.execute(CHAMPIONS_SQL).fetchall()
+        finally:
+            con.close()
+        return [ChampionOut(champion_id=r[0], name=r[1] or r[0]) for r in rows]
+
+    @app.get("/api/series")
+    def series_list(
+        team: Annotated[str | None, Query()] = None,
+        limit: Annotated[int, Query(ge=1, le=500)] = 50,
+    ) -> list[SeriesSummaryOut]:
+        con = connect()
+        try:
+            rows = con.execute(SERIES_SQL, {"team": team or None, "series_id": None, "limit": limit}).fetchall()
+        finally:
+            con.close()
+        return [_summary_row(r)[0] for r in rows]
+
+    @app.get("/api/series/{series_id}")
+    def series_detail(series_id: str) -> SeriesDetailOut:
+        con = connect()
+        try:
+            row = con.execute(SERIES_SQL, {"team": None, "series_id": series_id, "limit": 1}).fetchone()
+            if row is None:
+                raise HTTPException(status_code=404, detail=f"unknown series {series_id}")
+            game_rows = con.execute(SERIES_GAMES_SQL, {"series_id": series_id}).fetchall()
+            action_rows = con.execute(SERIES_ACTIONS_SQL, {"series_id": series_id}).fetchall()
+        finally:
+            con.close()
+        summary, as_of = _summary_row(row)
+        actions_by_game: dict[str, list[ActionIn]] = {g[0]: [] for g in game_rows}
+        for game_id, action, team_id, champion_id in action_rows:
+            actions_by_game[game_id].append(ActionIn(action=action, team_id=team_id, champion_id=champion_id))
+        games = [
+            ReplayGameOut(
+                game_number=game_number,
+                blue_team_id=blue_team_id,
+                red_team_id=red_team_id,
+                first_team_id=first_team_id or actions_by_game[game_id][0].team_id,
+                winner_team_id=winner_team_id,
+                actions=actions_by_game[game_id],
+            )
+            for game_id, game_number, blue_team_id, red_team_id, first_team_id, winner_team_id in game_rows
+        ]
+        return SeriesDetailOut(summary=summary, as_of=as_of, games=games)
+
     index_file = ui_dir / "index.html"
     if index_file.is_file():
         if (ui_dir / "assets").is_dir():
@@ -410,3 +536,31 @@ def _team_context(con: duckdb.DuckDBPyConnection, team_id: str, query: ProfileQu
 
 def _team_exists(con: duckdb.DuckDBPyConnection, team_id: str) -> bool:
     return con.execute("SELECT 1 FROM teams WHERE team_id = $team_id", {"team_id": team_id}).fetchone() is not None
+
+
+def _utc(moment: datetime) -> datetime:
+    return moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment.astimezone(UTC)
+
+
+def _best_of(series_format: str | None) -> int:
+    try:
+        return max(1, int(str(series_format).rsplit("-", 1)[-1]))
+    except ValueError:
+        return 1
+
+
+def _summary_row(row: tuple) -> tuple[SeriesSummaryOut, datetime]:
+    summary = SeriesSummaryOut(
+        series_id=row[0],
+        league=row[1],
+        event=row[2],
+        started_at=_utc(row[3]),
+        best_of=_best_of(row[5]),
+        team_a=row[6],
+        team_a_name=row[7],
+        team_b=row[8],
+        team_b_name=row[9],
+        wins_a=row[10],
+        wins_b=row[11],
+    )
+    return summary, _utc(row[4])

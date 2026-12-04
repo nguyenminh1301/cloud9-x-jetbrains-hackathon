@@ -66,7 +66,15 @@ def test_unknown_team_is_404(client):
 
 def test_missing_database_is_503(tmp_path):
     client = TestClient(create_app(tmp_path / "nope.duckdb"))
-    for path in ("/api/teams", "/api/teams/alpha/pool", "/api/teams/alpha/bans"):
+    paths = (
+        "/api/teams",
+        "/api/teams/alpha/pool",
+        "/api/teams/alpha/bans",
+        "/api/champions",
+        "/api/series",
+        "/api/series/1001",
+    )
+    for path in paths:
         response = client.get(path)
         assert response.status_code == 503
         assert response.json()["detail"] == "database not found; run `uv run planner setup` first"
@@ -308,3 +316,115 @@ def test_plan_after_game_one_locks_its_picks(client):
     locked = {"c1", "c4", "c5", "c8", "c9", "c2", "c3", "c6", "c7", "c10"}
     offered = {r["champion_id"] for r in body["recommendations"] if r["kind"] in ("take", "save")}
     assert not offered & locked
+
+
+def test_champions_sorted_by_name(client):
+    response = client.get("/api/champions")
+    assert response.status_code == 200
+    champions = response.json()
+    assert len(champions) == 60
+    assert set(champions[0]) == {"champion_id", "name"}
+    names = [c["name"] for c in champions]
+    assert names == sorted(names)
+    assert names.index("Champion c10") < names.index("Champion c2")
+
+
+def test_series_list_newest_first_and_team_filter(client):
+    from datetime import datetime
+
+    response = client.get("/api/series")
+    assert response.status_code == 200
+    series = response.json()
+    assert [s["series_id"] for s in series] == ["1002", "1001"]
+    first = series[0]
+    assert first["league"] == "LCS"
+    assert first["event"] == "LCS - Split 1 2025"
+    assert first["best_of"] == 3
+    assert first["team_a"] == "alpha" and first["team_a_name"] == "Alpha"
+    assert first["team_b"] == "bravo" and first["team_b_name"] == "Bravo"
+    assert (first["wins_a"], first["wins_b"]) == (1, 1)
+    first_start = datetime.fromisoformat(series[0]["started_at"])
+    second_start = datetime.fromisoformat(series[1]["started_at"])
+    assert first_start.tzinfo is not None and second_start.tzinfo is not None
+    assert first_start > second_start
+    assert [s["series_id"] for s in client.get("/api/series", params={"team": "alpha"}).json()] == ["1002", "1001"]
+    assert [s["series_id"] for s in client.get("/api/series", params={"team": "bravo"}).json()] == ["1002", "1001"]
+    assert client.get("/api/series", params={"team": "nobody"}).json() == []
+    assert [s["series_id"] for s in client.get("/api/series", params={"limit": 1}).json()] == ["1002"]
+    assert client.get("/api/series", params={"limit": 0}).status_code == 422
+    assert client.get("/api/series", params={"limit": 501}).status_code == 422
+
+
+def test_series_list_skips_unreplayable(client, tiny_db, tmp_path):
+    import shutil
+
+    import duckdb
+
+    assert [s["series_id"] for s in client.get("/api/series").json()] == ["1002", "1001"]
+    assert client.get("/api/series/1003").status_code == 404
+
+    copy = tmp_path / "copy.duckdb"
+    shutil.copy(tiny_db, copy)
+    con = duckdb.connect(str(copy))
+    try:
+        con.execute(
+            "INSERT INTO series VALUES ('1004', 'LCS', 'LCS - Split 1 2025', 'Regular Season', "
+            "'2025-05-02T09:00:00Z', 'best-of-3')"
+        )
+        con.execute("UPDATE games SET valid = false WHERE game_id = 'g4'")
+        con.execute("DELETE FROM draft_actions WHERE game_id = 'g2' AND seq = 20")
+    finally:
+        con.close()
+    edited = TestClient(create_app(copy))
+    assert edited.get("/api/series").json() == []
+    for series_id in ("1001", "1002", "1003", "1004"):
+        assert edited.get(f"/api/series/{series_id}").status_code == 404
+
+
+def test_series_detail_has_ordered_actions_and_winners(client):
+    response = client.get("/api/series/1002")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["summary"]["series_id"] == "1002"
+    assert body["summary"]["best_of"] == 3
+    assert (body["summary"]["wins_a"], body["summary"]["wins_b"]) == (1, 1)
+    games = body["games"]
+    assert [g["game_number"] for g in games] == [1, 2]
+    assert games[0]["blue_team_id"] == "alpha" and games[0]["red_team_id"] == "bravo"
+    assert games[0]["first_team_id"] == "alpha" and games[0]["winner_team_id"] == "alpha"
+    assert [a["champion_id"] for a in games[0]["actions"]] == [f"c{i}" for i in range(1, 21)]
+    assert games[0]["actions"][0] == {"action": "ban", "team_id": "alpha", "champion_id": "c1"}
+    assert "".join(a["action"][0] for a in games[0]["actions"]) == "bbbbbbppppppbbbbpppp"
+    assert games[1]["first_team_id"] == "bravo" and games[1]["winner_team_id"] == "bravo"
+    assert [a["champion_id"] for a in games[1]["actions"]] == [f"c{i}" for i in range(41, 61)]
+    assert games[1]["actions"][0] == {"action": "ban", "team_id": "bravo", "champion_id": "c41"}
+
+
+def test_series_detail_as_of_is_series_start(client, tiny_db, tmp_path):
+    import shutil
+    from datetime import UTC, datetime
+
+    import duckdb
+
+    body = client.get("/api/series/1001").json()
+    as_of = datetime.fromisoformat(body["as_of"])
+    assert as_of.tzinfo is not None
+    assert as_of == datetime(2025, 3, 1, 9, 0, tzinfo=UTC)
+
+    copy = tmp_path / "copy.duckdb"
+    shutil.copy(tiny_db, copy)
+    con = duckdb.connect(str(copy))
+    try:
+        con.execute("UPDATE series SET scheduled_start = '2025-04-01T12:00:00Z' WHERE series_id = '1002'")
+    finally:
+        con.close()
+    edited = TestClient(create_app(copy))
+    later_sched = datetime.fromisoformat(edited.get("/api/series/1002").json()["as_of"])
+    assert later_sched.tzinfo is not None
+    assert later_sched == datetime(2025, 4, 1, 10, 0, tzinfo=UTC)
+
+
+def test_series_detail_unknown_is_404(client):
+    response = client.get("/api/series/does-not-exist")
+    assert response.status_code == 404
+    assert "does-not-exist" in response.json()["detail"]

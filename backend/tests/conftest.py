@@ -133,8 +133,23 @@ def tiny_data_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def tiny_db(tiny_data_dir: Path, tmp_path: Path) -> Path:
+    import duckdb
+
     from planner.ingest.build import build_database
 
     db_path = tmp_path / "cache" / "planner.duckdb"
     build_database(tiny_data_dir, db_path, workers=1)
+    # Series 1003 has an invalid game and no complete draft, so replay endpoints must skip it.
+    con = duckdb.connect(str(db_path))
+    try:
+        con.execute(
+            "INSERT INTO series VALUES ('1003', 'LCS', 'LCS - Split 1 2025', 'Regular Season', "
+            "'2025-05-01T09:00:00Z', 'best-of-3')"
+        )
+        con.execute(
+            "INSERT INTO games VALUES ('g5', '1003', 1, 1, '15.6', '2025-05-01T10:00:00Z', "
+            "'alpha', 'bravo', 'alpha', false, 'alpha')"
+        )
+    finally:
+        con.close()
     return db_path
