@@ -36,6 +36,22 @@ Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.
 
 The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`).
 
+## Develop the web UI
+
+The frontend lives in `frontend/` (Vite, React, TypeScript; Node 24 LTS, see `frontend/.nvmrc`). Use two terminals:
+
+```bash
+cd backend && uv run planner serve
+```
+
+```bash
+cd frontend && npm ci && npm run dev
+```
+
+Open http://localhost:5173; Vite forwards `/api` to the backend on port 8000.
+Checks: `npm run typecheck`, `npm run test` and `npm run build` in `frontend/`.
+The shared IDE run configurations "frontend dev" and "frontend test" run the same scripts.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
