@@ -109,16 +109,16 @@ def create_app(db_path: Path) -> FastAPI:
             con.close()
 
     def build_query(
-        as_of: datetime | None, since: datetime | None, league: list[str], patch: list[str]
+        as_of: datetime | None, since: datetime | None, league: list[str] | None, patch: list[str] | None
     ) -> ProfileQuery:
         return ProfileQuery(
-            as_of=as_of or datetime.now(UTC), since=since, leagues=tuple(league), patches=tuple(patch)
+            as_of=as_of or datetime.now(UTC), since=since, leagues=tuple(league or ()), patches=tuple(patch or ())
         )
 
-    AsOf = Annotated[datetime | None, Query()]
-    Since = Annotated[datetime | None, Query()]
-    League = Annotated[list[str], Query()]
-    Patch = Annotated[list[str], Query()]
+    as_of_param = Annotated[datetime | None, Query()]
+    since_param = Annotated[datetime | None, Query()]
+    league_param = Annotated[list[str] | None, Query()]
+    patch_param = Annotated[list[str] | None, Query()]
 
     @app.get("/api/health")
     def health() -> HealthOut:
@@ -137,7 +137,11 @@ def create_app(db_path: Path) -> FastAPI:
 
     @app.get("/api/teams/{team_id}/pool")
     def pool(
-        team_id: str, as_of: AsOf = None, since: Since = None, league: League = [], patch: Patch = []
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
     ) -> TeamPoolOut:
         if not db_path.is_file():
             raise HTTPException(status_code=503, detail=DB_MISSING)
@@ -148,7 +152,11 @@ def create_app(db_path: Path) -> FastAPI:
 
     @app.get("/api/teams/{team_id}/bans")
     def bans(
-        team_id: str, as_of: AsOf = None, since: Since = None, league: League = [], patch: Patch = []
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
     ) -> list[BanTendencyOut]:
         if not db_path.is_file():
             raise HTTPException(status_code=503, detail=DB_MISSING)
