@@ -1,7 +1,7 @@
-"""FastAPI application that serves as-of team pools and ban tendencies from the DuckDB file."""
+"""FastAPI application that serves as-of profiles, draft rules and next-action predictions from the DuckDB file."""
 
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
@@ -9,10 +9,27 @@ from typing import Annotated
 import duckdb
 from fastapi import FastAPI, HTTPException, Query
 
-from planner.api.models import BanTendencyOut, HealthOut, TeamOut, TeamPoolOut
+from planner.api.models import (
+    BanTendencyOut,
+    DraftNextOut,
+    DraftRequestIn,
+    EvaluationOut,
+    GameIn,
+    HealthOut,
+    PredictionOut,
+    PresetOut,
+    StepOut,
+    TeamOut,
+    TeamPoolOut,
+)
+from planner.evaluation import read_report, report_path
+from planner.next_action import Priors, TeamContext, load_priors, predict
 from planner.profiles import ProfileQuery, ban_tendencies, role_players, team_role_pool
+from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
 
 DB_MISSING = "database not found; run `uv run planner setup` first"
+NO_EVALUATION = "no evaluation yet; run `uv run planner evaluate`"
+PREDICTIONS_SHOWN = 20
 
 TEAMS_SQL = """
 SELECT t.team_id, t.name, latest.league, counts.games, counts.last_played
@@ -83,17 +100,25 @@ def create_app(db_path: Path) -> FastAPI:
         finally:
             con.close()
 
+    @lru_cache(maxsize=8)
+    def cached_priors(_mtime: int, as_of_day: date) -> Priors:
+        con = connect()
+        try:
+            return load_priors(con, datetime(as_of_day.year, as_of_day.month, as_of_day.day, tzinfo=UTC))
+        finally:
+            con.close()
+
     def build_query(
-        as_of: datetime | None, since: datetime | None, league: list[str], patch: list[str]
+        as_of: datetime | None, since: datetime | None, league: list[str] | None, patch: list[str] | None
     ) -> ProfileQuery:
         return ProfileQuery(
-            as_of=as_of or datetime.now(UTC), since=since, leagues=tuple(league), patches=tuple(patch)
+            as_of=as_of or datetime.now(UTC), since=since, leagues=tuple(league or ()), patches=tuple(patch or ())
         )
 
-    AsOf = Annotated[datetime | None, Query()]
-    Since = Annotated[datetime | None, Query()]
-    League = Annotated[list[str], Query()]
-    Patch = Annotated[list[str], Query()]
+    as_of_param = Annotated[datetime | None, Query()]
+    since_param = Annotated[datetime | None, Query()]
+    league_param = Annotated[list[str] | None, Query()]
+    patch_param = Annotated[list[str] | None, Query()]
 
     @app.get("/api/health")
     def health() -> HealthOut:
@@ -112,7 +137,11 @@ def create_app(db_path: Path) -> FastAPI:
 
     @app.get("/api/teams/{team_id}/pool")
     def pool(
-        team_id: str, as_of: AsOf = None, since: Since = None, league: League = [], patch: Patch = []
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
     ) -> TeamPoolOut:
         if not db_path.is_file():
             raise HTTPException(status_code=503, detail=DB_MISSING)
@@ -123,7 +152,11 @@ def create_app(db_path: Path) -> FastAPI:
 
     @app.get("/api/teams/{team_id}/bans")
     def bans(
-        team_id: str, as_of: AsOf = None, since: Since = None, league: League = [], patch: Patch = []
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
     ) -> list[BanTendencyOut]:
         if not db_path.is_file():
             raise HTTPException(status_code=503, detail=DB_MISSING)
@@ -132,7 +165,123 @@ def create_app(db_path: Path) -> FastAPI:
             raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
         return [BanTendencyOut(**item) for item in result]
 
+    @app.get("/api/rules/presets")
+    def presets() -> list[PresetOut]:
+        return [
+            PresetOut(name=p.name, fearless=p.fearless, final_game_reset=p.final_game_reset)
+            for p in PRESETS.values()
+        ]
+
+    @app.post("/api/draft/next")
+    def draft_next(request: DraftRequestIn) -> DraftNextOut:
+        if not db_path.is_file():
+            raise HTTPException(status_code=503, detail=DB_MISSING)
+        preset = PRESETS.get(request.preset)
+        if preset is None:
+            raise HTTPException(status_code=422, detail=f"unknown preset {request.preset}")
+        as_of = request.as_of or datetime.now(UTC)
+        if as_of.tzinfo is None:
+            as_of = as_of.replace(tzinfo=UTC)
+        previous = [_to_draft(g, number) for number, g in enumerate(request.previous, start=1)]
+        current = _to_draft(request.current, len(previous) + 1)
+        priors = cached_priors(mtime(), as_of.astimezone(UTC).date())
+        con = connect()
+        try:
+            names = dict(con.execute("SELECT champion_id, name FROM champions").fetchall())
+            known_teams = {row[0] for row in con.execute("SELECT team_id FROM teams").fetchall()}
+            _require_known(request, previous, current, names, known_teams)
+            game = _replay(preset, request.best_of, previous, current)
+            upcoming = step_at(game, len(game.actions))
+            if upcoming is None:
+                return DraftNextOut(step=None, legal=[], predictions=[])
+            step, acting_id = upcoming
+            opponent_id = game.red_team_id if acting_id == game.blue_team_id else game.blue_team_id
+            query = ProfileQuery(as_of=as_of)
+            acting = _team_context(con, acting_id, query)
+            opponent = _team_context(con, opponent_id, query)
+        finally:
+            con.close()
+        legal = sorted(legal_champions(preset, request.best_of, previous, game, names))
+        ranked = predict(game, previous, request.best_of, preset, acting, opponent, priors, names)
+        return DraftNextOut(
+            step=StepOut(seq=step.seq, action=step.action, team_id=acting_id),
+            legal=legal,
+            predictions=[
+                PredictionOut(champion_id=c, name=names[c], probability=p) for c, p in ranked[:PREDICTIONS_SHOWN]
+            ],
+        )
+
+    @app.get("/api/model/evaluation")
+    def evaluation() -> EvaluationOut:
+        report = read_report(report_path(db_path))
+        if report is None:
+            raise HTTPException(status_code=404, detail=NO_EVALUATION)
+        return EvaluationOut(**asdict(report))
+
     return app
+
+
+def _to_draft(game: GameIn, number: int) -> GameDraft:
+    return GameDraft(
+        number,
+        game.blue_team_id,
+        game.red_team_id,
+        game.first_team_id,
+        tuple(PlayedAction(a.action, a.team_id, a.champion_id) for a in game.actions),
+    )
+
+
+def _require_known(
+    request: DraftRequestIn,
+    previous: list[GameDraft],
+    current: GameDraft,
+    champions: dict[str, str],
+    teams: set[str],
+) -> None:
+    team_ids = [request.team_a, request.team_b]
+    for game in (*previous, current):
+        team_ids += [game.blue_team_id, game.red_team_id, game.first_team_id]
+        team_ids += [a.team_id for a in game.actions]
+    for team_id in team_ids:
+        if team_id not in teams:
+            raise HTTPException(status_code=422, detail=f"unknown team {team_id}")
+    for game in (*previous, current):
+        for action in game.actions:
+            if action.champion_id not in champions:
+                raise HTTPException(status_code=422, detail=f"unknown champion {action.champion_id}")
+
+
+def _replay(preset, best_of: int, previous: list[GameDraft], current: GameDraft) -> GameDraft:
+    """Rebuild the current game step by step so every action is checked against the rules."""
+    if current.first_team_id not in (current.blue_team_id, current.red_team_id):
+        raise HTTPException(status_code=422, detail=f"first team {current.first_team_id} is not playing the game")
+    game = GameDraft(current.game_number, current.blue_team_id, current.red_team_id, current.first_team_id)
+    try:
+        for index, played in enumerate(current.actions):
+            expected = step_at(game, index)
+            if expected is not None and (expected[0].action, expected[1]) != (played.action, played.team_id):
+                raise IllegalAction(
+                    f"step {expected[0].seq} must be a {expected[0].action} by {expected[1]}, "
+                    f"not a {played.action} by {played.team_id}"
+                )
+            game = apply(preset, best_of, previous, game, played.champion_id)
+    except IllegalAction as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return game
+
+
+def _team_context(con: duckdb.DuckDBPyConnection, team_id: str, query: ProfileQuery) -> TeamContext:
+    row = con.execute(
+        """
+        SELECT arg_max(s.league, g.started_at)
+        FROM games AS g JOIN series AS s USING (series_id)
+        WHERE g.valid AND $team_id IN (g.blue_team_id, g.red_team_id)
+          AND g.started_at < CAST($as_of AS TIMESTAMPTZ)
+        """,
+        {"team_id": team_id, "as_of": query.as_of.isoformat()},
+    ).fetchone()
+    league = row[0] if row and row[0] else ""
+    return TeamContext(team_id, league, team_role_pool(con, team_id, query), ban_tendencies(con, team_id, query))
 
 
 def _team_exists(con: duckdb.DuckDBPyConnection, team_id: str) -> bool:

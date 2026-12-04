@@ -67,3 +67,13 @@ def test_players_keep_one_role(real_build):
 def test_build_takes_a_few_minutes_at_most(real_build):
     _, report, _ = real_build
     assert report.seconds < 300
+
+
+def test_model_beats_popularity_baseline(real_build):
+    from planner.evaluation import evaluate
+
+    _, _, con = real_build
+    report = evaluate(con)
+    assert report.test_games > 0
+    assert report.model["all"].top5 > report.baseline["all"].top5
+    assert report.seconds < 600
