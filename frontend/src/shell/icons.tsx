@@ -21,3 +21,6 @@ export const LogoMark = () => (
     <path d="M14 17.5h7M17.5 14v7" />
   </svg>
 )
+export const BoardIcon = () => (
+  <svg {...base}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 4v16M3 10h18" /></svg>
+)

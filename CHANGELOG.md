@@ -37,6 +37,7 @@
 - `POST /api/plan`, which takes a series state (teams, format, rule preset, previous games with winners, the current draft) and returns each remaining game with its play chance and per-role comfort for both teams, plus ban, take-now and save recommendations with gains and reasons; unknown teams or champions, mismatched winners and illegal drafts give HTTP 422.
 - The Plan page: the series at a glance with each game's chance of being played, the comfort every role keeps in every remaining game (red once a role has lost half of it), and ranked ban, take-now and save recommendations with their reasons; the opponent chosen in Scout carries over, and the Method page now describes the simulation.
 - Read-only API routes for the champion list sorted by name (`GET /api/champions`), replayable historical series newest first with optional team filtering (`GET /api/series`), and a series' full drafts, game winners and pre-series `as_of` cutoff (`GET /api/series/{series_id}`); series with missing, invalid or incomplete games are excluded.
+- The Series board, under "During the series": both teams' bans and picks for the current game, a champion search that types, arrows and locks in with Enter (Backspace undoes, even across games), the next-action model's likely picks, and B/R to record each game's winner; the next game opens with the loser on blue, and the Plan page now plans from the recorded games.
 
 ### Changed
 

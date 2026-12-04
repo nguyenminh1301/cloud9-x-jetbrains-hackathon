@@ -1,10 +1,22 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getBans, getEvaluation, getMeta, getPlan, getPool, getTeams } from './client'
-import type { PlanRequest, ScoutFilters } from './types'
+import {
+  getBans,
+  getChampions,
+  getDraftNext,
+  getEvaluation,
+  getMeta,
+  getPlan,
+  getPool,
+  getSeriesDetail,
+  getSeriesList,
+  getTeams,
+} from './client'
+import type { DraftNextRequest, PlanRequest, ScoutFilters } from './types'
 
 export const useTeams = () => useQuery({ queryKey: ['teams'], queryFn: getTeams })
 export const useMeta = () => useQuery({ queryKey: ['meta'], queryFn: getMeta })
 export const useEvaluation = () => useQuery({ queryKey: ['evaluation'], queryFn: getEvaluation })
+export const useChampions = () => useQuery({ queryKey: ['champions'], queryFn: getChampions, staleTime: Infinity })
 
 export const usePool = (teamId: string | null, filters: ScoutFilters) =>
   useQuery({
@@ -27,4 +39,23 @@ export const usePlan = (body: PlanRequest | null) =>
     enabled: body !== null,
     // Changing the format or rules keeps the last plan on screen while the new one is computed.
     placeholderData: keepPreviousData,
+  })
+
+export const useDraftNext = (body: DraftNextRequest | null) =>
+  useQuery({
+    queryKey: ['draft-next', body],
+    queryFn: () => getDraftNext(body as DraftNextRequest),
+    enabled: body !== null,
+    placeholderData: keepPreviousData,
+  })
+
+export const useSeriesList = (teamId: string | null) =>
+  useQuery({ queryKey: ['series-list', teamId], queryFn: () => getSeriesList(teamId) })
+
+export const useSeriesDetail = (seriesId: string | null) =>
+  useQuery({
+    queryKey: ['series', seriesId],
+    queryFn: () => getSeriesDetail(seriesId as string),
+    enabled: seriesId !== null,
+    staleTime: Infinity,
   })

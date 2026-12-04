@@ -1,4 +1,18 @@
-import type { BanTendencyOut, EvaluationOut, MetaOut, PlanOut, PlanRequest, ScoutFilters, TeamOut, TeamPoolOut } from './types'
+import type {
+  BanTendencyOut,
+  ChampionOut,
+  DraftNextOut,
+  DraftNextRequest,
+  EvaluationOut,
+  MetaOut,
+  PlanOut,
+  PlanRequest,
+  ScoutFilters,
+  SeriesDetailOut,
+  SeriesSummaryOut,
+  TeamOut,
+  TeamPoolOut,
+} from './types'
 
 /** An API failure with a hint that tells a coach or judge what to run next. */
 export class ApiError extends Error {
@@ -62,5 +76,21 @@ export async function getEvaluation(): Promise<EvaluationOut | null> {
   }
 }
 
-export const getPlan = (body: PlanRequest) =>
-  request<PlanOut>('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+const post = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+export const getPlan = (body: PlanRequest) => request<PlanOut>('/api/plan', post(body))
+export const getDraftNext = (body: DraftNextRequest) => request<DraftNextOut>('/api/draft/next', post(body))
+export const getChampions = () => request<ChampionOut[]>('/api/champions')
+
+export function getSeriesList(teamId: string | null, limit = 100) {
+  const query = new URLSearchParams({ limit: String(limit) })
+  if (teamId) query.set('team', teamId)
+  return request<SeriesSummaryOut[]>(`/api/series?${query}`)
+}
+
+export const getSeriesDetail = (seriesId: string) =>
+  request<SeriesDetailOut>(`/api/series/${encodeURIComponent(seriesId)}`)

@@ -135,3 +135,53 @@ export interface PlanOut {
   playouts: number
   seconds: number
 }
+
+export interface ChampionOut {
+  champion_id: string
+  name: string
+}
+
+export interface SeriesSummaryOut {
+  series_id: string
+  league: string | null
+  event: string | null
+  started_at: string
+  best_of: number
+  team_a: string
+  team_a_name: string
+  team_b: string
+  team_b_name: string
+  wins_a: number
+  wins_b: number
+}
+
+export interface ReplayGameOut {
+  game_number: number
+  blue_team_id: string
+  red_team_id: string
+  first_team_id: string
+  winner_team_id: string
+  actions: PlanActionIn[]
+}
+
+export interface SeriesDetailOut {
+  summary: SeriesSummaryOut
+  as_of: string
+  games: ReplayGameOut[]
+}
+
+export interface DraftNextRequest {
+  as_of?: string
+  preset: string
+  best_of: number
+  team_a: string
+  team_b: string
+  previous: PlanGameIn[]
+  current: PlanGameIn
+}
+
+export interface DraftNextOut {
+  step: { seq: number; action: 'ban' | 'pick'; team_id: string } | null
+  legal: string[]
+  predictions: { champion_id: string; name: string; probability: number }[]
+}
