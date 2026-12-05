@@ -10,6 +10,7 @@ import type {
   ScoutFilters,
   SeriesDetailOut,
   SeriesSummaryOut,
+  TeamMacroOut,
   TeamOut,
   TeamPoolOut,
 } from './types'
@@ -66,6 +67,8 @@ export const getPool = (teamId: string, f: ScoutFilters) =>
   request<TeamPoolOut>(`/api/teams/${encodeURIComponent(teamId)}/pool?${filterQuery(f)}`)
 export const getBans = (teamId: string, f: ScoutFilters) =>
   request<BanTendencyOut[]>(`/api/teams/${encodeURIComponent(teamId)}/bans?${filterQuery(f)}`)
+export const getMacro = (teamId: string, f: ScoutFilters) =>
+  request<TeamMacroOut>(`/api/teams/${encodeURIComponent(teamId)}/macro?${filterQuery(f)}`)
 
 export async function getEvaluation(): Promise<EvaluationOut | null> {
   try {

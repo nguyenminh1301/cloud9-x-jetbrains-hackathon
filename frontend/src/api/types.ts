@@ -35,6 +35,43 @@ export interface TeamPoolOut {
   players: Record<Role, RolePlayerOut[]>
 }
 
+/** A first-objective rate: the team took it in `taken` of `games` games where someone took it. */
+export interface RateOut {
+  taken: number
+  games: number
+  rate: number | null
+}
+
+export interface SideOut {
+  games: number
+  wins: number
+  win_rate: number | null
+}
+
+export interface ChampionTempoOut {
+  champion_id: string
+  champion_name: string
+  games: number
+  first_grubs: RateOut
+  first_drake: RateOut
+  first_herald: RateOut
+}
+
+/** Spec F-9: how a team plays the early map, from plain (undecayed) counts in the filter window. */
+export interface TeamMacroOut {
+  team_id: string
+  games: number
+  first_grubs: RateOut
+  first_drake: RateOut
+  first_herald: RateOut
+  first_tower: RateOut
+  first_tower_time_s: number | null
+  first_drake_time_s: number | null
+  blue: SideOut
+  red: SideOut
+  champions: ChampionTempoOut[]
+}
+
 export interface BanTendencyOut {
   champion_id: string
   champion_name: string

@@ -4,6 +4,7 @@ import {
   getChampions,
   getDraftNext,
   getEvaluation,
+  getMacro,
   getMeta,
   getPlan,
   getPool,
@@ -29,6 +30,13 @@ export const useBans = (teamId: string | null, filters: ScoutFilters) =>
   useQuery({
     queryKey: ['bans', teamId, filters],
     queryFn: () => getBans(teamId as string, filters),
+    enabled: teamId !== null,
+  })
+
+export const useMacro = (teamId: string | null, filters: ScoutFilters) =>
+  useQuery({
+    queryKey: ['macro', teamId, filters],
+    queryFn: () => getMacro(teamId as string, filters),
     enabled: teamId !== null,
   })
 

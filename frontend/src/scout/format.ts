@@ -10,3 +10,9 @@ export function daysAgo(iso: string, asOf: string): string {
 }
 
 export const roleTitle = (role: string) => role.charAt(0).toUpperCase() + role.slice(1)
+
+/** Game time in whole seconds as m:ss, for example 245.6 -> "4:06". */
+export function clock(seconds: number): string {
+  const total = Math.round(seconds)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
