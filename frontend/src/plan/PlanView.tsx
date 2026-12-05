@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlan, useTeams } from '../api/hooks'
 import type { PlanRequest } from '../api/types'
+import { NextStep } from '../guide/NextStep'
 import { formatNumber } from '../i18n/format'
 import { ErrorHint } from '../scout/TeamColumn'
 import { hasRecording, isDecided, seriesRequest } from '../series/board'
@@ -107,6 +108,7 @@ export function PlanView() {
           <Text c="dimmed" fz="xs">
             {t('plan.simulated', { playouts: plan.data.playouts, seconds: formatNumber(plan.data.seconds, 1) })}
           </Text>
+          <NextStep page="plan" />
         </>
       )}
     </>

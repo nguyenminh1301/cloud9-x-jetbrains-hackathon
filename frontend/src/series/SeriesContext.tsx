@@ -19,6 +19,8 @@ export interface SeriesSetup {
   restored: boolean
   /** Our team in the live series, which stays unavailable as an opponent while a replay is shown. */
   liveOurs: string | null
+  /** Games with a recorded result in the live series; a loaded replay does not change it. */
+  liveGamesRecorded: number
   setOurs: (team: string | null) => void
   setOpponent: (team: string | null) => void
   setBestOf: (bestOf: number) => void
@@ -154,9 +156,10 @@ export function SeriesProvider({ children, initial: saved }: { children: ReactNo
     dispatch({ type: 'replay', ours, opponent, bestOf, asOf })
     dispatch({ type: 'load', games })
   }, [])
+  const liveGamesRecorded = (live?.board ?? board).games.filter((game) => game.winner !== null).length
   const value = useMemo(
-    () => ({ ...setup, preset, board, restored, liveOurs: (live?.setup ?? setup).ours, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
-    [setup, preset, board, restored, live, setOurs, setPreset, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
+    () => ({ ...setup, preset, board, restored, liveOurs: (live?.setup ?? setup).ours, liveGamesRecorded, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
+    [setup, preset, board, restored, live, liveGamesRecorded, setOurs, setPreset, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
   )
   return <SeriesContext.Provider value={value}>{children}</SeriesContext.Provider>
 }

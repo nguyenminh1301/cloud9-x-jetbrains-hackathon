@@ -137,3 +137,15 @@ test('opponent picker excludes the live team while a replay is shown and keeps t
   expect(screen.queryByRole('option', { name: /Cloud9 Kia/ })).not.toBeInTheDocument()
   expect(localStorage.getItem('fsp.series')).toBe(before)
 })
+
+test('scout offers the plan once both teams are chosen', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await screen.findByRole('heading', { name: 'Cloud9 Kia' })
+  expect(screen.queryByRole('button', { name: 'Plan this series' })).not.toBeInTheDocument()
+  const opponentInput = screen.getAllByLabelText('Opponent').find((el) => el.tagName === 'INPUT') as HTMLElement
+  await user.click(opponentInput)
+  await user.click(await screen.findByRole('option', { name: /Team Alpha/ }))
+  await user.click(await screen.findByRole('button', { name: 'Plan this series' }))
+  await waitFor(() => expect(window.location.hash).toBe('#/plan'))
+})

@@ -65,3 +65,13 @@ test('a repaired empty selection stays empty in Scout after a reload', async () 
   await new Promise((resolve) => setTimeout(resolve, 50))
   expect(JSON.parse(localStorage.getItem('fsp.series') ?? '{}')).toMatchObject({ ours: null, opponent: null })
 })
+
+test('a coach sees the setup checklist above the navigation and a player does not', () => {
+  const { unmount } = renderShell(<App />)
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+  expect(screen.getByText('Get set up')).toBeInTheDocument()
+  unmount()
+  setRole('player')
+  renderShell(<App />)
+  expect(screen.queryByText('Get set up')).not.toBeInTheDocument()
+})

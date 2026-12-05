@@ -121,3 +121,10 @@ test('choosing the opponent as our team clears the opponent', async () => {
   await user.click(await screen.findByRole('button', { name: 'null-opp' }))
   expect(screen.getByRole('button')).toHaveTextContent('opp-null')
 })
+
+test('plan ends with a bar that opens the series board', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<WithOpponent id="opp" />)
+  await user.click(await screen.findByRole('button', { name: 'Open series board' }))
+  await vi.waitFor(() => expect(window.location.hash).toBe('#/board'))
+})

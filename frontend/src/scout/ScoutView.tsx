@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useMeta, useTeams } from '../api/hooks'
 import { ROLES } from '../api/types'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
+import { NextStep } from '../guide/NextStep'
 import { useSeries } from '../series/SeriesContext'
 import { PageHeader } from '../shell/PageHeader'
 import { ShieldIcon } from '../shell/icons'
@@ -107,6 +108,7 @@ export function ScoutView() {
               )}
             </SimpleGrid>
           )}
+          <NextStep page="scout" />
         </>
       )}
     </>

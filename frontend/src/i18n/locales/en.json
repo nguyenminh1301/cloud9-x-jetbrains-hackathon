@@ -281,5 +281,25 @@
   },
   "start": {
     "title": "Start"
+  },
+  "guide": {
+    "heading": "Get set up",
+    "progress": "{{done}} of {{total}}",
+    "items": {
+      "team": "Choose your team",
+      "opponent": "Choose the opponent",
+      "plan": "Read the series plan",
+      "record": "Record a game"
+    },
+    "stepDone": "done",
+    "stepOpen": "not done",
+    "complete": "Guide complete",
+    "hide": "Hide"
+  },
+  "nextStep": {
+    "scoutText": "Both teams are set. The plan shows what to ban, take and save across the series.",
+    "scoutButton": "Plan this series",
+    "planText": "During the match, enter each ban and pick on the board and this plan updates with them.",
+    "planButton": "Open series board"
   }
 }

@@ -2,6 +2,8 @@ import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTeams } from './api/hooks'
+import { Checklist } from './guide/Checklist'
+import { GuideProvider } from './guide/GuideContext'
 import { SeriesBoardView } from './board/SeriesBoardView'
 import { MethodView } from './method/MethodView'
 import { PlanView } from './plan/PlanView'
@@ -50,75 +52,78 @@ export default function App() {
   const [saved] = useState(readPersistedSeries)
   return (
     <SeriesProvider initial={saved}>
-      <DropUnknownTeams />
-      <NarrowBanner />
-      <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
-        <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <LogoMark />
-            <Text fw={600}>{t('nav.appName')}</Text>
-          </UnstyledButton>
-          <Stack component="nav" aria-label={t('nav.main')} gap="md">
-            {NAV.map((section) => (
-              <div key={section.group}>
-                {section.group && (
-                  <Text c="dimmed" fz="xs" lh="xs" px={8} pb={4}>
-                    {t(section.group)}
-                  </Text>
-                )}
-                {section.items.map((item) => (
-                  <NavLink
-                    key={item.page}
-                    component="button"
-                    label={t(item.label)}
-                    leftSection={item.icon}
-                    active={page === item.page}
-                    aria-current={page === item.page ? 'page' : undefined}
-                    onClick={() => setPage(item.page)}
-                    variant="subtle"
-                    color="gray"
-                    h={32}
-                    px={8}
-                    style={{ borderRadius: 6, fontWeight: page === item.page ? 600 : 400 }}
-                  />
-                ))}
-              </div>
-            ))}
-          </Stack>
-          <Box mt="auto">
-            <LanguageMenu />
-            <Text c="dimmed" fz="xs" lh="xs" px={8} mt={8}>
-              {t('nav.dataNote')}
-            </Text>
+      <GuideProvider>
+        <DropUnknownTeams />
+        <NarrowBanner />
+        <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
+          <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <LogoMark />
+              <Text fw={600}>{t('nav.appName')}</Text>
+            </UnstyledButton>
+            <Checklist />
+            <Stack component="nav" aria-label={t('nav.main')} gap="md">
+              {NAV.map((section) => (
+                <div key={section.group}>
+                  {section.group && (
+                    <Text c="dimmed" fz="xs" lh="xs" px={8} pb={4}>
+                      {t(section.group)}
+                    </Text>
+                  )}
+                  {section.items.map((item) => (
+                    <NavLink
+                      key={item.page}
+                      component="button"
+                      label={t(item.label)}
+                      leftSection={item.icon}
+                      active={page === item.page}
+                      aria-current={page === item.page ? 'page' : undefined}
+                      onClick={() => setPage(item.page)}
+                      variant="subtle"
+                      color="gray"
+                      h={32}
+                      px={8}
+                      style={{ borderRadius: 6, fontWeight: page === item.page ? 600 : 400 }}
+                    />
+                  ))}
+                </div>
+              ))}
+            </Stack>
+            <Box mt="auto">
+              <LanguageMenu />
+              <Text c="dimmed" fz="xs" lh="xs" px={8} mt={8}>
+                {t('nav.dataNote')}
+              </Text>
+            </Box>
+          </Box>
+          <Box component="main" style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
+            <Paper
+              withBorder
+              radius="lg"
+              bg={tokens.panel}
+              px={32}
+              py={24}
+              mih="calc(100vh - 16px)"
+              style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
+            >
+              {page === 'start' ? (
+                <StartView />
+              ) : page === 'scout' ? (
+                <ScoutView />
+              ) : page === 'plan' ? (
+                <PlanView />
+              ) : page === 'board' ? (
+                <SeriesBoardView onOpenPlan={() => setPage('plan')} />
+              ) : (
+                <MethodView />
+              )}
+              <Text c="dimmed" fz="xs" lh="xs" mt="auto">
+                {t('nav.riotNotice')}
+              </Text>
+            </Paper>
           </Box>
         </Box>
-        <Box component="main" style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
-          <Paper
-            withBorder
-            radius="lg"
-            bg={tokens.panel}
-            px={32}
-            py={24}
-            mih="calc(100vh - 16px)"
-            style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
-          >
-            {page === 'start' ? (
-              <StartView />
-            ) : page === 'scout' ? (
-              <ScoutView />
-            ) : page === 'plan' ? (
-              <PlanView />
-            ) : page === 'board' ? (
-              <SeriesBoardView onOpenPlan={() => setPage('plan')} />
-            ) : (
-              <MethodView />
-            )}
-            <Text c="dimmed" fz="xs" lh="xs" mt="auto">
-              {t('nav.riotNotice')}
-            </Text>
-          </Paper>
-        </Box>
-      </Box>
+      </GuideProvider>
     </SeriesProvider>
   )
 }
