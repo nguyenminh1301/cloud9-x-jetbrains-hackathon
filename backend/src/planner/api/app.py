@@ -29,6 +29,7 @@ from planner.api.models import (
     PlanRequestIn,
     PredictionOut,
     PresetOut,
+    ReasonItemOut,
     RecommendationOut,
     ReplayGameOut,
     RoleOutlookOut,
@@ -423,6 +424,7 @@ def create_app(
                     from_game=r.from_game,
                     gain=r.gain,
                     reasons=list(r.reasons),
+                    reason_items=[ReasonItemOut(**i) for i in r.reason_items],
                 )
                 for r in result.recommendations
             ],

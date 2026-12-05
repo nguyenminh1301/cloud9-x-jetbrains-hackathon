@@ -8,6 +8,7 @@ from planner.simulator import (
     Candidate,
     SeriesState,
     SimTeam,
+    _reason_text,
     avail_for,
     candidates_for,
     locked_for,
@@ -137,6 +138,23 @@ def test_reasons_name_side_role_game_and_percent():
         assert any(pattern.match(reason) for reason in recommendation.reasons)
 
 
+def test_reason_items_match_reason_strings():
+    result = plan(deciding_game(), team("u", pools("u")), star_mid_team(), playouts=16, seed=3)
+    assert result.recommendations
+    for recommendation in result.recommendations:
+        assert len(recommendation.reason_items) == len(recommendation.reasons)
+        for item, text in zip(recommendation.reason_items, recommendation.reasons):
+            if item["kind"] == "comfort":
+                relative = item["change"] * 100
+                sign = "+" if relative > 0 else "−"
+                amount = f"{round(abs(relative))}%" if abs(relative) >= 0.5 else "<1%"
+                side = "Our" if item["side"] == "us" else "Their"
+                assert text == f"{side} {item['role']} comfort in game {item['game']}: {sign}{amount}"
+            else:
+                assert item["kind"] == "exhausted"
+                assert item["of"] == 4
+
+
 def test_symmetric_series_does_not_recommend_saving_everything():
     shared = pools("x", 0.6, depth=4)
     result = plan(state(), team("u", shared), team("t", shared), playouts=16, seed=2)
@@ -195,3 +213,16 @@ def test_saves_after_a_finished_draft_target_the_game_after_next():
     result = plan(state(current=current), team("u", ours), team("t", pools("t")), playouts=16, seed=1)
     saves = [r for r in result.recommendations if r.candidate.kind == "save"]
     assert all(r.from_game == 3 for r in saves)
+
+
+def test_reason_text_formats_literal_items():
+    def comfort(side, change):
+        return {"kind": "comfort", "side": side, "role": "mid", "game": 4, "change": change}
+
+    assert _reason_text(comfort("them", -0.38)) == "Their mid comfort in game 4: −38%"
+    assert _reason_text(comfort("us", 0.12)) == "Our mid comfort in game 4: +12%"
+    assert _reason_text(comfort("us", 0.004)) == "Our mid comfort in game 4: +<1%"
+    assert _reason_text(comfort("us", 0.025)) == "Our mid comfort in game 4: +2%"
+    assert _reason_text({"kind": "exhausted", "role": "top", "used": 3, "of": 4}) == (
+        "Their top: 3 of their top-4 champions are already used, banned or locked"
+    )

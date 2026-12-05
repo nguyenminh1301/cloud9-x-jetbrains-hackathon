@@ -4,6 +4,7 @@
 
 ### Added
 
+- Each recommendation now also carries its reasons as structured data (`reason_items`: kind, side, role, game and relative change, or the exhausted-pool count), so the interface can phrase them in any language; the English `reasons` strings are built from the same items and are unchanged.
 - The approved design for the Fearless Series Planner (`docs/superpowers/specs/`) and the documentation conventions that specs, plans and decision records follow (`docs/README.md`).
 - Agent instructions (`AGENTS.md`, `CLAUDE.md` and the mirrored `.agents/` and `.claude/` rules), the private `.workspace/` working directory and the Git policy: branch names, one-line commit messages with allowlisted scopes, and the PR template.
 - Repository checks (`scripts/check_repository.py`, `scripts/check_git.py`) and the CI and PR Lint workflows that run them; the repository check fails when GRID data or anything derived from it is about to be committed.
@@ -11,6 +12,7 @@
 - The implementation plan for the draft rules and the next-action model (`docs/superpowers/plans/2026-12-04-draft-rules-and-next-action-model-plan.md`): draft priority recorded per game, Fearless rule presets, a mixture model over comfort and usage, a time-based hold-out evaluation, and the matching API.
 - The implementation plan for the web frontend (`docs/superpowers/plans/2026-12-04-frontend-and-scout-view-plan.md`): the UI served by `planner serve`, filter metadata, Data Dragon champion icons, the Scout view and a Method page with the model metric.
 - The implementation plan for the series simulator and the Plan view (`docs/superpowers/plans/2026-12-04-series-simulator-and-plan-view-plan.md`): game-played probabilities, Monte-Carlo playouts of the rest of a Fearless series, scored ban, take-now and save recommendations with numeric reasons, the plan API and the Plan page.
+- The design and implementation plan for onboarding by role and six interface languages (`docs/superpowers/specs/2026-12-05-onboarding-and-languages-design.md`, `docs/superpowers/plans/2026-12-05-onboarding-and-languages-plan.md`): a Start page that asks whether the visitor plays or coaches, a guided replay tour, a self-ticking setup checklist, saved preferences and live series, and English, Korean, Simplified Chinese, Vietnamese, Brazilian Portuguese and Spanish interfaces.
 - The Python backend scaffold in `backend/` (uv project, `planner` command, data-directory and database-path configuration) and a CI job that runs its tests on Linux and Windows.
 - The DuckDB schema and a loader that reads the LoL rows of the metadata CSVs (series, games, teams, players, champions, active rosters) into it, with test helpers that write hand-made metadata fixtures.
 - A streaming reader for GRID League of Legends feeds that splits feed sessions, keeps only games that were actually played, and extracts draft actions in order, objective kills with game time, and per-player role signals (support item, scuttle crabs, early positions, end-of-game minion and monster kills).

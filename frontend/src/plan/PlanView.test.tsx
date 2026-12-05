@@ -25,8 +25,8 @@ const plan: PlanOut = {
     { game_number: 5, p_played: 0.375, rows: rows({ mid: 0.05 }) },
   ],
   recommendations: [
-    { kind: 'ban', champion_id: 'c1', name: 'Taliyah', from_game: null, gain: 0.0381, reasons: ['Their mid comfort in game 4: −38%'] },
-    { kind: 'save', champion_id: 'c2', name: 'Gnar', from_game: 2, gain: 0.0213, reasons: ['Our top comfort in game 3: +12%'] },
+    { kind: 'ban', champion_id: 'c1', name: 'Taliyah', from_game: null, gain: 0.0381, reasons: ['Their mid comfort in game 4: −38%'], reason_items: [] },
+    { kind: 'save', champion_id: 'c2', name: 'Gnar', from_game: 2, gain: 0.0213, reasons: ['Our top comfort in game 3: +12%'], reason_items: [] },
   ],
   playouts: 96,
   seconds: 1.1,

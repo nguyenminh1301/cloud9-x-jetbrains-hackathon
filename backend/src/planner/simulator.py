@@ -126,6 +126,7 @@ class Recommendation:
     candidate: Candidate
     gain: float
     reasons: tuple[str, ...]
+    reason_items: tuple[dict, ...]
     from_game: int | None
 
 
@@ -422,6 +423,17 @@ def candidates_for(state: SeriesState, us: SimTeam, them: SimTeam) -> list[Candi
     return found
 
 
+def _reason_text(item: Mapping[str, object]) -> str:
+    """English sentence for one structured reason item."""
+    if item["kind"] == "comfort":
+        # Rounding undoes the float error of change = relative / 100 so x.5 boundaries format as before.
+        relative = round(float(item["change"]) * 100, 9)  # type: ignore[arg-type]
+        sign = "+" if relative > 0 else MINUS
+        amount = f"{round(abs(relative))}%" if abs(relative) >= 0.5 else "<1%"
+        return f"{'Our' if item['side'] == 'us' else 'Their'} {item['role']} comfort in game {item['game']}: {sign}{amount}"
+    return f"Their {item['role']}: {item['used']} of their top-4 champions are already used, banned or locked"
+
+
 def _reasons(
     candidate: Candidate,
     base: Mapping[tuple[str, str, int], float],
@@ -429,7 +441,7 @@ def _reasons(
     games: Mapping[int, float],
     them: SimTeam,
     state: SeriesState,
-) -> tuple[str, ...]:
+) -> tuple[tuple[str, ...], tuple[dict, ...]]:
     changes = []
     for key, before in base.items():
         side, role, game = key
@@ -441,11 +453,9 @@ def _reasons(
         if abs(weighted) > 1e-9:
             changes.append((abs(weighted), side, role, game, relative))
     changes.sort(reverse=True)
-    reasons = []
+    items: list[dict] = []
     for _, side, role, game, relative in changes[:2]:
-        sign = "+" if relative > 0 else MINUS
-        amount = f"{round(abs(relative))}%" if abs(relative) >= 0.5 else "<1%"
-        reasons.append(f"{'Our' if side == 'us' else 'Their'} {role} comfort in game {game}: {sign}{amount}")
+        items.append({"kind": "comfort", "side": side, "role": role, "game": game, "change": relative / 100})
     if candidate.kind == "ban":
         role = them.best_role(candidate.champion_id, ROLES)
         if role:
@@ -453,8 +463,8 @@ def _reasons(
             gone = _unavailable_now(state, "them")
             k = sum(1 for c in top4 if c in gone and c != candidate.champion_id)
             if k >= 2:
-                reasons.append(f"Their {role}: {k} of their top-4 champions are already used, banned or locked")
-    return tuple(reasons)
+                items.append({"kind": "exhausted", "role": role, "used": k, "of": 4})
+    return tuple(_reason_text(i) for i in items), tuple(items)
 
 
 def plan(state: SeriesState, us: SimTeam, them: SimTeam, playouts: int = 96, seed: int = 7) -> SeriesPlan:
@@ -466,11 +476,13 @@ def plan(state: SeriesState, us: SimTeam, them: SimTeam, playouts: int = 96, see
         objective, alt = simulate(state, us, them, playouts, seed, candidate)
         gain = objective - base_objective
         if gain > 1e-9:
+            reasons, reason_items = _reasons(candidate, base, alt, games, them, state)
             recommendations.append(
                 Recommendation(
                     candidate,
                     round(gain, 4),
-                    _reasons(candidate, base, alt, games, them, state),
+                    reasons,
+                    reason_items,
                     state.open_game + 1 if candidate.kind == "save" else None,
                 )
             )

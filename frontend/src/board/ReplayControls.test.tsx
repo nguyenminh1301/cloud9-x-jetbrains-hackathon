@@ -23,7 +23,7 @@ const summary = {
 const detail: SeriesDetailOut = { summary, as_of: '2026-05-02T18:00:00Z', games: [game(1, 'c9', 'opp', 'c9'), game(2, 'opp', 'c9', 'c9')] }
 const plan: PlanOut = {
   games: [{ game_number: 1, p_played: 1, rows: [] }],
-  recommendations: [{ kind: 'ban', champion_id: 'c30', name: 'Champ30', from_game: null, gain: 0.02, reasons: ['Their mid comfort in game 2: −20%'] }],
+  recommendations: [{ kind: 'ban', champion_id: 'c30', name: 'Champ30', from_game: null, gain: 0.02, reasons: ['Their mid comfort in game 2: −20%'], reason_items: [] }],
   playouts: 8,
   seconds: 0.1,
 }

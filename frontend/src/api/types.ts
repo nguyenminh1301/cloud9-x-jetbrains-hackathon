@@ -157,6 +157,16 @@ export interface GameOutlookOut {
   rows: RoleOutlookOut[]
 }
 
+export interface ReasonItem {
+  kind: 'comfort' | 'exhausted'
+  side?: 'us' | 'them' | null
+  role?: string | null
+  game?: number | null
+  change?: number | null
+  used?: number | null
+  of?: number | null
+}
+
 export interface RecommendationOut {
   kind: 'ban' | 'take' | 'save'
   champion_id: string
@@ -164,6 +174,7 @@ export interface RecommendationOut {
   from_game: number | null
   gain: number
   reasons: string[]
+  reason_items: ReasonItem[]
 }
 
 export interface PlanOut {
