@@ -8,6 +8,7 @@ import { useSeries } from '../series/SeriesContext'
 import { PageHeader } from '../shell/PageHeader'
 import { tokens } from '../theme'
 import { ComfortMatrix } from './ComfortMatrix'
+import { PrepBrief } from './PrepBrief'
 import { Recommendations } from './Recommendations'
 import { SeriesBox } from './SeriesBox'
 
@@ -87,6 +88,8 @@ export function PlanView() {
             <ComfortMatrix games={plan.data.games} />
             <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? 1} />
           </Group>
+          {/* A new plan request starts a new brief, so a brief never outlives the plan it describes. */}
+          <PrepBrief key={JSON.stringify(request)} request={request} stale={plan.isPlaceholderData} />
           <Text c="dimmed" fz="xs">
             {plan.data.playouts} simulated series · {plan.data.seconds.toFixed(1)} s
           </Text>

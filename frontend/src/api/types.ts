@@ -222,3 +222,16 @@ export interface DraftNextOut {
   legal: string[]
   predictions: { champion_id: string; name: string; probability: number }[]
 }
+
+export interface HealthOut {
+  status: string
+  database: boolean
+  /** True when the server has an API key for the optional prep brief. */
+  brief: boolean
+}
+
+export interface BriefOut {
+  text: string
+  model: string
+  seconds: number
+}

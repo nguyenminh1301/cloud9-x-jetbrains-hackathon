@@ -1,9 +1,11 @@
 import type {
   BanTendencyOut,
+  BriefOut,
   ChampionOut,
   DraftNextOut,
   DraftNextRequest,
   EvaluationOut,
+  HealthOut,
   MetaOut,
   PlanOut,
   PlanRequest,
@@ -86,6 +88,8 @@ const post = (body: unknown): RequestInit => ({
 })
 
 export const getPlan = (body: PlanRequest) => request<PlanOut>('/api/plan', post(body))
+export const getBrief = (body: PlanRequest) => request<BriefOut>('/api/brief', post(body))
+export const getHealth = () => request<HealthOut>('/api/health')
 export const getDraftNext = (body: DraftNextRequest) => request<DraftNextOut>('/api/draft/next', post(body))
 export const getChampions = () => request<ChampionOut[]>('/api/champions')
 
