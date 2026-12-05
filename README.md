@@ -42,6 +42,15 @@ The API also serves the draft rule presets (`GET /api/rules/presets`), the next 
 
 `GET /api/teams/{team_id}/macro` returns a team's early-map tempo (first grubs, first drake, Rift Herald and first tower rates as "k of n games", first tower and first drake times, blue and red side records and per-champion first-objective rates) with the same `as_of`, `since`, `league` and `patch` filters as the pool.
 
+### Optional prep brief
+
+Set `ANTHROPIC_API_KEY` before `uv run planner serve` to enable a one-click prep brief (`POST /api/brief`, and `brief: true` in `GET /api/health`).
+The brief is written by Claude (`claude-opus-5-5` by default; set `PLANNER_BRIEF_MODEL` to change it) from numbers the planner already computed: the two teams' top comfort picks, the champions banned against them, their map tempo and the series plan.
+It never receives the match data files, and the request always goes to `https://api.anthropic.com` (an inherited `ANTHROPIC_BASE_URL` is ignored).
+Every number in the text, with its sign and unit, must appear among those computed numbers, and spelled-out numbers above five are refused; otherwise the brief is not shown.
+The check confirms that each number was computed, not which claim it supports, so read the brief next to the plan.
+Without the key the feature is hidden and the rest of the app works the same.
+
 `GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
 
 ## Develop the web UI

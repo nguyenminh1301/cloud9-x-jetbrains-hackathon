@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 class HealthOut(BaseModel):
     status: str
     database: bool
+    brief: bool = False
 
 
 class ChampionOut(BaseModel):
@@ -236,4 +237,18 @@ class EvaluationOut(BaseModel):
     skipped_games: int
     model: dict[str, MetricsOut]
     baseline: dict[str, MetricsOut]
+    seconds: float
+
+
+class BriefRequestIn(PlanRequestIn):
+    """A plan request plus the scout filters the brief's pools and bans are read with."""
+
+    since: datetime | None = None
+    leagues: list[str] = []
+    patches: list[str] = []
+
+
+class BriefOut(BaseModel):
+    text: str
+    model: str
     seconds: float
