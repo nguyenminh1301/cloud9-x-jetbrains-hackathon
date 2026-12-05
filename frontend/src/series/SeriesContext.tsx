@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { writePersistedSeries, type PersistedSeries } from '../prefs/persistedSeries'
 import { boardReducer, type BoardEvent, type BoardGame, type BoardState } from './board'
 
 /**
@@ -14,6 +15,10 @@ export interface SeriesSetup {
   board: BoardState
   /** Set while replaying a historical series: profiles are read as of its start (spec §7.3.2). */
   asOf: string | null
+  /** True when the teams came from a saved series, so no default team is chosen for the visitor. */
+  restored: boolean
+  /** Our team in the live series, which stays unavailable as an opponent while a replay is shown. */
+  liveOurs: string | null
   setOurs: (team: string | null) => void
   setOpponent: (team: string | null) => void
   setBestOf: (bestOf: number) => void
@@ -60,41 +65,85 @@ const freshBoard = (setup: Setup): BoardState =>
     ? boardReducer({ bestOf: setup.bestOf, games: [] }, { type: 'start', ours: setup.ours, opponent: setup.opponent, bestOf: setup.bestOf })
     : { bestOf: setup.bestOf, games: [] }
 
+/** The live series set aside while a replay is shown. */
+interface LiveSnapshot {
+  setup: Setup
+  board: BoardState
+  preset: string
+}
+
 interface Series {
   setup: Setup
   board: BoardState
+  preset: string
+  /** Set while a replay is loaded; leaving the replay restores it. */
+  live: LiveSnapshot | null
 }
 
-type SeriesEvent = SetupEvent | { type: 'record'; event: BoardEvent } | { type: 'load'; games: BoardGame[] } | { type: 'restart' } | { type: 'live' }
+type SeriesEvent =
+  | SetupEvent
+  | { type: 'record'; event: BoardEvent }
+  | { type: 'load'; games: BoardGame[] }
+  | { type: 'restart' }
+  | { type: 'live' }
+  | { type: 'preset'; preset: string }
+
+/** Back to the live series that was showing before the replay, if a replay was loaded. */
+const restoreLive = (state: Series): Series => (state.live ? { ...state.live, live: null } : state)
 
 function seriesReducer(state: Series, event: SeriesEvent): Series {
   switch (event.type) {
     case 'record':
       return { ...state, board: boardReducer(state.board, event.event) }
-    case 'live': {
-      const setup = { ...state.setup, asOf: null }
-      return { setup, board: freshBoard(setup) }
-    }
+    case 'preset':
+      return event.preset === state.preset ? state : { ...state, preset: event.preset }
+    case 'live':
+      return restoreLive(state)
     case 'restart':
       return { ...state, board: freshBoard(state.setup) }
     case 'load':
       return { ...state, board: { bestOf: state.setup.bestOf, games: event.games } }
-    default: {
+    case 'replay': {
+      const live = state.live ?? { setup: state.setup, board: state.board, preset: state.preset }
       const setup = setupReducer(state.setup, event)
-      const unchanged =
-        setup.ours === state.setup.ours && setup.opponent === state.setup.opponent && setup.bestOf === state.setup.bestOf
-      // Changing the teams or the format starts a new recording; setting the same values keeps it.
-      if (unchanged && setup.asOf === state.setup.asOf) return state
-      return { setup, board: unchanged ? state.board : freshBoard(setup) }
+      return { ...state, live, setup, board: freshBoard(setup) }
+    }
+    default: {
+      const same = (a: Setup, b: Setup) => a.ours === b.ours && a.opponent === b.opponent && a.bestOf === b.bestOf
+      // Setting what is already shown changes nothing, so a replay stays loaded.
+      if (same(setupReducer(state.setup, event), state.setup)) return state
+      // Choosing teams or a format while a replay is shown goes back to the live series first.
+      const base = restoreLive(state)
+      // A team cannot play itself: an opponent equal to our live team is refused and the recording is kept.
+      if (event.type === 'opponent' && event.team !== null && event.team === base.setup.ours) return state
+      const setup = setupReducer(base.setup, event)
+      if (same(setup, base.setup)) return base
+      // Changing the teams or the format starts a new recording.
+      return { ...base, setup, board: freshBoard(setup) }
     }
   }
 }
 
-const initial: Series = { setup: { ours: null, opponent: null, bestOf: 5, asOf: null }, board: { bestOf: 5, games: [] } }
+const initial: Series = { setup: { ours: null, opponent: null, bestOf: 5, asOf: null }, board: { bestOf: 5, games: [] }, preset: 'hard', live: null }
 
-export function SeriesProvider({ children }: { children: ReactNode }) {
-  const [{ setup, board }, dispatch] = useReducer(seriesReducer, initial)
-  const [preset, setPreset] = useState('hard')
+function startingSeries(saved?: PersistedSeries): Series {
+  if (!saved) return initial
+  const setup: Setup = { ours: saved.ours, opponent: saved.opponent, bestOf: saved.bestOf, asOf: null }
+  const board = saved.ours && saved.opponent && saved.games.length > 0 ? { bestOf: saved.bestOf, games: saved.games } : freshBoard(setup)
+  return { setup, board, preset: saved.preset, live: null }
+}
+
+/** Holds the series; `initial` restores a saved live series, and a live series is saved on every change. */
+export function SeriesProvider({ children, initial: saved }: { children: ReactNode; initial?: PersistedSeries }) {
+  const [{ setup, board, preset, live }, dispatch] = useReducer(seriesReducer, saved, startingSeries)
+  // A stored series, even one whose teams were cleared, belongs to the visitor, so Scout fills no default team into it.
+  const [restored] = useState(() => saved !== undefined)
+  const setPreset = useCallback((next: string) => dispatch({ type: 'preset', preset: next }), [])
+  // Only the live series is saved: while a replay is shown the live one stays as it was.
+  useEffect(() => {
+    if (setup.asOf !== null) return
+    writePersistedSeries({ ours: setup.ours, opponent: setup.opponent, bestOf: setup.bestOf, preset, games: board.games })
+  }, [setup, preset, board.games])
   const setOurs = useCallback((team: string | null) => dispatch({ type: 'ours', team }), [])
   const setOpponent = useCallback((team: string | null) => dispatch({ type: 'opponent', team }), [])
   const setBestOf = useCallback((bestOf: number) => dispatch({ type: 'bestOf', bestOf }), [])
@@ -106,8 +155,8 @@ export function SeriesProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'load', games })
   }, [])
   const value = useMemo(
-    () => ({ ...setup, preset, board, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
-    [setup, preset, board, setOurs, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
+    () => ({ ...setup, preset, board, restored, liveOurs: (live?.setup ?? setup).ours, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
+    [setup, preset, board, restored, live, setOurs, setPreset, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
   )
   return <SeriesContext.Provider value={value}>{children}</SeriesContext.Provider>
 }

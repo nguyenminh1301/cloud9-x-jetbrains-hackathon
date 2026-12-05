@@ -13,3 +13,13 @@ export function renderWithProviders(ui: ReactElement) {
     </Providers>,
   )
 }
+
+/** Render only the providers a component needs, for components such as App that own their SeriesProvider. */
+export function renderShell(ui: ReactElement) {
+  initI18n('en')
+  return render(
+    <Providers client={makeQueryClient()} env="test">
+      {ui}
+    </Providers>,
+  )
+}

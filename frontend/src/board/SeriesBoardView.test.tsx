@@ -115,3 +115,11 @@ test('Enter waits for the next step instead of reusing the previous legal set', 
   await user.keyboard('{Enter}')
   expect(await screen.findAllByTitle('Champ09')).not.toHaveLength(0)
 })
+
+test('board without teams shows the empty state in live mode only', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<SeriesBoardView onOpenPlan={() => {}} />)
+  expect(await screen.findByText('Choose both teams first')).toBeInTheDocument()
+  await user.click(screen.getByRole('radio', { name: 'Replay' }))
+  expect(screen.queryByText('Choose both teams first')).not.toBeInTheDocument()
+})

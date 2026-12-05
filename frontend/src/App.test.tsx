@@ -2,9 +2,12 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import * as client from './api/client'
-import { renderWithProviders } from './test/render'
+import { setRole } from './prefs/role'
+import { writePersistedSeries } from './prefs/persistedSeries'
+import { renderShell } from './test/render'
 
 beforeEach(() => {
+  setRole('coach')
   vi.spyOn(client, 'getTeams').mockResolvedValue([])
   vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: [], patches: [], first_game: null, last_game: null })
 })
@@ -12,7 +15,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 test('renders the navigation and the Riot notice', () => {
-  renderWithProviders(<App />)
+  renderShell(<App />)
   expect(screen.getByText('Fearless Series Planner')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Scout' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByText(/created under Riot Games' "Legal Jibber Jabber" policy/)).toBeInTheDocument()
@@ -21,7 +24,44 @@ test('renders the navigation and the Riot notice', () => {
 test('navigates to the method page', async () => {
   vi.spyOn(client, 'getEvaluation').mockResolvedValue(null)
   const user = userEvent.setup()
-  renderWithProviders(<App />)
+  renderShell(<App />)
   await user.click(screen.getByRole('button', { name: 'Method' }))
   expect(await screen.findByRole('heading', { name: 'Method' })).toBeInTheDocument()
+})
+
+test('a new visitor lands on the Start page', () => {
+  localStorage.clear()
+  renderShell(<App />)
+  expect(screen.getByRole('button', { name: 'Start' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('heading', { name: 'Start' })).toBeInTheDocument()
+})
+
+test('unknown stored team is dropped and stays unselected in Scout', async () => {
+  const user = userEvent.setup()
+  const teams = ['known', 'other'].map((id) => ({ team_id: id, name: id, league: 'LCS', games: 1, last_played: '2026-05-01T00:00:00Z' }))
+  vi.mocked(client.getTeams).mockResolvedValue(teams)
+  for (const name of ['getPool', 'getBans', 'getMacro'] as const) vi.spyOn(client, name).mockRejectedValue(new client.ApiError(503, 'offline'))
+  window.location.hash = '#/scout'
+  writePersistedSeries({ ours: 'gone', opponent: 'known', bestOf: 3, preset: 'hard', games: [] })
+  renderShell(<App />)
+  await vi.waitFor(() => expect(JSON.parse(localStorage.getItem('fsp.series') ?? '{}')).toMatchObject({ ours: null, opponent: 'known' }))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(JSON.parse(localStorage.getItem('fsp.series') ?? '{}')).toMatchObject({ ours: null, opponent: 'known' })
+  await user.click(screen.getByRole('button', { name: 'Plan' }))
+  expect(await screen.findByText('Choose both teams first')).toBeInTheDocument()
+})
+
+test('a repaired empty selection stays empty in Scout after a reload', async () => {
+  const teams = [{ team_id: 'known', name: 'Known', league: 'LCS', games: 1, last_played: '2026-05-01T00:00:00Z' }]
+  vi.mocked(client.getTeams).mockResolvedValue(teams)
+  for (const name of ['getPool', 'getBans', 'getMacro'] as const) vi.spyOn(client, name).mockRejectedValue(new client.ApiError(503, 'offline'))
+  window.location.hash = '#/scout'
+  writePersistedSeries({ ours: 'gone', opponent: null, bestOf: 3, preset: 'hard', games: [] })
+  const first = renderShell(<App />)
+  await vi.waitFor(() => expect(JSON.parse(localStorage.getItem('fsp.series') ?? '{}').ours).toBeNull())
+  first.unmount()
+  renderShell(<App />)
+  await screen.findByRole('heading', { name: 'Scout' })
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(JSON.parse(localStorage.getItem('fsp.series') ?? '{}')).toMatchObject({ ours: null, opponent: null })
 })

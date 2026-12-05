@@ -97,9 +97,10 @@ test('opponent chosen in scout carries to plan', async () => {
   expect(client.getPlan).toHaveBeenCalledWith(expect.objectContaining({ us: 'c9', them: 'opp', best_of: 5, preset: 'hard' }))
 })
 
-test('plan without opponent shows hint', async () => {
+test('plan without teams shows empty state', async () => {
   renderWithProviders(<PlanView />)
-  expect(await screen.findByText(/Pick an opponent/)).toBeInTheDocument()
+  expect(await screen.findByText('Choose both teams first')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Go to Scout' })).toBeInTheDocument()
   expect(client.getPlan).not.toHaveBeenCalled()
 })
 

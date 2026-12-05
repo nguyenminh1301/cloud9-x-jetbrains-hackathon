@@ -7,6 +7,7 @@ import { Recommendations } from '../plan/Recommendations'
 import { ErrorHint } from '../scout/TeamColumn'
 import { currentGame, DRAFT_LENGTH, hasRecording, isDecided, score, seriesRequest, unavailableReason } from '../series/board'
 import { useSeries } from '../series/SeriesContext'
+import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
 import { tokens } from '../theme'
 import { ChampionSearch } from './ChampionSearch'
@@ -104,9 +105,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
       <>
         {header}
         {replayControls}
-        {!replay && <Box p="xl" style={{ border: `1px dashed ${tokens.border}`, borderRadius: 6 }}>
-          <Text c="dimmed">{t('board.pickBoth')}</Text>
-        </Box>}
+        {!replay && <EmptyTeams />}
       </>
     )
   }

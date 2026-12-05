@@ -27,3 +27,6 @@ export const LogoMark = () => (
 export const BoardIcon = () => (
   <svg {...base}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 4v16M3 10h18" /></svg>
 )
+export const HomeIcon = () => (
+  <svg {...base}><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10" /></svg>
+)

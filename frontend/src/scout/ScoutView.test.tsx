@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import * as client from '../api/client'
 import type { BanTendencyOut, ChampionComfortOut, TeamMacroOut, TeamOut, TeamPoolOut } from '../api/types'
 import * as ddragon from '../champions/ddragon'
+import { useEffect } from 'react'
+import { useSeries } from '../series/SeriesContext'
 import { renderWithProviders } from '../test/render'
 import { ScoutView } from './ScoutView'
 
@@ -108,4 +110,30 @@ test('role filter shows only the chosen role', async () => {
   await user.click(screen.getByRole('radio', { name: 'Mid' }))
   expect(screen.queryByRole('region', { name: 'Cloud9 Kia top' })).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Cloud9 Kia mid' })).toBeInTheDocument()
+})
+
+test('opponent picker excludes the live team while a replay is shown and keeps the recording', async () => {
+  function Harness() {
+    const { setOurs, setOpponent, record, loadReplay } = useSeries()
+    useEffect(() => {
+      setOurs('c9')
+      setOpponent('t-a')
+      record({ type: 'act', action: { action: 'ban', team_id: 'c9', champion_id: 'live-ban' } })
+    }, [setOurs, setOpponent, record])
+    return (
+      <>
+        <button onClick={() => loadReplay({ ours: 't-b', opponent: 't-a', bestOf: 3, asOf: '2026-01-01T00:00:00Z', games: [] })}>show replay</button>
+        <ScoutView />
+      </>
+    )
+  }
+  const user = userEvent.setup()
+  renderWithProviders(<Harness />)
+  await waitFor(() => expect(localStorage.getItem('fsp.series') ?? '').toContain('live-ban'))
+  const before = localStorage.getItem('fsp.series')
+  await user.click(screen.getByRole('button', { name: 'show replay' }))
+  await user.click(screen.getByRole('combobox', { name: 'Opponent' }))
+  expect(screen.getByRole('option', { name: /Team Alpha/ })).toBeInTheDocument()
+  expect(screen.queryByRole('option', { name: /Cloud9 Kia/ })).not.toBeInTheDocument()
+  expect(localStorage.getItem('fsp.series')).toBe(before)
 })

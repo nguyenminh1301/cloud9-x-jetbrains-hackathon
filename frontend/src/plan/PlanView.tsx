@@ -7,6 +7,7 @@ import { formatNumber } from '../i18n/format'
 import { ErrorHint } from '../scout/TeamColumn'
 import { hasRecording, isDecided, seriesRequest } from '../series/board'
 import { useSeries } from '../series/SeriesContext'
+import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
 import { tokens } from '../theme'
 import { ComfortMatrix } from './ComfortMatrix'
@@ -84,11 +85,11 @@ export function PlanView() {
   return (
     <>
       <PageHeader title={t('plan.title')} subtitle={t('plan.subtitle')} right={controls} />
-      {!request ? (
+      {!ours || !opponent ? (
+        <EmptyTeams />
+      ) : !request ? (
         <Box p="xl" style={{ border: `1px dashed ${tokens.border}`, borderRadius: 6 }}>
-          <Text c="dimmed">
-            {decided ? t('plan.seriesOver') : t('plan.pickOpponent')}
-          </Text>
+          <Text c="dimmed">{t('plan.seriesOver')}</Text>
         </Box>
       ) : teams.isError || plan.isError ? (
         <ErrorHint error={teams.error ?? plan.error} />

@@ -4,6 +4,7 @@
 
 ### Added
 
+- The web app opens pages from the address (`#/scout`, `#/plan`, `#/board`, `#/method`, `#/start`), remembers the last page, the live series (teams, format, rules and recorded games) and the chosen role between visits, shows a "Choose both teams first" empty state on Plan and the live series board, drops a saved team that no longer exists, and warns on screens narrower than 900 pixels.
 - Every interface string in the web app now comes from a translation catalogue (`frontend/src/i18n/locales/en.json`, i18next), with a language menu in the sidebar, locale-aware number and percent formatting, recommendation reasons rendered from their structured items, and lazily loaded catalogues for the other five languages; the English interface is unchanged.
 - Each recommendation now also carries its reasons as structured data (`reason_items`: kind, side, role, game and relative change, or the exhausted-pool count), so the interface can phrase them in any language; the English `reasons` strings are built from the same items and are unchanged.
 - The approved design for the Fearless Series Planner (`docs/superpowers/specs/`) and the documentation conventions that specs, plans and decision records follow (`docs/README.md`).

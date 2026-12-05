@@ -11,7 +11,8 @@
     "method": "Method",
     "dataNote": "Data: GRID match data from your own clone",
     "language": "Language",
-    "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project."
+    "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
+    "start": "Start"
   },
   "common": {
     "champion": "Champion",
@@ -111,7 +112,6 @@
       "hardFinalReset": "{{picks}} champions picked in finished games are locked, until the last game resets them."
     },
     "seriesOver": "The series is over: there are no games left to plan.",
-    "pickOpponent": "Pick an opponent in Scout to plan the series.",
     "simulated": "{{playouts}} simulated series · {{seconds}} s",
     "series": {
       "game": "Game {{n}}",
@@ -167,7 +167,6 @@
     "replay": "Replay",
     "restart": "Restart series",
     "openPlan": "Open the updated plan",
-    "pickBoth": "Pick both teams in Scout to record a series.",
     "games": "Games",
     "game": "Game {{n}}",
     "wonBy": "won by {{team}}",
@@ -269,5 +268,18 @@
       "bans": "Bans",
       "all": "All steps"
     }
+  },
+  "empty": {
+    "title": "Choose both teams first",
+    "body": "The plan and the board need to know who is playing. Pick your team and the opponent in Scout.",
+    "goScout": "Go to Scout",
+    "watchReplay": "Watch a real series instead"
+  },
+  "banner": {
+    "narrow": "This app is built for a desktop browser, so some pages may not fit this screen.",
+    "dismiss": "Dismiss"
+  },
+  "start": {
+    "title": "Start"
   }
 }
