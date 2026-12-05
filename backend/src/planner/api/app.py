@@ -4,8 +4,9 @@ from dataclasses import asdict
 from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Callable
 
+import anthropic
 import duckdb
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
@@ -14,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from planner.api.models import (
     ActionIn,
     BanTendencyOut,
+    BriefOut,
+    BriefRequestIn,
     ChampionOut,
     DraftNextOut,
     DraftRequestIn,
@@ -36,6 +39,17 @@ from planner.api.models import (
     TeamOut,
     TeamPoolOut,
 )
+from planner.brief import (
+    BriefClient,
+    BriefFailed,
+    BriefRefused,
+    UnsupportedNumbers,
+    api_key,
+    brief_available,
+    build_facts,
+    map_tempo_facts,
+    write_brief,
+)
 from planner.config import default_ui_dir
 from planner.evaluation import read_report, report_path
 from planner.macro import team_macro
@@ -44,6 +58,14 @@ from planner.profiles import ProfileQuery, ban_tendencies, patch_key, role_playe
 from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
 from planner.simulator import SeriesState, plan_for
 
+ANTHROPIC_API_URL = "https://api.anthropic.com"
+BRIEF_UNAVAILABLE = "Set ANTHROPIC_API_KEY before starting the server to write a prep brief."
+PRESET_LABELS = {
+    "hard": "Hard Fearless",
+    "hard-final-reset": "Hard Fearless, last game resets",
+    "soft": "Soft Fearless",
+    "off": "Standard draft",
+}
 DB_MISSING = "database not found; run `uv run planner setup` first"
 NO_EVALUATION = "no evaluation yet; run `uv run planner evaluate`"
 PREDICTIONS_SHOWN = 20
@@ -159,7 +181,15 @@ ORDER BY g.game_number, d.seq
 """
 
 
-def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
+def _anthropic_client() -> BriefClient:
+    # The facts may only go to Anthropic's own API, whose retention opt-out covers this project, so an inherited
+    # ANTHROPIC_BASE_URL (a proxy or gateway) is deliberately ignored.
+    return anthropic.Anthropic(api_key=api_key(), base_url=ANTHROPIC_API_URL, timeout=90.0, max_retries=2)
+
+
+def create_app(
+    db_path: Path, ui_dir: Path | None = None, brief_client: Callable[[], BriefClient] = _anthropic_client
+) -> FastAPI:
     db_path = Path(db_path)
     ui_dir = Path(ui_dir) if ui_dir is not None else default_ui_dir()
     app = FastAPI(title="Fearless Series Planner API")
@@ -233,7 +263,7 @@ def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> HealthOut:
-        return HealthOut(status="ok", database=db_path.is_file())
+        return HealthOut(status="ok", database=db_path.is_file(), brief=brief_available())
 
     @app.get("/api/teams")
     def teams() -> list[TeamOut]:
@@ -399,6 +429,59 @@ def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
             playouts=result.playouts,
             seconds=result.seconds,
         )
+
+    @app.post("/api/brief")
+    def prep_brief(request: BriefRequestIn) -> BriefOut:
+        if not brief_available():
+            raise HTTPException(status_code=503, detail=BRIEF_UNAVAILABLE)
+        plan = series_plan(request)
+        as_of = request.as_of or datetime.now(UTC)
+        as_of = (as_of.replace(tzinfo=UTC) if as_of.tzinfo is None else as_of).astimezone(UTC)
+        query = ProfileQuery(
+            as_of=as_of, since=request.since, leagues=tuple(request.leagues), patches=tuple(request.patches)
+        )
+        con = connect()
+        try:
+            team_names = dict(con.execute("SELECT team_id, name FROM teams").fetchall())
+        finally:
+            con.close()
+        teams = []
+        for side, team_id in (("us", request.us), ("them", request.them)):
+            pool = cached_pool(mtime(), team_id, query) or {"roles": {}}
+            bans = sorted(cached_bans(mtime(), team_id, query) or [], key=lambda b: -b["ban_rate_against_team"])
+            teams.append(
+                {
+                    "name": team_names.get(team_id, team_id),
+                    "side": side,
+                    "roles": pool["roles"],
+                    "banned_against": bans,
+                    "map_tempo": map_tempo_facts(cached_macro(mtime(), team_id, query)),
+                }
+            )
+        facts = build_facts(
+            series={
+                "our_team": teams[0]["name"],
+                "opponent": teams[1]["name"],
+                "format": f"Best of {request.best_of}",
+                "rules": PRESET_LABELS.get(request.preset, request.preset),
+                "games_already_played": len(request.previous),
+            },
+            teams=teams,
+            plan=plan.model_dump(),
+        )
+        try:
+            brief = write_brief(facts, brief_client())
+        except (UnsupportedNumbers, BriefRefused, BriefFailed) as error:
+            raise HTTPException(status_code=502, detail=str(error)) from error
+        except anthropic.APIStatusError as error:
+            raise HTTPException(
+                status_code=502, detail=f"the language model service answered {error.status_code}"
+            ) from error
+        except anthropic.APIConnectionError as error:
+            raise HTTPException(status_code=502, detail="the language model service could not be reached") from error
+        except anthropic.APIError as error:
+            raise HTTPException(status_code=502, detail="the language model service gave an unreadable answer") from error
+        return BriefOut(text=brief.text, model=brief.model, seconds=brief.seconds)
 
     @app.get("/api/model/evaluation")
     def evaluation() -> EvaluationOut:

@@ -9,15 +9,21 @@ AFTER_ALL_GAMES = "2025-06-01T00:00:00Z"
 BEFORE_ALL_GAMES = "2025-01-01T00:00:00Z"
 
 
+@pytest.fixture(autouse=True)
+def no_brief_key(monkeypatch):
+    """API tests run as if no key were configured, whatever the developer's environment holds."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+
 @pytest.fixture
 def client(tiny_db):
     return TestClient(create_app(tiny_db))
 
 
 def test_health_reports_database(client, tmp_path):
-    assert client.get("/api/health").json() == {"status": "ok", "database": True}
+    assert client.get("/api/health").json() == {"status": "ok", "database": True, "brief": False}
     missing = TestClient(create_app(tmp_path / "nope.duckdb"))
-    assert missing.get("/api/health").json() == {"status": "ok", "database": False}
+    assert missing.get("/api/health").json() == {"status": "ok", "database": False, "brief": False}
 
 
 def test_teams_lists_fixture_teams(client):
@@ -254,7 +260,7 @@ def test_built_ui_is_served_with_spa_fallback(tiny_db, tmp_path):
     assert "planner ui" in client.get("/").text
     assert "planner ui" in client.get("/scout").text
     assert client.get("/assets/app.js").text == "console.log('ui');"
-    assert client.get("/api/health").json() == {"status": "ok", "database": True}
+    assert client.get("/api/health").json() == {"status": "ok", "database": True, "brief": False}
     unknown = client.get("/api/does-not-exist")
     assert unknown.status_code == 404
     assert unknown.headers["content-type"].startswith("application/json")

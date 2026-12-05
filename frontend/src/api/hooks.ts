@@ -1,10 +1,12 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import {
   getBans,
+  getBrief,
   getChampions,
   getDraftNext,
   getEvaluation,
   getMacro,
+  getHealth,
   getMeta,
   getPlan,
   getPool,
@@ -16,6 +18,8 @@ import type { DraftNextRequest, PlanRequest, ScoutFilters } from './types'
 
 export const useTeams = () => useQuery({ queryKey: ['teams'], queryFn: getTeams })
 export const useMeta = () => useQuery({ queryKey: ['meta'], queryFn: getMeta })
+export const useHealth = () => useQuery({ queryKey: ['health'], queryFn: getHealth, staleTime: Infinity })
+export const useBrief = () => useMutation({ mutationFn: getBrief })
 export const useEvaluation = () => useQuery({ queryKey: ['evaluation'], queryFn: getEvaluation })
 export const useChampions = () => useQuery({ queryKey: ['champions'], queryFn: getChampions, staleTime: Infinity })
 
