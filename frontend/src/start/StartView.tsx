@@ -92,7 +92,9 @@ export function StartView() {
   const watchSeries = () => {
     if (!featured) return
     setRole('player')
-    guide.requestTour(featured.series_id)
+    // The tour runs once; after that the featured series opens as a plain replay until the guide is restarted.
+    if (guide.state.tourSeen) guide.openReplay(featured.series_id)
+    else guide.requestTour(featured.series_id)
     setPage('board')
   }
   const replay = (seriesId: string) => {

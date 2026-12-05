@@ -258,8 +258,8 @@ test('an unfinished tour is taken over once; a later visit resumes the replay an
   const { user, saved, guide } = await mountWithHandoff({ tour: true })
   expect(guide().pendingTour).toBeNull()
   expect(guide().activeTour).toBe('s1')
-  await user.click(document.body)
-  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+  // The replay's arrow keys wait while the tour is open, so the step buttons move it.
+  for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Next step' }))
   expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Leave' }))
   await user.click(screen.getByRole('button', { name: 'Return' }))

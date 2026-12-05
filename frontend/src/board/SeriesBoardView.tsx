@@ -1,9 +1,10 @@
 import { Box, Button, Group, Kbd, SegmentedControl, Skeleton, Text, UnstyledButton } from '@mantine/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useChampions, useDraftNext, usePlan, useTeams } from '../api/hooks'
+import { useChampions, useDraftNext, usePlan, useSeriesDetail, useTeams } from '../api/hooks'
 import type { DraftNextRequest, PlanRequest } from '../api/types'
 import { useOptionalGuide } from '../guide/GuideContext'
+import { ReplayTour } from '../guide/ReplayTour'
 import { Recommendations } from '../plan/Recommendations'
 import { ErrorHint } from '../scout/TeamColumn'
 import { currentGame, DRAFT_LENGTH, hasRecording, isDecided, score, seriesRequest, unavailableReason } from '../series/board'
@@ -30,21 +31,22 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   const { replayView } = useSeries()
   const [entry] = useState(() => {
     const requested = guide?.pendingReplay ?? guide?.pendingTour ?? null
-    if (requested) return { seriesId: requested, step: 0 }
+    // A tour starting afresh opens on game 2, where the Fearless locks from game 1 already apply.
+    if (requested) return { seriesId: requested, step: 0, secondGame: !guide?.pendingReplay }
     // Only a replay that is still loaded resumes; a team or format change since then has ended it.
-    if (replayView && asOf !== null) return replayView
-    if (guide?.activeTour) return { seriesId: guide.activeTour, step: 0 }
+    if (replayView && asOf !== null) return { ...replayView, secondGame: false }
+    if (guide?.activeTour) return { seriesId: guide.activeTour, step: 0, secondGame: true }
     return null
   })
   // The entry seeds only the first replay session of this visit: a later switch from Live back to Replay starts empty.
-  const seed = useRef({ seriesId: entry?.seriesId ?? null, step: entry?.step ?? 0 })
+  const seed = useRef({ seriesId: entry?.seriesId ?? null, step: entry?.step ?? 0, secondGame: entry?.secondGame ?? false })
   const clearReplay = guide?.clearReplay
   const beginTour = guide?.beginTour
   useEffect(() => {
     // A requested tour becomes the active one, so a later visit reopens it even before its series has loaded.
     clearReplay?.()
     beginTour?.()
-    seed.current = { seriesId: null, step: 0 }
+    seed.current = { seriesId: null, step: 0, secondGame: false }
   }, [clearReplay, beginTour])
   const [mode, setMode] = useState<'live' | 'replay'>(entry ? 'replay' : 'live')
   useEffect(() => {
@@ -54,6 +56,9 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const replay = mode === 'replay'
+  // The tour runs over its own series once that series has loaded; a series that fails to load starts no tour.
+  const tourSeries = replay ? (guide?.activeTour ?? null) : null
+  const tourDetail = useSeriesDetail(tourSeries)
   const teams = useTeams()
   const champions = useChampions()
   const game = currentGame(board)
@@ -127,14 +132,24 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
               {t('board.restart')}
             </Button>
           )}
-          <Button variant="default" size="sm" onClick={onOpenPlan} disabled={!game}>
+          <Button variant="default" size="sm" onClick={onOpenPlan} disabled={!game} data-tour="plan">
             {t('board.openPlan')}
           </Button>
         </>
       }
     />
   )
-  const replayControls = replay && <ReplayControls names={names} initialSeriesId={seed.current.seriesId} initialStep={seed.current.step} />
+  // The tour opens only once the board shows the series it was asked for: the player may pick another one first.
+  const tourOpen = tourSeries !== null && tourDetail.isSuccess && asOf !== null && replayView?.seriesId === tourSeries
+  const replayControls = replay && (
+    <ReplayControls
+      names={names}
+      initialSeriesId={seed.current.seriesId}
+      initialStep={seed.current.step}
+      openAtSecondGame={seed.current.secondGame}
+      shortcuts={!tourOpen}
+    />
+  )
   if (!ours || !opponent || !game) {
     return (
       <>
@@ -154,7 +169,14 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
     <>
       {header}
       {replayControls}
-      <Box component="ol" aria-label={t('board.games')} m={0} p={0} style={{ listStyle: 'none', display: 'flex', gap: 4, borderBottom: `1px solid ${tokens.border}` }}>
+      {guide && (
+        <ReplayTour
+          run={tourOpen}
+          game={gameNumber}
+          onDone={guide.finishTour}
+        />
+      )}
+      <Box component="ol" aria-label={t('board.games')} data-tour="locks" m={0} p={0} style={{ listStyle: 'none', display: 'flex', gap: 4, borderBottom: `1px solid ${tokens.border}` }}>
         {Array.from({ length: bestOf }, (_, i) => {
           const played = board.games[i]
           const note = played?.winner ? t('board.wonBy', { team: name(played.winner) }) : played ? t('board.liveGame') : ''
@@ -181,9 +203,13 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
 
       {replay ? (
         <Group align="flex-start" gap="md" wrap="wrap">
-          {fresh?.step ? (
-            <LikelyNext teamName={name(fresh.step.team_id)} color={fresh.step.team_id === ours ? tokens.ours : tokens.theirs} predictions={fresh.predictions} />
-          ) : null}
+          {/* Always on screen in replay, loading or empty, so the layout and the tour's second step stay put. */}
+          <LikelyNext
+            teamName={fresh?.step ? name(fresh.step.team_id) : null}
+            color={fresh?.step?.team_id === ours ? tokens.ours : tokens.theirs}
+            predictions={fresh?.predictions ?? []}
+            loading={!fresh && request !== null && !next.isError}
+          />
           {plan.isError ? (
             <ErrorHint error={plan.error} />
           ) : plan.data && planRequest ? (

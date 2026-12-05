@@ -203,7 +203,9 @@
     "likely": {
       "section": "Likely next",
       "title": "Most likely next for {{team}}",
-      "none": "No prediction for this step."
+      "none": "No prediction for this step.",
+      "titleNoTeam": "Most likely next",
+      "loading": "Loading the predictions…"
     },
     "search": {
       "placeholder": "Type a champion",
@@ -333,5 +335,29 @@
     "scoutButton": "Plan this series",
     "planText": "During the match, enter each ban and pick on the board and this plan updates with them.",
     "planButton": "Open series board"
+  },
+  "tour": {
+    "label": "Replay tour",
+    "progress": "Step {{n}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip tour",
+    "method": "How the numbers are made",
+    "1": {
+      "title": "The draft so far",
+      "body": "The bans and picks of game {{game}}, in the order they happened. Use the step buttons to move through them."
+    },
+    "2": {
+      "title": "What comes next",
+      "body": "The five champions the model thinks the team on the clock will pick or ban next. The real next step is shown above, so you can compare."
+    },
+    "3": {
+      "title": "Fearless locks",
+      "body": "A champion played in an earlier game is locked for both teams for the rest of the series. The games here show how far the series has gone and who won each game."
+    },
+    "4": {
+      "title": "The plan at this moment",
+      "body": "Open the plan to see what the planner would have recommended here, judged over the rest of the series."
+    }
   }
 }

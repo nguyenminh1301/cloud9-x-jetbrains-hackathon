@@ -76,6 +76,23 @@ test('Watch a real series stores the player role, requests the tour and opens th
   expect(window.location.hash).toBe('#/board')
 })
 
+test('after the tour was seen, Watch a real series opens a plain replay until the guide is restarted', async () => {
+  const user = userEvent.setup()
+  mount()
+  const button = screen.getByRole('button', { name: 'Watch a real series' })
+  await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled'))
+  act(() => guide.finishTour())
+  await user.click(button)
+  expect(guide.pendingReplay).toBe('bo5')
+  expect(guide.pendingTour).toBeNull()
+  expect(window.location.hash).toBe('#/board')
+  await user.click(screen.getByRole('button', { name: 'Restart the guide' }))
+  expect(guide.state.tourSeen).toBe(false)
+  await user.click(screen.getByRole('button', { name: 'Watch a real series' }))
+  expect(guide.pendingTour).toBe('bo5')
+  expect(guide.pendingReplay).toBeNull()
+})
+
 test('the player card is disabled with an error hint when the series list fails', async () => {
   vi.spyOn(client, 'getSeriesList').mockRejectedValue(new client.ApiError(503, 'down'))
   mount()

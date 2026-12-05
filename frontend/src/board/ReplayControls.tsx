@@ -16,18 +16,28 @@ export function ReplayControls({
   names,
   initialSeriesId = null,
   initialStep = 0,
+  openAtSecondGame = false,
+  shortcuts = true,
 }: {
   names: Map<string, string>
   initialSeriesId?: string | null
   /** The step to open `initialSeriesId` at, when a replay is being resumed. */
   initialStep?: number
+  /** Open `initialSeriesId` at the first step of game 2 (game 1 when it has one game), as a fresh tour does. */
+  openAtSecondGame?: boolean
+  /** Whether the arrow, Home and End keys step the replay; off while something modal, such as the tour, is open. */
+  shortcuts?: boolean
 }) {
   const { t } = useTranslation()
   const teams = useTeams()
   const [teamFilter, setTeamFilter] = useState<string | null>(null)
   const [seriesId, setSeriesId] = useState<string | null>(initialSeriesId)
   // The step to resume at stays with this session, so a detail that arrives late still opens at it.
-  const [resume, setResume] = useState<{ seriesId: string | null; step: number }>({ seriesId: initialSeriesId, step: initialStep })
+  const [resume, setResume] = useState<{ seriesId: string | null; step: number; secondGame?: boolean }>({
+    seriesId: initialSeriesId,
+    step: initialStep,
+    secondGame: openAtSecondGame,
+  })
   const list = useSeriesList(teamFilter)
   const detail = useSeriesDetail(seriesId)
 
@@ -75,7 +85,8 @@ export function ReplayControls({
             key={detail.data.summary.series_id}
             detail={detail.data}
             names={names}
-            startStep={detail.data.summary.series_id === resume.seriesId ? resume.step : 0}
+            shortcuts={shortcuts}
+            startStep={detail.data.summary.series_id !== resume.seriesId ? 0 : resume.secondGame ? secondGameStart(detail.data) : resume.step}
           />
         ) : (
           <Text c="dimmed" fz="sm">
@@ -87,7 +98,10 @@ export function ReplayControls({
   )
 }
 
-function Stepper({ detail, names, startStep }: { detail: SeriesDetailOut; names: Map<string, string>; startStep: number }) {
+/** The step at which game 2 starts, or 0 when the series has a single game. */
+const secondGameStart = (detail: SeriesDetailOut) => (detail.games.length > 1 ? detail.games[0].actions.length : 0)
+
+function Stepper({ detail, names, startStep, shortcuts }: { detail: SeriesDetailOut; names: Map<string, string>; startStep: number; shortcuts: boolean }) {
   const { t } = useTranslation()
   const { loadReplay, setReplayView } = useSeries()
   const total = totalSteps(detail.games)
@@ -101,6 +115,7 @@ function Stepper({ detail, names, startStep }: { detail: SeriesDetailOut; names:
   }, [detail, summary, step, loadReplay])
 
   useEffect(() => {
+    if (!shortcuts) return
     const onKey = (event: KeyboardEvent) => {
       if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
       const moves: Record<string, (s: number) => number> = {
@@ -116,12 +131,12 @@ function Stepper({ detail, names, startStep }: { detail: SeriesDetailOut; names:
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [total])
+  }, [total, shortcuts])
 
   const upcoming = actionAt(detail.games, step)
   const teamName = (id: string) => (id === summary.team_a ? summary.team_a_name : summary.team_b_name)
   return (
-    <Group gap="md" wrap="wrap">
+    <Group gap="md" wrap="wrap" data-tour="plan">
       <Group gap={4}>
         <Button variant="default" size="xs" onClick={() => setStep(0)} disabled={step === 0} aria-label={t('board.replayControls.first')}>
           ⏮

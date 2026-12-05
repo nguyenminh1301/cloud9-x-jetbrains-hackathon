@@ -7,14 +7,27 @@ import { tokens } from '../theme'
 
 const SHOWN = 5
 
-/** The next-action model's top predictions for the team about to act (spec F-5). */
-export function LikelyNext({ teamName, color, predictions }: { teamName: string; color: string; predictions: DraftNextOut['predictions'] }) {
+/**
+ * The next-action model's top predictions for the team about to act (spec F-5). Without a team the box still
+ * shows, empty or loading, so the replay board keeps the same layout between steps.
+ */
+export function LikelyNext({
+  teamName,
+  color,
+  predictions,
+  loading = false,
+}: {
+  teamName: string | null
+  color: string
+  predictions: DraftNextOut['predictions']
+  loading?: boolean
+}) {
   const { t } = useTranslation()
   const top = Math.max(...predictions.map((p) => p.probability), 0.0001)
   return (
-    <Box component="section" aria-label={t('board.likely.section')} style={{ flex: '1 1 260px', border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
+    <Box component="section" aria-label={t('board.likely.section')} data-tour="likely" style={{ flex: '1 1 260px', border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
       <Text fw={600} px={16} py={10} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
-        {t('board.likely.title', { team: teamName })}
+        {teamName ? t('board.likely.title', { team: teamName }) : t('board.likely.titleNoTeam')}
       </Text>
       <Box component="ol" m={0} p={12} style={{ listStyle: 'none', display: 'grid', gap: 8 }}>
         {predictions.slice(0, SHOWN).map((p) => (
@@ -32,8 +45,8 @@ export function LikelyNext({ teamName, color, predictions }: { teamName: string;
           </Group>
         ))}
         {predictions.length === 0 && (
-          <Text c="dimmed" fz="sm">
-            {t('board.likely.none')}
+          <Text c="dimmed" fz="sm" aria-live="polite">
+            {loading ? t('board.likely.loading') : t('board.likely.none')}
           </Text>
         )}
       </Box>
