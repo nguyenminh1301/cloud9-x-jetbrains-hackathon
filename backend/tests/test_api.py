@@ -295,6 +295,8 @@ def test_plan_for_new_bo3_returns_three_games(client):
         assert item["name"]
         assert item["gain"] > 0
         assert isinstance(item["reasons"], list)
+        assert len(item["reason_items"]) == len(item["reasons"])
+        assert {i["kind"] for i in item["reason_items"]} <= {"comfort", "exhausted"}
 
 
 def test_plan_rejects_unknown_ids(client):

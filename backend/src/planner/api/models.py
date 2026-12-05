@@ -181,6 +181,16 @@ class GameOutlookOut(BaseModel):
     rows: list[RoleOutlookOut]
 
 
+class ReasonItemOut(BaseModel):
+    kind: Literal["comfort", "exhausted"]
+    side: Literal["us", "them"] | None = None
+    role: str | None = None
+    game: int | None = None
+    change: float | None = None
+    used: int | None = None
+    of: int | None = None
+
+
 class RecommendationOut(BaseModel):
     kind: Literal["ban", "take", "save"]
     champion_id: str
@@ -188,6 +198,7 @@ class RecommendationOut(BaseModel):
     from_game: int | None
     gain: float
     reasons: list[str]
+    reason_items: list[ReasonItemOut]
 
 
 class PlanOut(BaseModel):
