@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlanActionIn } from '../api/types'
+import i18n, { initI18n } from '../i18n'
 import { boardReducer, DRAFT_LENGTH, isDecided, seriesRequest, unavailableReason, type BoardEvent, type BoardState } from './board'
 
 const start: BoardState = boardReducer({ bestOf: 3, games: [] }, { type: 'start', ours: 'us', opponent: 'them', bestOf: 3 })
@@ -78,8 +79,9 @@ describe('seriesRequest', () => {
 describe('unavailableReason', () => {
   it('names bans of this game and picks of earlier games', () => {
     const state = run(fullDraft(start, 'g1-'), { type: 'win', team: 'us' }, act('x'))
-    expect(unavailableReason(state, 'x')).toBe('Banned this game')
-    expect(unavailableReason(state, 'g1-1')).toBe('Locked: picked in game 1')
-    expect(unavailableReason(state, 'free')).toBeNull()
+    initI18n('en')
+    expect(unavailableReason(state, 'x', i18n.t)).toBe('Banned this game')
+    expect(unavailableReason(state, 'g1-1', i18n.t)).toBe('Locked: picked in game 1')
+    expect(unavailableReason(state, 'free', i18n.t)).toBeNull()
   })
 })

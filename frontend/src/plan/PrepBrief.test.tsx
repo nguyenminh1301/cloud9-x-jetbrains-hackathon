@@ -1,7 +1,9 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as client from '../api/client'
 import type { PlanRequest } from '../api/types'
+import i18n from '../i18n'
+import { addTestCatalogue } from '../test/i18n'
 import { renderWithProviders } from '../test/render'
 import { PrepBrief } from './PrepBrief'
 
@@ -47,6 +49,17 @@ test('an invalid series is reported as such, not as invented numbers', async () 
   await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
   expect(await screen.findByText(/unknown team zulu/)).toBeInTheDocument()
   expect(screen.queryByText(/invented|did not compute/)).toBeNull()
+})
+
+test('says the brief is in English when the interface is in another language', async () => {
+  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true, brief: true })
+  const note = 'The brief is written in English, because its number check reads English text.'
+  renderWithProviders(<PrepBrief request={request} stale={false} />)
+  await screen.findByRole('button', { name: 'Write prep brief' })
+  expect(screen.queryByText(note)).toBeNull()
+  addTestCatalogue('ko', { plan: { brief: { write: 'Write (ko)' } } })
+  await act(() => i18n.changeLanguage('ko'))
+  expect(screen.getByText(note)).toBeInTheDocument()
 })
 
 test('writing waits while the plan on screen is being replaced', async () => {

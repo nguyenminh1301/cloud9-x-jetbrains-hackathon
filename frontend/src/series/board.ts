@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import type { PlanActionIn, PlanGameIn } from '../api/types'
 
 /** One game as recorded on the series board. `winner` is set once the game is over. */
@@ -109,11 +110,11 @@ export function seriesRequest(state: BoardState): { previous: PlanGameIn[]; winn
 export const hasRecording = (state: BoardState) => state.games.some((g) => g.actions.length > 0 || g.winner !== null)
 
 /** Why a champion cannot be chosen right now, or null when nothing on the board explains it. */
-export function unavailableReason(state: BoardState, championId: string): string | null {
+export function unavailableReason(state: BoardState, championId: string, t: TFunction): string | null {
   const game = currentGame(state)
   if (!game) return null
   const now = game.actions.find((a) => a.champion_id === championId)
-  if (now) return now.action === 'ban' ? 'Banned this game' : 'Picked this game'
+  if (now) return t(now.action === 'ban' ? 'board.reason.banned' : 'board.reason.picked')
   const earlier = state.games.slice(0, -1).findIndex((g) => g.actions.some((a) => a.action === 'pick' && a.champion_id === championId))
-  return earlier >= 0 ? `Locked: picked in game ${earlier + 1}` : null
+  return earlier >= 0 ? t('board.reason.locked', { game: earlier + 1 }) : null
 }

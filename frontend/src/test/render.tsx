@@ -1,10 +1,12 @@
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
+import { initI18n } from '../i18n'
 import { Providers, makeQueryClient } from '../providers'
 import { SeriesProvider } from '../series/SeriesContext'
 
-/** Render inside the app's providers with a fresh query cache per test. */
+/** Render inside the app's providers, in English, with a fresh query cache per test. */
 export function renderWithProviders(ui: ReactElement) {
+  initI18n('en')
   return render(
     <Providers client={makeQueryClient()} env="test">
       <SeriesProvider>{ui}</SeriesProvider>

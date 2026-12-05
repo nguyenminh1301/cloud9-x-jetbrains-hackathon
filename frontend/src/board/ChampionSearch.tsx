@@ -1,5 +1,6 @@
 import { TextInput } from '@mantine/core'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ChampionOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
 import { normaliseName } from '../champions/ddragon'
@@ -8,7 +9,7 @@ export interface ChampionSearchProps {
   champions: ChampionOut[]
   /** Champion ids that may be chosen now; null while loading, when nothing is choosable. */
   legal: ReadonlySet<string> | null
-  /** Why an illegal champion is unavailable; null falls back to "Unavailable". */
+  /** Why an illegal champion is unavailable, already translated; null falls back to the generic "Unavailable". */
   reason: (championId: string) => string | null
   /** No step left to enter; the input is disabled. */
   disabled: boolean
@@ -37,6 +38,7 @@ function findMatches(champions: ChampionOut[], query: string): ChampionOut[] {
 
 /** Keyboard-first champion entry: type, arrow between legal matches, Enter to choose, Backspace on empty to undo. */
 export function ChampionSearch({ champions, legal, reason, disabled, label, onChoose, onUndo }: ChampionSearchProps) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -92,7 +94,7 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
       <TextInput
         ref={inputRef}
         size="sm"
-        placeholder="Type a champion"
+        placeholder={t('board.search.placeholder')}
         aria-label={label}
         value={query}
         disabled={disabled}
@@ -111,7 +113,7 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
       <div
         id={listId}
         role="listbox"
-        aria-label="Champion matches"
+        aria-label={t('board.search.matches')}
         hidden={!open}
         style={{ marginTop: 4, border: '1px solid #2e2e33', borderRadius: 6, background: '#111111', overflow: 'hidden' }}
       >
@@ -143,7 +145,7 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
               <ChampionIcon name={champion.name} size={22} />
               <span style={{ flex: 1 }}>{champion.name}</span>
               <span style={{ fontSize: 12, color: ok ? '#a1a1a8' : DIMMED }}>
-                {ok ? 'Available' : (reason(champion.champion_id) ?? 'Unavailable')}
+                {ok ? t('board.search.available') : (reason(champion.champion_id) ?? t('board.search.unavailable'))}
               </span>
             </div>
           )

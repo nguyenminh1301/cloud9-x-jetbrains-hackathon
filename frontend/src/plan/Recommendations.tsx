@@ -1,29 +1,44 @@
 import { Box, Group, Text } from '@mantine/core'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import type { RecommendationOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
+import i18n from '../i18n'
+import { formatNumber, reasonText } from '../i18n/format'
 import { tokens } from '../theme'
 
-const signed = new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3, signDisplay: 'exceptZero' })
+const signedGain = (gain: number) =>
+  new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 3, maximumFractionDigits: 3, signDisplay: 'exceptZero' }).format(gain)
 
 const KIND = {
-  ban: { label: 'Ban', color: tokens.danger },
-  take: { label: 'Take now', color: tokens.success },
-  save: { label: 'Save', color: tokens.ours },
+  ban: { label: 'plan.recs.ban', color: tokens.danger },
+  take: { label: 'plan.recs.take', color: tokens.success },
+  save: { label: 'plan.recs.save', color: tokens.ours },
 } as const
+
+const KNOWN_REASONS = ['comfort', 'exhausted']
+
+/** The reasons as sentences in the active language; a kind this version cannot render keeps the server's English text. */
+function reasonLines(item: RecommendationOut, t: TFunction): string[] {
+  const items = item.reason_items ?? []
+  if (items.length === 0) return item.reasons
+  return items.map((reason, i) => (KNOWN_REASONS.includes(reason.kind) ? reasonText(reason, t) : (item.reasons[i] ?? '')))
+}
 
 /** Ranked ban, take-now and save advice, each with the numbers behind it (spec F-6, §7.3.1). */
 export function Recommendations({ items, nextGame }: { items: RecommendationOut[]; nextGame: number }) {
+  const { t } = useTranslation()
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden', flex: '1 1 340px', minWidth: 0 }}>
       <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
-        <Text fw={600}>Recommended for game {nextGame}</Text>
+        <Text fw={600}>{t('plan.recs.title', { game: nextGame })}</Text>
       </Group>
       {items.length === 0 ? (
         <Text c="dimmed" px={16} py={12}>
-          No ban, early pick or save beats playing your most comfortable champions right now.
+          {t('plan.recs.empty')}
         </Text>
       ) : (
-        <Box component="ul" aria-label="Recommendations" m={0} p={0} style={{ listStyle: 'none' }}>
+        <Box component="ul" aria-label={t('plan.recs.list')} m={0} p={0} style={{ listStyle: 'none' }}>
           {items.map((item) => {
             const kind = KIND[item.kind]
             return (
@@ -36,18 +51,17 @@ export function Recommendations({ items, nextGame }: { items: RecommendationOut[
                     fw={500}
                     style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 9999, border: `1px solid ${kind.color}`, color: kind.color }}
                   >
-                    {kind.label}
+                    {t(kind.label)}
                   </Box>
                   <ChampionIcon name={item.name} size={22} />
                   <Text fw={600}>
-                    {item.name}
-                    {item.kind === 'save' && item.from_game ? ` for game ${item.from_game} or later` : ''}
+                    {item.kind === 'save' && item.from_game ? t('plan.recs.saveFrom', { name: item.name, game: item.from_game }) : item.name}
                   </Text>
                   <Text ml="auto" fw={600} c={item.gain >= 0 ? tokens.success : tokens.danger} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {signed.format(item.gain)}
+                    {signedGain(item.gain)}
                   </Text>
                 </Group>
-                {item.reasons.map((reason) => (
+                {reasonLines(item, t).map((reason) => (
                   <Text key={reason} c="dimmed" mt={4}>
                     {reason}
                   </Text>
@@ -58,7 +72,7 @@ export function Recommendations({ items, nextGame }: { items: RecommendationOut[
         </Box>
       )}
       <Text c="dimmed" fz="xs" px={16} py={12}>
-        Gain is the change in the expected comfort difference, summed over the games still to come, against playing comfort-first; 0.100 equals one role gaining 10 comfort points in one certain game.
+        {t('plan.recs.gainNote', { unit: formatNumber(0.1, 3), points: formatNumber(10) })}
       </Text>
     </Box>
   )

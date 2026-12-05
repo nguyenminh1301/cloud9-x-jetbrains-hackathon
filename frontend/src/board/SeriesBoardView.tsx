@@ -1,5 +1,6 @@
 import { Box, Button, Group, Kbd, SegmentedControl, Skeleton, Text, UnstyledButton } from '@mantine/core'
 import { useEffect, useMemo, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useChampions, useDraftNext, usePlan, useTeams } from '../api/hooks'
 import type { DraftNextRequest, PlanRequest } from '../api/types'
 import { Recommendations } from '../plan/Recommendations'
@@ -18,6 +19,7 @@ const isTyping = (target: EventTarget | null) =>
 
 /** Spec F-8: record a Fearless series as it is played, from the keyboard. */
 export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
+  const { t } = useTranslation()
   const { ours, opponent, bestOf, preset, board, asOf, record, restart, leaveReplay } = useSeries()
   const [mode, setMode] = useState<'live' | 'replay'>(asOf ? 'replay' : 'live')
   const replay = mode === 'replay'
@@ -67,12 +69,12 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
 
   const header = (
     <PageHeader
-      title="Series board"
-      subtitle="Enter bans and picks as they happen; Fearless locks and the plan update."
+      title={t('board.title')}
+      subtitle={t('board.subtitle')}
       right={
         <>
           <SegmentedControl
-            aria-label="Mode"
+            aria-label={t('board.mode')}
             size="sm"
             value={mode}
             onChange={(value) => {
@@ -80,17 +82,17 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
               setMode(value === 'replay' ? 'replay' : 'live')
             }}
             data={[
-              { value: 'live', label: 'Live' },
-              { value: 'replay', label: 'Replay' },
+              { value: 'live', label: t('board.live') },
+              { value: 'replay', label: t('board.replay') },
             ]}
           />
           {!replay && (
             <Button variant="subtle" color="gray" size="sm" onClick={restart} disabled={!hasRecording(board)}>
-              Restart series
+              {t('board.restart')}
             </Button>
           )}
           <Button variant="default" size="sm" onClick={onOpenPlan} disabled={!game}>
-            Open the updated plan
+            {t('board.openPlan')}
           </Button>
         </>
       }
@@ -103,7 +105,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
         {header}
         {replayControls}
         {!replay && <Box p="xl" style={{ border: `1px dashed ${tokens.border}`, borderRadius: 6 }}>
-          <Text c="dimmed">Pick both teams in Scout to record a series.</Text>
+          <Text c="dimmed">{t('board.pickBoth')}</Text>
         </Box>}
       </>
     )
@@ -118,15 +120,15 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
     <>
       {header}
       {replayControls}
-      <Box component="ol" aria-label="Games" m={0} p={0} style={{ listStyle: 'none', display: 'flex', gap: 4, borderBottom: `1px solid ${tokens.border}` }}>
+      <Box component="ol" aria-label={t('board.games')} m={0} p={0} style={{ listStyle: 'none', display: 'flex', gap: 4, borderBottom: `1px solid ${tokens.border}` }}>
         {Array.from({ length: bestOf }, (_, i) => {
           const played = board.games[i]
-          const note = played?.winner ? `won by ${name(played.winner)}` : played ? 'live' : ''
+          const note = played?.winner ? t('board.wonBy', { team: name(played.winner) }) : played ? t('board.liveGame') : ''
           const current = i === gameNumber - 1
           return (
             <Box component="li" key={i} px={12} py={8} aria-current={current ? 'step' : undefined} style={{ borderBottom: `2px solid ${current ? tokens.text : 'transparent'}` }}>
               <Text fz="sm" fw={current ? 600 : 400} style={{ whiteSpace: 'nowrap' }}>
-                Game {i + 1}
+                {t('board.game', { n: i + 1 })}
               </Text>
               <Text fz="xs" c="dimmed">
                 {note || ' '}
@@ -135,7 +137,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
           )
         })}
         <Text ml="auto" fz="sm" c="dimmed" style={{ alignSelf: 'center' }}>
-          {name(ours)} {wins.get(ours) ?? 0}–{wins.get(opponent) ?? 0} {name(opponent)}
+          {t('board.score', { ours: name(ours), oursWins: wins.get(ours) ?? 0, theirsWins: wins.get(opponent) ?? 0, theirs: name(opponent) })}
         </Text>
       </Box>
 
@@ -159,28 +161,31 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
       ) : decided ? (
         <Box p="md" style={{ border: `1px solid ${tokens.border}`, borderRadius: 6 }}>
           <Text fw={600}>
-            Series over: {name(game.winner as string)} wins {wins.get(game.winner as string)}–
-            {[...wins.entries()].find(([t]) => t !== game.winner)?.[1] ?? 0}.
+            {t('board.seriesOver', {
+              team: name(game.winner as string),
+              won: wins.get(game.winner as string),
+              lost: [...wins.entries()].find(([teamId]) => teamId !== game.winner)?.[1] ?? 0,
+            })}
           </Text>
           <Text c="dimmed" fz="sm">
-            <Kbd>Backspace</Kbd> undoes the result.
+            <Trans i18nKey="board.undoResult" components={{ kbd: <Kbd /> }} />
           </Text>
         </Box>
       ) : draftDone ? (
         <Box role="group" aria-labelledby="winner-prompt" p="md" style={{ border: `1px solid ${tokens.attention}`, borderRadius: 6 }}>
           <Text id="winner-prompt" fw={600} mb={8} aria-live="polite">
-            Who won game {gameNumber}?
+            {t('board.winnerPrompt', { n: gameNumber })}
           </Text>
           <Group gap="sm">
             {/* The search box disappears with the twentieth action, so focus moves here. */}
             <Button variant="default" autoFocus onClick={() => record({ type: 'win', team: game.blue })}>
-              <Kbd mr={8}>B</Kbd> {name(game.blue)} (blue)
+              <Trans i18nKey="board.blueWinner" values={{ team: name(game.blue) }} components={{ kbd: <Kbd mr={8} /> }} />
             </Button>
             <Button variant="default" onClick={() => record({ type: 'win', team: game.red })}>
-              <Kbd mr={8}>R</Kbd> {name(game.red)} (red)
+              <Trans i18nKey="board.redWinner" values={{ team: name(game.red) }} components={{ kbd: <Kbd mr={8} /> }} />
             </Button>
             <Text c="dimmed" fz="sm">
-              <Kbd>Backspace</Kbd> undoes the last pick.
+              <Trans i18nKey="board.undoPick" components={{ kbd: <Kbd /> }} />
             </Text>
           </Group>
         </Box>
@@ -188,20 +193,23 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
         <>
           <Group gap="xs" fz="sm">
             <Text fw={600}>
-              Step {game.actions.length + 1} · {fresh?.step?.action === 'pick' ? 'Pick' : fresh?.step ? 'Ban' : '…'}
+              {t('board.step', {
+                n: game.actions.length + 1,
+                action: fresh?.step?.action === 'pick' ? t('board.actionPick') : fresh?.step ? t('board.actionBan') : t('board.actionPending'),
+              })}
             </Text>
-            {actingTeam && <Text c="dimmed">{name(actingTeam)} {fresh?.step?.action === 'pick' ? 'picks' : 'bans'} next</Text>}
+            {actingTeam && <Text c="dimmed">{t(fresh?.step?.action === 'pick' ? 'board.picksNext' : 'board.bansNext', { team: name(actingTeam) })}</Text>}
             <Text c="dimmed" ml="auto" fz="xs">
-              <Kbd>Enter</Kbd> lock in · <Kbd>Backspace</Kbd> undo
+              <Trans i18nKey="board.keys" components={{ kbd: <Kbd /> }} />
             </Text>
           </Group>
           {game.actions.length === 0 && (
             <Group gap="xs">
               <UnstyledButton onClick={() => record({ type: 'swapSides' })} fz="sm" c="dimmed" td="underline">
-                Swap sides
+                {t('board.swapSides')}
               </UnstyledButton>
               <UnstyledButton onClick={() => record({ type: 'swapFirst' })} fz="sm" c="dimmed" td="underline">
-                Swap first drafter
+                {t('board.swapFirst')}
               </UnstyledButton>
             </Group>
           )}
@@ -211,10 +219,10 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
                 <ChampionSearch
                   champions={champions.data}
                   legal={legal}
-                  reason={(id) => unavailableReason(board, id)}
+                  reason={(id) => unavailableReason(board, id, t)}
                   // Typing and undo stay live while the next step loads; only choosing waits for a fresh legal set.
                   disabled={false}
-                  label={fresh?.step ? `${fresh.step.action === 'pick' ? 'Pick' : 'Ban'} for ${name(fresh.step.team_id)}` : 'Champion'}
+                  label={fresh?.step ? t(fresh.step.action === 'pick' ? 'board.pickFor' : 'board.banFor', { team: name(fresh.step.team_id) }) : t('common.champion')}
                   onChoose={(id) =>
                     fresh?.step && record({ type: 'act', action: { action: fresh.step.action, team_id: fresh.step.team_id, champion_id: id } })
                   }

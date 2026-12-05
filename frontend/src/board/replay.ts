@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import type { ReplayGameOut, SeriesSummaryOut } from '../api/types'
 import { DRAFT_LENGTH, type BoardGame } from '../series/board'
 
@@ -36,7 +37,7 @@ export function actionAt(games: ReplayGameOut[], step: number) {
   return null
 }
 
-export function seriesLabel(s: SeriesSummaryOut): string {
+export function seriesLabel(s: SeriesSummaryOut, t: TFunction): string {
   const date = s.started_at.slice(0, 10)
-  return `${date} · ${s.team_a_name} vs ${s.team_b_name} · ${s.wins_a}–${s.wins_b}${s.league ? ` · ${s.league}` : ''}`
+  return `${date} · ${s.team_a_name} ${t('common.vs')} ${s.team_b_name} · ${s.wins_a}–${s.wins_b}${s.league ? ` · ${s.league}` : ''}`
 }

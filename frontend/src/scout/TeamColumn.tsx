@@ -1,18 +1,27 @@
 import { Alert, Box, Group, Skeleton, Text, Title } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 import { useBans, useMacro, usePool } from '../api/hooks'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
+import { formatPercent } from '../i18n/format'
 import { tokens } from '../theme'
-import { percent } from './format'
 import { MapTempo } from './MapTempo'
 import { RolePool } from './RolePool'
 
 const BANS_SHOWN = 8
 
 export function ErrorHint({ error }: { error: unknown }) {
-  const message = error instanceof ApiError ? error.hint : String(error)
+  const { t } = useTranslation()
+  const message =
+    error instanceof ApiError
+      ? error.status === 0
+        ? t('common.errors.unreachable')
+        : error.status === 503
+          ? t('common.errors.databaseMissing')
+          : t('common.errors.status', { status: error.status, message: error.message })
+      : String(error)
   return (
-    <Alert color="red" variant="outline" title="Could not load the data" role="alert">
+    <Alert color="red" variant="outline" title={t('common.errors.title')} role="alert">
       {message}
     </Alert>
   )
@@ -27,6 +36,7 @@ interface TeamColumnProps {
 
 /** Everything the scout view shows about one team: role pools, main players and bans aimed at them. */
 export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
+  const { t } = useTranslation()
   const pool = usePool(team.team_id, filters)
   const bans = useBans(team.team_id, filters)
   const macro = useMacro(team.team_id, filters)
@@ -40,8 +50,8 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
           {team.name}
         </Title>
         <Text c="dimmed" fz="xs" ml="auto">
-          {team.league ?? 'Unknown league'}
-          {games !== null && ` · ${games} games in window`}
+          {team.league ?? t('scout.unknownLeague')}
+          {games !== null && ` · ${t('scout.gamesInWindow', { games })}`}
         </Text>
       </Group>
       {pool.isError && (
@@ -71,16 +81,16 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
       {macro.data && <MapTempo teamName={team.name} macro={macro.data} />}
       <Box px={16} py={12}>
         <Text fw={600} mb={8}>
-          Most banned against them
+          {t('scout.mostBanned')}
         </Text>
         {bans.isPending && <Skeleton height={24} />}
         {bans.data && against.length === 0 && (
           <Text c="dimmed" fz="sm">
-            No bans in this window
+            {t('scout.noBans')}
           </Text>
         )}
         {against.length > 0 && (
-          <Box component="ul" aria-label={`Most banned against ${team.name}`} m={0} p={0} style={{ listStyle: 'none', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <Box component="ul" aria-label={t('scout.mostBannedList', { team: team.name })} m={0} p={0} style={{ listStyle: 'none', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {against.map((b) => (
               <Box
                 component="li"
@@ -92,7 +102,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
               >
                 {b.champion_name}
                 <Text span c="dimmed" fz="xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {percent(b.ban_rate_against_team)}
+                  {formatPercent(b.ban_rate_against_team)}
                 </Text>
               </Box>
             ))}
