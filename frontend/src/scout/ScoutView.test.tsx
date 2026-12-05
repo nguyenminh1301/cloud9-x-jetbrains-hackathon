@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as client from '../api/client'
-import type { BanTendencyOut, ChampionComfortOut, TeamOut, TeamPoolOut } from '../api/types'
+import type { BanTendencyOut, ChampionComfortOut, TeamMacroOut, TeamOut, TeamPoolOut } from '../api/types'
 import * as ddragon from '../champions/ddragon'
 import { renderWithProviders } from '../test/render'
 import { ScoutView } from './ScoutView'
@@ -32,12 +32,22 @@ const bans: BanTendencyOut[] = Array.from({ length: 10 }, (_, i) => ({
   phase1_share_by_team: 0,
 }))
 
+const noMacro = (teamId: string): TeamMacroOut => {
+  const rate = { taken: 0, games: 0, rate: null }
+  const side = { games: 0, wins: 0, win_rate: null }
+  return {
+    team_id: teamId, games: 0, first_grubs: rate, first_drake: rate, first_herald: rate, first_tower: rate,
+    first_tower_time_s: null, first_drake_time_s: null, blue: side, red: side, champions: [],
+  }
+}
+
 beforeEach(() => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
   vi.spyOn(client, 'getTeams').mockResolvedValue([team('t-a', 'Team Alpha'), team('c9', 'Cloud9 Kia'), team('t-b', 'Team Bravo')])
   vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: ['LCS', 'LEC'], patches: ['16.9', '16.8'], first_game: null, last_game: null })
   vi.spyOn(client, 'getPool').mockImplementation(async (teamId) => pool(teamId))
   vi.spyOn(client, 'getBans').mockResolvedValue(bans)
+  vi.spyOn(client, 'getMacro').mockImplementation(async (teamId) => noMacro(teamId))
 })
 
 afterEach(() => vi.restoreAllMocks())

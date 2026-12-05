@@ -1,9 +1,10 @@
 import { Alert, Box, Group, Skeleton, Text, Title } from '@mantine/core'
 import { ApiError } from '../api/client'
-import { useBans, usePool } from '../api/hooks'
+import { useBans, useMacro, usePool } from '../api/hooks'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
 import { tokens } from '../theme'
 import { percent } from './format'
+import { MapTempo } from './MapTempo'
 import { RolePool } from './RolePool'
 
 const BANS_SHOWN = 8
@@ -28,6 +29,7 @@ interface TeamColumnProps {
 export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
   const pool = usePool(team.team_id, filters)
   const bans = useBans(team.team_id, filters)
+  const macro = useMacro(team.team_id, filters)
   const games = pool.data ? pool.data.roles.top.reduce((sum, c) => sum + c.games, 0) : null
   const against = (bans.data ?? []).filter((b) => b.ban_rate_against_team > 0).slice(0, BANS_SHOWN)
   return (
@@ -60,6 +62,13 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
             color={color}
           />
         ))}
+      {macro.isError && (
+        <Box p={16}>
+          <ErrorHint error={macro.error} />
+        </Box>
+      )}
+      {macro.isPending && <Skeleton height={320} radius={0} />}
+      {macro.data && <MapTempo teamName={team.name} macro={macro.data} />}
       <Box px={16} py={12}>
         <Text fw={600} mb={8}>
           Most banned against them
