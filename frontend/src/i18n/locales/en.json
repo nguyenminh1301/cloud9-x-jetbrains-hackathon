@@ -280,7 +280,39 @@
     "dismiss": "Dismiss"
   },
   "start": {
-    "title": "Start"
+    "title": "Start",
+    "subtitle": "Plan a whole Fearless series from real pro games.",
+    "question": "What brings you here?",
+    "language": "Language",
+    "player": {
+      "title": "I play League or I'm just curious",
+      "body": "See how a pro staff could prepare: watch the planner work through a real {{team}} series, one draft step at a time. It takes about two minutes.",
+      "action": "Watch a real series",
+      "note": "Best of {{n}} · {{league}}",
+      "noteNoLeague": "Best of {{n}}",
+      "failed": "The series could not be loaded.",
+      "empty": "No series are available yet."
+    },
+    "coach": {
+      "title": "I coach or analyse a team",
+      "body": "Scout both teams, plan the series, then run the draft board during the match. A short checklist in the sidebar keeps track of where you are.",
+      "action": "Start with Scout",
+      "note": "{{n}} steps"
+    },
+    "remembered": "Your choice is remembered. Change it here at any time.",
+    "restart": "Restart the guide",
+    "recent": {
+      "title": "Recent series",
+      "note": "Open any of them in replay.",
+      "series": "Series",
+      "league": "League",
+      "date": "Date",
+      "score": "Score",
+      "replay": "Replay",
+      "replayLabel": "Replay {{blue}} vs {{orange}}",
+      "scoreValue": "{{a}}–{{b}}",
+      "empty": "No series are available yet."
+    }
   },
   "guide": {
     "heading": "Get set up",

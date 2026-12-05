@@ -21,6 +21,9 @@ export interface SeriesSetup {
   liveOurs: string | null
   /** Games with a recorded result in the live series; a loaded replay does not change it. */
   liveGamesRecorded: number
+  /** Which historical series and step the loaded replay shows, so the board can resume it after another page. Memory only. */
+  replayView: ReplayView | null
+  setReplayView: (view: ReplayView | null) => void
   setOurs: (team: string | null) => void
   setOpponent: (team: string | null) => void
   setBestOf: (bestOf: number) => void
@@ -31,6 +34,12 @@ export interface SeriesSetup {
   /** Leave a replay: back to live recording with the same teams, from game 1. */
   leaveReplay: () => void
   loadReplay: (replay: { ours: string; opponent: string; bestOf: number; asOf: string; games: BoardGame[] }) => void
+}
+
+/** The series a loaded replay was opened from and the step it has reached. */
+export interface ReplayView {
+  seriesId: string
+  step: number
 }
 
 interface Setup {
@@ -80,6 +89,8 @@ interface Series {
   preset: string
   /** Set while a replay is loaded; leaving the replay restores it. */
   live: LiveSnapshot | null
+  /** The historical series and step the loaded replay shows. Kept here so that every way out of a replay clears it. */
+  view: ReplayView | null
 }
 
 type SeriesEvent =
@@ -89,9 +100,10 @@ type SeriesEvent =
   | { type: 'restart' }
   | { type: 'live' }
   | { type: 'preset'; preset: string }
+  | { type: 'view'; view: ReplayView | null }
 
-/** Back to the live series that was showing before the replay, if a replay was loaded. */
-const restoreLive = (state: Series): Series => (state.live ? { ...state.live, live: null } : state)
+/** Back to the live series that was showing before the replay, if a replay was loaded; the replay's view goes with it. */
+const restoreLive = (state: Series): Series => (state.live ? { ...state.live, live: null, view: null } : state.view ? { ...state, view: null } : state)
 
 function seriesReducer(state: Series, event: SeriesEvent): Series {
   switch (event.type) {
@@ -101,6 +113,11 @@ function seriesReducer(state: Series, event: SeriesEvent): Series {
       return event.preset === state.preset ? state : { ...state, preset: event.preset }
     case 'live':
       return restoreLive(state)
+    case 'view': {
+      const { view } = event
+      if (view?.seriesId === state.view?.seriesId && view?.step === state.view?.step) return state
+      return { ...state, view }
+    }
     case 'restart':
       return { ...state, board: freshBoard(state.setup) }
     case 'load':
@@ -126,18 +143,18 @@ function seriesReducer(state: Series, event: SeriesEvent): Series {
   }
 }
 
-const initial: Series = { setup: { ours: null, opponent: null, bestOf: 5, asOf: null }, board: { bestOf: 5, games: [] }, preset: 'hard', live: null }
+const initial: Series = { setup: { ours: null, opponent: null, bestOf: 5, asOf: null }, board: { bestOf: 5, games: [] }, preset: 'hard', live: null, view: null }
 
 function startingSeries(saved?: PersistedSeries): Series {
   if (!saved) return initial
   const setup: Setup = { ours: saved.ours, opponent: saved.opponent, bestOf: saved.bestOf, asOf: null }
   const board = saved.ours && saved.opponent && saved.games.length > 0 ? { bestOf: saved.bestOf, games: saved.games } : freshBoard(setup)
-  return { setup, board, preset: saved.preset, live: null }
+  return { setup, board, preset: saved.preset, live: null, view: null }
 }
 
 /** Holds the series; `initial` restores a saved live series, and a live series is saved on every change. */
 export function SeriesProvider({ children, initial: saved }: { children: ReactNode; initial?: PersistedSeries }) {
-  const [{ setup, board, preset, live }, dispatch] = useReducer(seriesReducer, saved, startingSeries)
+  const [{ setup, board, preset, live, view: replayView }, dispatch] = useReducer(seriesReducer, saved, startingSeries)
   // A stored series, even one whose teams were cleared, belongs to the visitor, so Scout fills no default team into it.
   const [restored] = useState(() => saved !== undefined)
   const setPreset = useCallback((next: string) => dispatch({ type: 'preset', preset: next }), [])
@@ -151,6 +168,7 @@ export function SeriesProvider({ children, initial: saved }: { children: ReactNo
   const setBestOf = useCallback((bestOf: number) => dispatch({ type: 'bestOf', bestOf }), [])
   const record = useCallback((event: BoardEvent) => dispatch({ type: 'record', event }), [])
   const restart = useCallback(() => dispatch({ type: 'restart' }), [])
+  const setReplayView = useCallback((view: ReplayView | null) => dispatch({ type: 'view', view }), [])
   const leaveReplay = useCallback(() => dispatch({ type: 'live' }), [])
   const loadReplay = useCallback<SeriesSetup['loadReplay']>(({ ours, opponent, bestOf, asOf, games }) => {
     dispatch({ type: 'replay', ours, opponent, bestOf, asOf })
@@ -158,8 +176,8 @@ export function SeriesProvider({ children, initial: saved }: { children: ReactNo
   }, [])
   const liveGamesRecorded = (live?.board ?? board).games.filter((game) => game.winner !== null).length
   const value = useMemo(
-    () => ({ ...setup, preset, board, restored, liveOurs: (live?.setup ?? setup).ours, liveGamesRecorded, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
-    [setup, preset, board, restored, live, liveGamesRecorded, setOurs, setPreset, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
+    () => ({ ...setup, preset, board, restored, liveOurs: (live?.setup ?? setup).ours, liveGamesRecorded, replayView, setReplayView, setOurs, setOpponent, setBestOf, setPreset, record, restart, leaveReplay, loadReplay }),
+    [setup, preset, board, restored, live, liveGamesRecorded, replayView, setReplayView, setOurs, setPreset, setOpponent, setBestOf, record, restart, leaveReplay, loadReplay],
   )
   return <SeriesContext.Provider value={value}>{children}</SeriesContext.Provider>
 }

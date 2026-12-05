@@ -1,11 +1,13 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
 import * as client from '../api/client'
-import type { ChampionOut, DraftNextRequest, PlanOut, TeamOut } from '../api/types'
+import type { ChampionOut, DraftNextRequest, PlanOut, SeriesDetailOut, TeamOut } from '../api/types'
 import * as ddragon from '../champions/ddragon'
+import { GuideProvider, useGuide } from '../guide/GuideContext'
 import { PlanView } from '../plan/PlanView'
 import { useSeries } from '../series/SeriesContext'
+import { makeQueryClient } from '../providers'
 import { renderWithProviders } from '../test/render'
 import { SeriesBoardView } from './SeriesBoardView'
 
@@ -122,4 +124,192 @@ test('board without teams shows the empty state in live mode only', async () => 
   expect(await screen.findByText('Choose both teams first')).toBeInTheDocument()
   await user.click(screen.getByRole('radio', { name: 'Replay' }))
   expect(screen.queryByText('Choose both teams first')).not.toBeInTheDocument()
+})
+
+interface HandoffOptions {
+  tour?: boolean
+  listed?: boolean
+  /** Hold the first detail response until `release` is called; the board is not waited on. */
+  hold?: boolean
+}
+
+async function mountWithHandoff({ tour = false, listed = true, hold = false }: HandoffOptions = {}) {
+  const user = userEvent.setup()
+  const replayed: SeriesDetailOut = {
+    summary: { series_id: 's1', league: 'LCS', event: null, started_at: '2026-05-02T18:00:00Z', best_of: 3, team_a: 'c9', team_a_name: 'Cloud9 Kia', team_b: 'opp', team_b_name: 'Opponent', wins_a: 2, wins_b: 0 },
+    as_of: '2026-05-02T18:00:00Z',
+    games: [{ game_number: 1, blue_team_id: 'c9', red_team_id: 'opp', first_team_id: 'opp', winner_team_id: 'c9', actions: Array.from({ length: 20 }, (_, i) => ({ action: i < 6 ? ('ban' as const) : ('pick' as const), team_id: i % 2 ? 'c9' : 'opp', champion_id: `c${i}` })) }],
+  }
+  vi.spyOn(client, 'getTeams').mockResolvedValue([team('c9', 'Cloud9 Kia'), team('opp', 'Opponent'), team('live1', 'Live One'), team('live2', 'Live Two')])
+  vi.spyOn(client, 'getSeriesList').mockResolvedValue(listed ? [replayed.summary] : [])
+  const getDetail = vi.spyOn(client, 'getSeriesDetail').mockResolvedValue(replayed)
+  let release: (() => void) | undefined
+  if (hold) getDetail.mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve(replayed))))
+  let guide!: ReturnType<typeof useGuide>
+  // Like the Start page: a recorded live pick exists, then the hand-off is set, then the board opens.
+  function Harness() {
+    guide = useGuide()
+    const { setOurs, setOpponent, record, asOf, ours, opponent } = useSeries()
+    const [step, setStep] = useState<'seed' | 'board' | 'away'>('seed')
+    useEffect(() => {
+      setOurs('live1')
+      setOpponent('live2')
+      record({ type: 'act', action: { action: 'ban', team_id: 'live1', champion_id: 'c0' } })
+    }, [setOurs, setOpponent, record])
+    const open = () => {
+      if (tour) guide.requestTour('s1')
+      else guide.openReplay('s1')
+      setStep('board')
+    }
+    return (
+      <>
+        <output aria-label="state">{`${asOf ? 'replay' : 'live'}:${ours}:${opponent}`}</output>
+        <button onClick={open}>Open</button>
+        <button onClick={() => setStep('away')}>Leave</button>
+        <button onClick={() => setStep('board')}>Return</button>
+        {/* Scout's opponent picker calls the same setter. */}
+        <button onClick={() => setOpponent('c9')}>Change opponent</button>
+        {step === 'board' && <SeriesBoardView onOpenPlan={() => {}} />}
+      </>
+    )
+  }
+  const queryClient = makeQueryClient()
+  renderWithProviders(
+    <GuideProvider>
+      <Harness />
+    </GuideProvider>,
+    queryClient,
+  )
+  // The live pick is saved before any replay is loaded.
+  const saved = await waitFor(() => {
+    const value = localStorage.getItem('fsp.series')
+    expect(JSON.parse(value ?? 'null')?.games?.length).toBe(1)
+    return value
+  })
+  await user.click(screen.getByRole('button', { name: 'Open' }))
+  expect(await screen.findByRole('radio', { name: 'Replay' })).toBeChecked()
+  if (hold) {
+    await waitFor(() => expect(release).toBeDefined())
+    return { user, getDetail, saved, queryClient, guide: () => guide, release: () => act(() => release?.()) }
+  }
+  expect(await screen.findByRole('region', { name: 'Cloud9 Kia draft' })).toBeInTheDocument()
+  expect(localStorage.getItem('fsp.series')).toBe(saved)
+  expect(getDetail).toHaveBeenCalledTimes(1)
+  return { user, getDetail, saved, queryClient, guide: () => guide, release: () => {} }
+}
+
+const pickerInput = () => screen.getAllByLabelText('Historical series').find((el) => el.tagName === 'INPUT' && el.getAttribute('type') !== 'hidden') as HTMLInputElement
+
+test('a pending replay seeds only the first replay session and leaves the live series alone', async () => {
+  const { user, getDetail, saved } = await mountWithHandoff()
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  expect(screen.getByLabelText('state')).toHaveTextContent('live:live1')
+  await user.click(screen.getByRole('radio', { name: 'Replay' }))
+  expect(getDetail).toHaveBeenCalledTimes(1)
+  expect(screen.queryByRole('region', { name: 'Cloud9 Kia draft' })).not.toBeInTheDocument()
+  expect(screen.getByLabelText('state')).toHaveTextContent('live:live1')
+  expect(localStorage.getItem('fsp.series')).toBe(saved)
+})
+
+test('returning to the board resumes the loaded replay at the same step', async () => {
+  const { user, getDetail, saved } = await mountWithHandoff()
+  await user.click(document.body)
+  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+  expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  expect(screen.getByRole('radio', { name: 'Replay' })).toBeChecked()
+  expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
+  expect(screen.getByLabelText('state')).toHaveTextContent('replay:c9')
+  await waitFor(() => expect(pickerInput().value).toMatch(/Cloud9 Kia vs Opponent · 2–0/))
+  expect(getDetail).toHaveBeenCalledTimes(1)
+  expect(localStorage.getItem('fsp.series')).toBe(saved)
+  // An explicit Live click ends the replay for good.
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  expect(screen.getByRole('radio', { name: 'Live' })).toBeChecked()
+  expect(screen.getByLabelText('state')).toHaveTextContent('live:live1')
+})
+
+test('a cold detail query still resumes at the saved step and a series missing from the list stays selected', async () => {
+  const { user, getDetail, queryClient, saved } = await mountWithHandoff({ listed: false })
+  await waitFor(() => expect(pickerInput().value).toMatch(/Cloud9 Kia vs Opponent · 2–0/))
+  await user.click(document.body)
+  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+  expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  queryClient.removeQueries({ queryKey: ['series', 's1'] })
+  let release!: () => void
+  const real = getDetail.getMockImplementation()
+  getDetail.mockImplementationOnce(async (id) => {
+    await new Promise<void>((resolve) => (release = resolve))
+    return (await (real ?? (() => Promise.reject(new Error('no detail'))))(id)) as SeriesDetailOut
+  })
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  await waitFor(() => expect(release).toBeDefined())
+  act(() => release())
+  expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
+  await waitFor(() => expect(pickerInput().value).toMatch(/Cloud9 Kia vs Opponent · 2–0/))
+  expect(localStorage.getItem('fsp.series')).toBe(saved)
+})
+
+test('an unfinished tour is taken over once; a later visit resumes the replay and Live cancels the tour', async () => {
+  const { user, saved, guide } = await mountWithHandoff({ tour: true })
+  expect(guide().pendingTour).toBeNull()
+  expect(guide().activeTour).toBe('s1')
+  await user.click(document.body)
+  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+  expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  expect(await screen.findByText('Step 3 of 20')).toBeInTheDocument()
+  expect(guide().activeTour).toBe('s1')
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  expect(guide().activeTour).toBeNull()
+  expect(guide().state.tourSeen).toBe(false)
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  expect(screen.getByRole('radio', { name: 'Live' })).toBeChecked()
+  expect(localStorage.getItem('fsp.series')).toBe(saved)
+})
+
+test('a tour left before its series loaded reopens on that series at the start, and Live cancels it', async () => {
+  const { user, saved, guide, release, getDetail } = await mountWithHandoff({ tour: true, hold: true })
+  expect(guide().activeTour).toBe('s1')
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  release()
+  await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(1))
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  expect(screen.getByRole('radio', { name: 'Replay' })).toBeChecked()
+  expect(await screen.findByText('Step 0 of 20')).toBeInTheDocument()
+  await waitFor(() => expect(pickerInput().value).toMatch(/Cloud9 Kia vs Opponent · 2–0/))
+  expect(guide().activeTour).toBe('s1')
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  expect(guide().activeTour).toBeNull()
+  expect(guide().state.tourSeen).toBe(false)
+  expect(screen.getByLabelText('state')).toHaveTextContent('live:live1')
+  expect(localStorage.getItem('fsp.series')).toBe(saved)
+})
+
+test('clicking Live while Live is already shown still cancels a tour request', async () => {
+  const { user, guide } = await mountWithHandoff()
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  act(() => guide().requestTour('s1'))
+  expect(guide().pendingTour).toBe('s1')
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  expect(guide().pendingTour).toBeNull()
+  expect(guide().state.tourSeen).toBe(false)
+})
+
+test('a team change made away from the board ends the replay, so the board returns in Live with the edit', async () => {
+  const { user } = await mountWithHandoff()
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  await user.click(screen.getByRole('button', { name: 'Change opponent' }))
+  expect(screen.getByLabelText('state')).toHaveTextContent('live:live1:c9')
+  await user.click(screen.getByRole('button', { name: 'Return' }))
+  expect(screen.getByRole('radio', { name: 'Live' })).toBeChecked()
+  expect(screen.getByLabelText('state')).toHaveTextContent('live:live1:c9')
+  expect(screen.queryByLabelText('Historical series')).not.toBeInTheDocument()
+  await waitFor(() => expect(JSON.parse(localStorage.getItem('fsp.series') ?? 'null')).toMatchObject({ ours: 'live1', opponent: 'c9' }))
 })

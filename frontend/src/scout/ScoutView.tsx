@@ -6,13 +6,13 @@ import { ROLES } from '../api/types'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
 import { NextStep } from '../guide/NextStep'
 import { useSeries } from '../series/SeriesContext'
+import { DEFAULT_TEAM } from '../start/featured'
 import { PageHeader } from '../shell/PageHeader'
 import { ShieldIcon } from '../shell/icons'
 import { tokens } from '../theme'
 import { roleTitle } from './format'
 import { ErrorHint, TeamColumn } from './TeamColumn'
 
-const DEFAULT_TEAM = 'Cloud9 Kia'
 const ALL_ROLES = 'all'
 const today = () => new Date().toISOString().slice(0, 10)
 

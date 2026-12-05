@@ -169,7 +169,7 @@ test('a stored guide of the wrong shape starts fresh', () => {
   expect(progress()).toBe(0)
 })
 
-test('restart clears the ticks, the hidden flag and the seen tour', () => {
+test('restart clears the hidden flag, the seen tour and the ticks of facts that no longer hold', () => {
   mount()
   chooseTeams()
   act(() => guide.hide())
@@ -177,8 +177,9 @@ test('restart clears the ticks, the hidden flag and the seen tour', () => {
   act(() => guide.finishTour())
   expect(guide.state).toEqual({ steps: [true, true, false, false], hidden: true, tourSeen: true })
   act(() => guide.restart())
-  expect(guide.state).toEqual({ steps: [false, false, false, false], hidden: false, tourSeen: false })
-  expect(progress()).toBe(0)
+  // The teams are still chosen, so those two steps tick again at once.
+  expect(guide.state).toEqual({ steps: [true, true, false, false], hidden: false, tourSeen: false })
+  expect(progress()).toBe(2)
 })
 
 test('a requested tour is pending until it finishes and is not stored', () => {
@@ -237,3 +238,43 @@ function SeriesProbe() {
   series = useSeries()
   return null
 }
+
+test('restart re-checks the facts that are still true', () => {
+  mount()
+  chooseTeams()
+  expect(progress()).toBe(2)
+  act(() => guide.restart())
+  expect(progress()).toBe(2)
+  expect(guide.state.steps).toEqual([true, true, false, false])
+})
+
+test('choosing a role shows or hides the checklist without a page change', () => {
+  localStorage.removeItem('fsp.role')
+  mount()
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+  act(() => setRole('coach'))
+  expect(screen.getByRole('progressbar')).toBeInTheDocument()
+  act(() => setRole('player'))
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+})
+
+test('a replay hand-off is pending until cleared and starts no tour', () => {
+  mount()
+  act(() => guide.openReplay('s9'))
+  expect(guide.pendingReplay).toBe('s9')
+  expect(guide.pendingTour).toBeNull()
+  act(() => guide.clearReplay())
+  expect(guide.pendingReplay).toBeNull()
+})
+
+test('a tour and a replay request replace each other without marking the tour seen', () => {
+  mount()
+  act(() => guide.requestTour('A'))
+  act(() => guide.openReplay('B'))
+  expect(guide.pendingTour).toBeNull()
+  expect(guide.pendingReplay).toBe('B')
+  expect(guide.state.tourSeen).toBe(false)
+  act(() => guide.requestTour('C'))
+  expect(guide.pendingReplay).toBeNull()
+  expect(guide.pendingTour).toBe('C')
+})

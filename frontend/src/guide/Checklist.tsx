@@ -1,6 +1,6 @@
 import { Box, Button, Group, Text, VisuallyHidden } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { getRole } from '../prefs/role'
+import { useRole } from '../prefs/role'
 import { tokens } from '../theme'
 import { useGuide } from './GuideContext'
 
@@ -22,7 +22,8 @@ const OpenIcon = () => (
 export function Checklist() {
   const { t } = useTranslation()
   const { state, hide } = useGuide()
-  if (getRole() !== 'coach' || state.hidden) return null
+  const role = useRole()
+  if (role !== 'coach' || state.hidden) return null
   const done = state.steps.filter(Boolean).length
   const total = state.steps.length
   const complete = done === total

@@ -12,13 +12,29 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
 
 /** Spec F-8 replay: pick a historical series and step through its draft, one recorded action at a time. */
-export function ReplayControls({ names }: { names: Map<string, string> }) {
+export function ReplayControls({
+  names,
+  initialSeriesId = null,
+  initialStep = 0,
+}: {
+  names: Map<string, string>
+  initialSeriesId?: string | null
+  /** The step to open `initialSeriesId` at, when a replay is being resumed. */
+  initialStep?: number
+}) {
   const { t } = useTranslation()
   const teams = useTeams()
   const [teamFilter, setTeamFilter] = useState<string | null>(null)
-  const [seriesId, setSeriesId] = useState<string | null>(null)
+  const [seriesId, setSeriesId] = useState<string | null>(initialSeriesId)
+  // The step to resume at stays with this session, so a detail that arrives late still opens at it.
+  const [resume, setResume] = useState<{ seriesId: string | null; step: number }>({ seriesId: initialSeriesId, step: initialStep })
   const list = useSeriesList(teamFilter)
   const detail = useSeriesDetail(seriesId)
+
+  // A resumed series may be missing from the (capped) list, so the loaded summary supplies its option.
+  const options = (list.data ?? []).map((s) => ({ value: s.series_id, label: seriesLabel(s, t) }))
+  const active = detail.data?.summary
+  const seriesOptions = active && !options.some((o) => o.value === active.series_id) ? [...options, { value: active.series_id, label: seriesLabel(active, t) }] : options
 
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
@@ -34,6 +50,7 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
           onChange={(value) => {
             setTeamFilter(value)
             setSeriesId(null)
+            setResume({ seriesId: null, step: 0 })
           }}
         />
         <Select
@@ -41,9 +58,12 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
           placeholder={t('board.replayControls.choose')}
           searchable
           style={{ flex: '1 1 360px' }}
-          data={(list.data ?? []).map((s) => ({ value: s.series_id, label: seriesLabel(s, t) }))}
+          data={seriesOptions}
           value={seriesId}
-          onChange={setSeriesId}
+          onChange={(value) => {
+            setSeriesId(value)
+            setResume({ seriesId: null, step: 0 })
+          }}
           nothingFoundMessage={t('board.replayControls.none')}
         />
       </Group>
@@ -51,7 +71,12 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
         {list.isError || detail.isError ? (
           <ErrorHint error={list.error ?? detail.error} />
         ) : detail.data ? (
-          <Stepper key={detail.data.summary.series_id} detail={detail.data} names={names} />
+          <Stepper
+            key={detail.data.summary.series_id}
+            detail={detail.data}
+            names={names}
+            startStep={detail.data.summary.series_id === resume.seriesId ? resume.step : 0}
+          />
         ) : (
           <Text c="dimmed" fz="sm">
             {t('board.replayControls.intro')}
@@ -62,12 +87,14 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
   )
 }
 
-function Stepper({ detail, names }: { detail: SeriesDetailOut; names: Map<string, string> }) {
+function Stepper({ detail, names, startStep }: { detail: SeriesDetailOut; names: Map<string, string>; startStep: number }) {
   const { t } = useTranslation()
-  const { loadReplay } = useSeries()
+  const { loadReplay, setReplayView } = useSeries()
   const total = totalSteps(detail.games)
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(() => Math.min(startStep, total))
   const { summary } = detail
+
+  useEffect(() => setReplayView({ seriesId: summary.series_id, step }), [summary.series_id, step, setReplayView])
 
   useEffect(() => {
     loadReplay({ ours: summary.team_a, opponent: summary.team_b, bestOf: summary.best_of, asOf: detail.as_of, games: gamesAt(detail.games, step) })

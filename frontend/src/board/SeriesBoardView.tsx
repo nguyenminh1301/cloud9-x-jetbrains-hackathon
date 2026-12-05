@@ -1,8 +1,9 @@
 import { Box, Button, Group, Kbd, SegmentedControl, Skeleton, Text, UnstyledButton } from '@mantine/core'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useChampions, useDraftNext, usePlan, useTeams } from '../api/hooks'
 import type { DraftNextRequest, PlanRequest } from '../api/types'
+import { useOptionalGuide } from '../guide/GuideContext'
 import { Recommendations } from '../plan/Recommendations'
 import { ErrorHint } from '../scout/TeamColumn'
 import { currentGame, DRAFT_LENGTH, hasRecording, isDecided, score, seriesRequest, unavailableReason } from '../series/board'
@@ -22,7 +23,36 @@ const isTyping = (target: EventTarget | null) =>
 export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   const { t } = useTranslation()
   const { ours, opponent, bestOf, preset, board, asOf, record, restart, leaveReplay } = useSeries()
-  const [mode, setMode] = useState<'live' | 'replay'>(asOf ? 'replay' : 'live')
+  const guide = useOptionalGuide()
+  // Board entry decides the mode once, in this order: a fresh request from the Start page (consumed here), the
+  // replay still loaded from an earlier visit (same series and step), an accepted tour whose series never loaded
+  // (its starting step), else Live. Everything stays in memory; the saved live series is never touched.
+  const { replayView } = useSeries()
+  const [entry] = useState(() => {
+    const requested = guide?.pendingReplay ?? guide?.pendingTour ?? null
+    if (requested) return { seriesId: requested, step: 0 }
+    // Only a replay that is still loaded resumes; a team or format change since then has ended it.
+    if (replayView && asOf !== null) return replayView
+    if (guide?.activeTour) return { seriesId: guide.activeTour, step: 0 }
+    return null
+  })
+  // The entry seeds only the first replay session of this visit: a later switch from Live back to Replay starts empty.
+  const seed = useRef({ seriesId: entry?.seriesId ?? null, step: entry?.step ?? 0 })
+  const clearReplay = guide?.clearReplay
+  const beginTour = guide?.beginTour
+  useEffect(() => {
+    // A requested tour becomes the active one, so a later visit reopens it even before its series has loaded.
+    clearReplay?.()
+    beginTour?.()
+    seed.current = { seriesId: null, step: 0 }
+  }, [clearReplay, beginTour])
+  const [mode, setMode] = useState<'live' | 'replay'>(entry ? 'replay' : 'live')
+  useEffect(() => {
+    // A loaded replay that cannot be resumed (its series is unknown) would sit beside an empty picker.
+    if (!entry && asOf) leaveReplay()
+    // Runs once, on arrival at the board.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const replay = mode === 'replay'
   const teams = useTeams()
   const champions = useChampions()
@@ -78,10 +108,15 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
             aria-label={t('board.mode')}
             size="sm"
             value={mode}
-            onChange={(value) => {
-              if (value === 'live') leaveReplay()
-              setMode(value === 'replay' ? 'replay' : 'live')
+            // A Live click ends any replay or tour, even when Live is already selected, so it is handled on click.
+            onClick={(event) => {
+              const target = event.target
+              if (target instanceof HTMLInputElement && target.value === 'live') {
+                guide?.cancelTour()
+                leaveReplay()
+              }
             }}
+            onChange={(value) => setMode(value === 'replay' ? 'replay' : 'live')}
             data={[
               { value: 'live', label: t('board.live') },
               { value: 'replay', label: t('board.replay') },
@@ -99,7 +134,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
       }
     />
   )
-  const replayControls = replay && <ReplayControls names={names} />
+  const replayControls = replay && <ReplayControls names={names} initialSeriesId={seed.current.seriesId} initialStep={seed.current.step} />
   if (!ours || !opponent || !game) {
     return (
       <>

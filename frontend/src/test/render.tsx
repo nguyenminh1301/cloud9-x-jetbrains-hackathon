@@ -5,10 +5,10 @@ import { Providers, makeQueryClient } from '../providers'
 import { SeriesProvider } from '../series/SeriesContext'
 
 /** Render inside the app's providers, in English, with a fresh query cache per test. */
-export function renderWithProviders(ui: ReactElement) {
+export function renderWithProviders(ui: ReactElement, client = makeQueryClient()) {
   initI18n('en')
   return render(
-    <Providers client={makeQueryClient()} env="test">
+    <Providers client={client} env="test">
       <SeriesProvider>{ui}</SeriesProvider>
     </Providers>,
   )
