@@ -32,11 +32,13 @@ from planner.api.models import (
     SeriesDetailOut,
     SeriesSummaryOut,
     StepOut,
+    TeamMacroOut,
     TeamOut,
     TeamPoolOut,
 )
 from planner.config import default_ui_dir
 from planner.evaluation import read_report, report_path
+from planner.macro import team_macro
 from planner.next_action import Priors, TeamContext, load_priors, predict
 from planner.profiles import ProfileQuery, ban_tendencies, patch_key, role_players, team_role_pool
 from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
@@ -200,6 +202,15 @@ def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
         finally:
             con.close()
 
+    @lru_cache(maxsize=256)
+    def cached_macro(_mtime: int, team_id: str, q: ProfileQuery) -> dict | None:
+        con = connect()
+        try:
+            macro = team_macro(con, team_id, q)
+        finally:
+            con.close()
+        return None if macro is None else asdict(macro)
+
     @lru_cache(maxsize=8)
     def cached_priors(_mtime: int, as_of_day: date) -> Priors:
         con = connect()
@@ -276,6 +287,21 @@ def create_app(db_path: Path, ui_dir: Path | None = None) -> FastAPI:
         if result is None:
             raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
         return [BanTendencyOut(**item) for item in result]
+
+    @app.get("/api/teams/{team_id}/macro")
+    def macro(
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
+    ) -> TeamMacroOut:
+        if not db_path.is_file():
+            raise HTTPException(status_code=503, detail=DB_MISSING)
+        result = cached_macro(mtime(), team_id, build_query(as_of, since, league, patch))
+        if result is None:
+            raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
+        return TeamMacroOut(**result)
 
     @app.get("/api/rules/presets")
     def presets() -> list[PresetOut]:

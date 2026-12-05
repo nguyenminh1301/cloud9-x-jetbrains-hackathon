@@ -40,6 +40,8 @@ Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.
 
 The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`). `POST /api/plan` plans the rest of a series and returns each remaining game's chance of being played, both teams' comfort per role and ranked ban, take-now and save recommendations with reasons. `GET /api/champions` lists every champion sorted by name, `GET /api/series` lists replayable historical series newest first (with optional `team` and `limit` filters), and `GET /api/series/{series_id}` returns a series' ordered drafts, game winners and pre-series `as_of` timestamp.
 
+`GET /api/teams/{team_id}/macro` returns a team's early-map tempo (first grubs, first drake, Rift Herald and first tower rates as "k of n games", first tower and first drake times, blue and red side records and per-champion first-objective rates) with the same `as_of`, `since`, `league` and `patch` filters as the pool.
+
 `GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
 
 ## Develop the web UI
