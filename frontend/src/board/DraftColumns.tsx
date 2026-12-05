@@ -1,4 +1,5 @@
 import { Box, Group, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import type { DraftNextOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
 import type { BoardGame } from '../series/board'
@@ -12,7 +13,7 @@ interface Side {
   color: string
 }
 
-function Slot({ label, champion, next, compact = false }: { label: string; champion: string | null; next: boolean; compact?: boolean }) {
+function Slot({ label, number, champion, next, compact = false }: { label: string; number: number; champion: string | null; next: boolean; compact?: boolean }) {
   return (
     <Group
       gap={8}
@@ -30,7 +31,7 @@ function Slot({ label, champion, next, compact = false }: { label: string; champ
       {/* Ban slots are narrow: they show the icon alone, or the ban number while empty. */}
       {(!compact || !champion) && (
         <Text fz="sm" c={champion ? undefined : 'dimmed'} truncate aria-label={compact ? label : undefined}>
-          {champion ?? (compact ? label.replace('Ban ', '') : label)}
+          {champion ?? (compact ? number : label)}
         </Text>
       )}
     </Group>
@@ -38,16 +39,19 @@ function Slot({ label, champion, next, compact = false }: { label: string; champ
 }
 
 function Column({ side, game, step, names }: { side: Side; game: BoardGame; step: DraftNextOut['step']; names: Map<string, string> }) {
+  const { t } = useTranslation()
   const mine = game.actions.filter((a) => a.team_id === side.teamId)
   const bans = mine.filter((a) => a.action === 'ban').map((a) => names.get(a.champion_id) ?? a.champion_id)
   const picks = mine.filter((a) => a.action === 'pick').map((a) => names.get(a.champion_id) ?? a.champion_id)
   const nextBan = step?.team_id === side.teamId && step.action === 'ban' ? bans.length : -1
   const nextPick = step?.team_id === side.teamId && step.action === 'pick' ? picks.length : -1
-  const sideLabel = `${game.blue === side.teamId ? 'Blue' : 'Red'} side${game.first === side.teamId ? ' · drafts first' : ''}`
+  const blue = game.blue === side.teamId
+  const first = game.first === side.teamId
+  const sideLabel = t(blue ? (first ? 'board.draft.blueFirst' : 'board.draft.blue') : first ? 'board.draft.redFirst' : 'board.draft.red')
   return (
     <Box
       component="section"
-      aria-label={`${side.name} draft`}
+      aria-label={t('board.draft.section', { team: side.name })}
       style={{ flex: '1 1 260px', border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}
     >
       <Group gap={8} px={16} py={10} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
@@ -59,18 +63,18 @@ function Column({ side, game, step, names }: { side: Side; game: BoardGame; step
       </Group>
       <Box p={12} style={{ display: 'grid', gap: 6 }}>
         <Text c="dimmed" fz="xs">
-          Bans
+          {t('board.draft.bans')}
         </Text>
         <Box style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
           {Array.from({ length: SLOTS }, (_, i) => (
-            <Slot key={i} label={`Ban ${i + 1}`} champion={bans[i] ?? null} next={i === nextBan} compact />
+            <Slot key={i} label={t('board.draft.banSlot', { n: i + 1 })} number={i + 1} champion={bans[i] ?? null} next={i === nextBan} compact />
           ))}
         </Box>
         <Text c="dimmed" fz="xs" mt={6}>
-          Picks
+          {t('board.draft.picks')}
         </Text>
         {Array.from({ length: SLOTS }, (_, i) => (
-          <Slot key={i} label={`Pick ${i + 1}`} champion={picks[i] ?? null} next={i === nextPick} />
+          <Slot key={i} label={t('board.draft.pickSlot', { n: i + 1 })} number={i + 1} champion={picks[i] ?? null} next={i === nextPick} />
         ))}
       </Box>
     </Box>

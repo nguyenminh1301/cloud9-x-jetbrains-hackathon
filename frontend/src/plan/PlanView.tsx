@@ -1,7 +1,9 @@
 import { Box, Group, SegmentedControl, Select, Skeleton, Text } from '@mantine/core'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { usePlan, useTeams } from '../api/hooks'
 import type { PlanRequest } from '../api/types'
+import { formatNumber } from '../i18n/format'
 import { ErrorHint } from '../scout/TeamColumn'
 import { hasRecording, isDecided, seriesRequest } from '../series/board'
 import { useSeries } from '../series/SeriesContext'
@@ -13,14 +15,15 @@ import { Recommendations } from './Recommendations'
 import { SeriesBox } from './SeriesBox'
 
 const PRESETS = [
-  { value: 'hard', label: 'Hard Fearless' },
-  { value: 'hard-final-reset', label: 'Hard, last game reset' },
-  { value: 'soft', label: 'Soft Fearless' },
-  { value: 'off', label: 'Standard draft' },
+  { value: 'hard', label: 'plan.presets.hard' },
+  { value: 'hard-final-reset', label: 'plan.presets.hardFinalReset' },
+  { value: 'soft', label: 'plan.presets.soft' },
+  { value: 'off', label: 'plan.presets.off' },
 ]
 
 /** Spec F-7: how both pools drain over the series, and what to ban, take now or save. */
 export function PlanView() {
+  const { t } = useTranslation()
   const { ours, opponent, bestOf, preset, board, asOf, setBestOf, setPreset } = useSeries()
   const teams = useTeams()
   const decided = isDecided(board)
@@ -29,10 +32,12 @@ export function PlanView() {
   const finishedPicks = board.games.filter((g) => g.winner).flatMap((g) => g.actions.filter((a) => a.action === 'pick')).length
   const lockNote =
     finishedPicks === 0
-      ? 'No champions are locked yet. Picks entered on the series board will lock here.'
+      ? t('plan.lock.none')
       : preset === 'off'
-        ? 'Standard draft: picks from earlier games stay available.'
-        : `${finishedPicks} champions picked in finished games are locked${preset === 'soft' ? ' for the team that picked them' : ''}${preset === 'hard-final-reset' ? ', until the last game resets them' : ''}.`
+        ? t('plan.lock.standard')
+        : t(preset === 'soft' ? 'plan.lock.soft' : preset === 'hard-final-reset' ? 'plan.lock.hardFinalReset' : 'plan.lock.hard', {
+            picks: finishedPicks,
+          })
   // The plan follows the games recorded on the series board, and a replay's point in time.
   const request: PlanRequest | null = useMemo(
     () =>
@@ -55,26 +60,34 @@ export function PlanView() {
   const controls = (
     <>
       <SegmentedControl
-        aria-label="Format"
+        aria-label={t('plan.format')}
         value={String(bestOf)}
         disabled={recording}
         onChange={(v) => setBestOf(Number(v))}
         data={[
-          { value: '1', label: 'Best of 1' },
-          { value: '3', label: 'Best of 3' },
-          { value: '5', label: 'Best of 5' },
+          { value: '1', label: t('plan.bestOf', { n: 1 }) },
+          { value: '3', label: t('plan.bestOf', { n: 3 }) },
+          { value: '5', label: t('plan.bestOf', { n: 5 }) },
         ]}
       />
-      <Select aria-label="Rules" data={PRESETS} value={preset} onChange={(v) => v && setPreset(v)} allowDeselect={false} w={200} disabled={recording} />
+      <Select
+        aria-label={t('plan.rules')}
+        data={PRESETS.map((p) => ({ value: p.value, label: t(p.label) }))}
+        value={preset}
+        onChange={(v) => v && setPreset(v)}
+        allowDeselect={false}
+        w={200}
+        disabled={recording}
+      />
     </>
   )
   return (
     <>
-      <PageHeader title="Plan" subtitle="What to ban, take now or save, judged over the whole series." right={controls} />
+      <PageHeader title={t('plan.title')} subtitle={t('plan.subtitle')} right={controls} />
       {!request ? (
         <Box p="xl" style={{ border: `1px dashed ${tokens.border}`, borderRadius: 6 }}>
           <Text c="dimmed">
-            {decided ? 'The series is over: there are no games left to plan.' : 'Pick an opponent in Scout to plan the series.'}
+            {decided ? t('plan.seriesOver') : t('plan.pickOpponent')}
           </Text>
         </Box>
       ) : teams.isError || plan.isError ? (
@@ -91,7 +104,7 @@ export function PlanView() {
           {/* A new plan request starts a new brief, so a brief never outlives the plan it describes. */}
           <PrepBrief key={JSON.stringify(request)} request={request} stale={plan.isPlaceholderData} />
           <Text c="dimmed" fz="xs">
-            {plan.data.playouts} simulated series · {plan.data.seconds.toFixed(1)} s
+            {t('plan.simulated', { playouts: plan.data.playouts, seconds: formatNumber(plan.data.seconds, 1) })}
           </Text>
         </>
       )}

@@ -1,34 +1,34 @@
 import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SeriesBoardView } from './board/SeriesBoardView'
 import { MethodView } from './method/MethodView'
 import { PlanView } from './plan/PlanView'
 import { ScoutView } from './scout/ScoutView'
 import { BoardIcon, LogoMark, MethodIcon, PlanIcon, ScoutIcon } from './shell/icons'
+import { LanguageMenu } from './shell/LanguageMenu'
 import { SeriesProvider } from './series/SeriesContext'
 import { tokens } from './theme'
 
-// Riot's "Legal Jibber Jabber" policy asks fan projects that use its assets (here, Data Dragon icons) for this notice.
-export const RIOT_NOTICE =
-  'Fearless Series Planner was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by ' +
-  'Riot Games. Riot Games does not endorse or sponsor this project.'
-
 type Page = 'scout' | 'plan' | 'board' | 'method'
 
+// Labels are catalogue keys. Riot's "Legal Jibber Jabber" policy asks fan projects that use its assets
+// (here, Data Dragon icons) for the notice shown under every page.
 const NAV: { group: string; items: { page: Page; label: string; icon: ReactNode }[] }[] = [
   {
-    group: 'Prepare',
+    group: 'nav.groupPrepare',
     items: [
-      { page: 'scout', label: 'Scout', icon: <ScoutIcon /> },
-      { page: 'plan', label: 'Plan', icon: <PlanIcon /> },
+      { page: 'scout', label: 'nav.scout', icon: <ScoutIcon /> },
+      { page: 'plan', label: 'nav.plan', icon: <PlanIcon /> },
     ],
   },
-  { group: 'During the series', items: [{ page: 'board', label: 'Series board', icon: <BoardIcon /> }] },
-  { group: 'About', items: [{ page: 'method', label: 'Method', icon: <MethodIcon /> }] },
+  { group: 'nav.groupDuring', items: [{ page: 'board', label: 'nav.board', icon: <BoardIcon /> }] },
+  { group: 'nav.groupAbout', items: [{ page: 'method', label: 'nav.method', icon: <MethodIcon /> }] },
 ]
 
 /** The console shell: grouped navigation on the canvas, the current page in a panel. */
 export default function App() {
+  const { t } = useTranslation()
   const [page, setPage] = useState<Page>('scout')
   return (
     <SeriesProvider>
@@ -36,19 +36,19 @@ export default function App() {
         <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LogoMark />
-            <Text fw={600}>Fearless Series Planner</Text>
+            <Text fw={600}>{t('nav.appName')}</Text>
           </UnstyledButton>
-          <Stack component="nav" aria-label="Main" gap="md">
+          <Stack component="nav" aria-label={t('nav.main')} gap="md">
             {NAV.map((section) => (
               <div key={section.group}>
                 <Text c="dimmed" fz="xs" lh="xs" px={8} pb={4}>
-                  {section.group}
+                  {t(section.group)}
                 </Text>
                 {section.items.map((item) => (
                   <NavLink
                     key={item.page}
                     component="button"
-                    label={item.label}
+                    label={t(item.label)}
                     leftSection={item.icon}
                     active={page === item.page}
                     aria-current={page === item.page ? 'page' : undefined}
@@ -63,9 +63,12 @@ export default function App() {
               </div>
             ))}
           </Stack>
-          <Text c="dimmed" fz="xs" lh="xs" px={8} mt="auto">
-            Data: GRID match data from your own clone
-          </Text>
+          <Box mt="auto">
+            <LanguageMenu />
+            <Text c="dimmed" fz="xs" lh="xs" px={8} mt={8}>
+              {t('nav.dataNote')}
+            </Text>
+          </Box>
         </Box>
         <Box component="main" style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
           <Paper
@@ -87,7 +90,7 @@ export default function App() {
               <MethodView />
             )}
             <Text c="dimmed" fz="xs" lh="xs" mt="auto">
-              {RIOT_NOTICE}
+              {t('nav.riotNotice')}
             </Text>
           </Paper>
         </Box>

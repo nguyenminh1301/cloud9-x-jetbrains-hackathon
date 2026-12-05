@@ -1,7 +1,9 @@
 import { Box, Group, Table, Text, VisuallyHidden } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import { ROLES } from '../api/types'
 import type { GameOutlookOut } from '../api/types'
-import { roleTitle } from '../scout/format'
+import { formatPercent } from '../i18n/format'
+import { roleInline } from '../scout/format'
 import { tokens } from '../theme'
 
 // A role is running dry once it has lost more than half the comfort it has in the next game.
@@ -9,41 +11,42 @@ const DRY_SHARE = 0.5
 
 /** Comfort each role keeps in each game if the series goes on: the core of the series plan (spec F-7). */
 export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
+  const { t } = useTranslation()
   const value = (game: GameOutlookOut, side: 'us' | 'them', role: string) =>
     game.rows.find((r) => r.side === side && r.role === role)?.avail ?? null
   const rows = (['us', 'them'] as const).flatMap((side) => ROLES.map((role) => ({ side, role })))
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden', flex: '999 1 520px', minWidth: 0 }}>
       <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
-        <Text fw={600}>Comfort left if the series goes on</Text>
+        <Text fw={600}>{t('plan.matrix.title')}</Text>
       </Group>
       <Box px={16} pb={12}>
         <Table.ScrollContainer minWidth={480}>
-          <Table aria-label="Comfort left by role and game" verticalSpacing={6} style={{ '--table-border-color': tokens.borderMuted }}>
+          <Table aria-label={t('plan.matrix.table')} verticalSpacing={6} style={{ '--table-border-color': tokens.borderMuted }}>
             <Table.Thead>
               <Table.Tr c="dimmed" fz="xs">
-                <Table.Th fw={500} px={0}>Role</Table.Th>
+                <Table.Th fw={500} px={0}>{t('plan.matrix.role')}</Table.Th>
                 {games.map((g) => (
-                  <Table.Th key={g.game_number} fw={500}>Game {g.game_number}</Table.Th>
+                  <Table.Th key={g.game_number} fw={500}>{t('plan.series.game', { n: g.game_number })}</Table.Th>
                 ))}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {rows.map(({ side, role }) => {
                 const color = side === 'us' ? tokens.ours : tokens.theirs
-                const label = `${side === 'us' ? 'Our' : 'Their'} ${role}`
+                const label = t(side === 'us' ? 'plan.matrix.ourRole' : 'plan.matrix.theirRole', { role: roleInline(role, t) })
                 return (
                   <Table.Tr key={`${side}-${role}`} aria-label={label}>
                     <Table.Th scope="row" fw={400} px={0} style={{ whiteSpace: 'nowrap' }}>
                       <Box component="span" aria-hidden display="inline-block" w={8} h={8} mr={8} style={{ borderRadius: 2, background: color }} />
-                      {side === 'us' ? 'Our' : 'Their'} {roleTitle(role).toLowerCase()}
+                      {label}
                     </Table.Th>
                     {games.map((g) => {
                       const v = value(g, side, role)
                       const start = value(games[0], side, role)
                       if (v === null) {
                         return (
-                          <Table.Td key={g.game_number} c="dimmed" aria-label="No data">
+                          <Table.Td key={g.game_number} c="dimmed" aria-label={t('plan.matrix.noData')}>
                             –
                           </Table.Td>
                         )
@@ -63,8 +66,8 @@ export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
                               data-low={low ? 'true' : 'false'}
                               style={{ fontVariantNumeric: 'tabular-nums' }}
                             >
-                              {Math.round(v * 100)}%
-                              {low && <VisuallyHidden>, running low</VisuallyHidden>}
+                              {formatPercent(v)}
+                              {low && <VisuallyHidden>{t('plan.matrix.runningLow')}</VisuallyHidden>}
                             </Text>
                           </Group>
                         </Table.Td>
@@ -77,8 +80,7 @@ export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
           </Table>
         </Table.ScrollContainer>
         <Text c="dimmed" fz="xs" mt={8}>
-          Mean comfort of each role's two best champions still open: after Fearless locks and the game's bans, taken when the role
-          is picked. Red marks a role that has lost more than half its comfort since the next game.
+          {t('plan.matrix.note')}
         </Text>
       </Box>
     </Box>

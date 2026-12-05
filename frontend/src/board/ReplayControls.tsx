@@ -1,5 +1,6 @@
 import { Box, Button, Group, Kbd, Select, Text } from '@mantine/core'
 import { useEffect, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useSeriesDetail, useSeriesList, useTeams } from '../api/hooks'
 import type { SeriesDetailOut } from '../api/types'
 import { ErrorHint } from '../scout/TeamColumn'
@@ -12,6 +13,7 @@ const isTyping = (target: EventTarget | null) =>
 
 /** Spec F-8 replay: pick a historical series and step through its draft, one recorded action at a time. */
 export function ReplayControls({ names }: { names: Map<string, string> }) {
+  const { t } = useTranslation()
   const teams = useTeams()
   const [teamFilter, setTeamFilter] = useState<string | null>(null)
   const [seriesId, setSeriesId] = useState<string | null>(null)
@@ -22,8 +24,8 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
       <Group gap="sm" px={16} py={10} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }} wrap="wrap">
         <Select
-          aria-label="Team filter"
-          placeholder="Any team"
+          aria-label={t('board.replayControls.teamFilter')}
+          placeholder={t('board.replayControls.anyTeam')}
           searchable
           clearable
           w={220}
@@ -35,14 +37,14 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
           }}
         />
         <Select
-          aria-label="Historical series"
-          placeholder="Choose a series to replay"
+          aria-label={t('board.replayControls.series')}
+          placeholder={t('board.replayControls.choose')}
           searchable
           style={{ flex: '1 1 360px' }}
-          data={(list.data ?? []).map((s) => ({ value: s.series_id, label: seriesLabel(s) }))}
+          data={(list.data ?? []).map((s) => ({ value: s.series_id, label: seriesLabel(s, t) }))}
           value={seriesId}
           onChange={setSeriesId}
-          nothingFoundMessage="No replayable series"
+          nothingFoundMessage={t('board.replayControls.none')}
         />
       </Group>
       <Box p={16}>
@@ -52,8 +54,7 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
           <Stepper key={detail.data.summary.series_id} detail={detail.data} names={names} />
         ) : (
           <Text c="dimmed" fz="sm">
-            Replays use only games played before the series started, so the advice is what the planner would have said at
-            the time.
+            {t('board.replayControls.intro')}
           </Text>
         )}
       </Box>
@@ -62,6 +63,7 @@ export function ReplayControls({ names }: { names: Map<string, string> }) {
 }
 
 function Stepper({ detail, names }: { detail: SeriesDetailOut; names: Map<string, string> }) {
+  const { t } = useTranslation()
   const { loadReplay } = useSeries()
   const total = totalSteps(detail.games)
   const [step, setStep] = useState(0)
@@ -94,29 +96,33 @@ function Stepper({ detail, names }: { detail: SeriesDetailOut; names: Map<string
   return (
     <Group gap="md" wrap="wrap">
       <Group gap={4}>
-        <Button variant="default" size="xs" onClick={() => setStep(0)} disabled={step === 0} aria-label="First step">
+        <Button variant="default" size="xs" onClick={() => setStep(0)} disabled={step === 0} aria-label={t('board.replayControls.first')}>
           ⏮
         </Button>
-        <Button variant="default" size="xs" onClick={() => setStep((s) => Math.max(s - 1, 0))} disabled={step === 0} aria-label="Previous step">
+        <Button variant="default" size="xs" onClick={() => setStep((s) => Math.max(s - 1, 0))} disabled={step === 0} aria-label={t('board.replayControls.previous')}>
           ◀
         </Button>
-        <Button variant="default" size="xs" onClick={() => setStep((s) => Math.min(s + 1, total))} disabled={step === total} aria-label="Next step">
+        <Button variant="default" size="xs" onClick={() => setStep((s) => Math.min(s + 1, total))} disabled={step === total} aria-label={t('board.replayControls.next')}>
           ▶
         </Button>
-        <Button variant="default" size="xs" onClick={() => setStep(total)} disabled={step === total} aria-label="Last step">
+        <Button variant="default" size="xs" onClick={() => setStep(total)} disabled={step === total} aria-label={t('board.replayControls.last')}>
           ⏭
         </Button>
       </Group>
       <Text fz="sm" aria-live="polite">
-        Step {step} of {total}
+        {t('board.replayControls.stepOf', { step, total })}
       </Text>
       <Text fz="sm" c="dimmed">
         {upcoming
-          ? `Next in the real draft (game ${upcoming.gameNumber}): ${teamName(upcoming.team_id)} ${upcoming.action === 'ban' ? 'bans' : 'picks'} ${names.get(upcoming.champion_id) ?? upcoming.champion_id}`
-          : 'End of the series.'}
+          ? t(upcoming.action === 'ban' ? 'board.replayControls.nextBan' : 'board.replayControls.nextPick', {
+              game: upcoming.gameNumber,
+              team: teamName(upcoming.team_id),
+              champion: names.get(upcoming.champion_id) ?? upcoming.champion_id,
+            })
+          : t('board.replayControls.end')}
       </Text>
       <Text c="dimmed" fz="xs" ml="auto">
-        <Kbd>←</Kbd> <Kbd>→</Kbd> step · <Kbd>Home</Kbd> <Kbd>End</Kbd> jump
+        <Trans i18nKey="board.replayControls.keys" components={{ kbd: <Kbd /> }} />
       </Text>
     </Group>
   )
