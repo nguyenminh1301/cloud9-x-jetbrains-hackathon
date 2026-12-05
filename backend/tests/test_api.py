@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from objectivefactory import add_champion_games, add_objectives
 
 from planner.api.app import create_app
 from planner.profiles import ROLES
@@ -70,6 +71,7 @@ def test_missing_database_is_503(tmp_path):
         "/api/teams",
         "/api/teams/alpha/pool",
         "/api/teams/alpha/bans",
+        "/api/teams/alpha/macro",
         "/api/champions",
         "/api/series",
         "/api/series/1001",
@@ -428,3 +430,51 @@ def test_series_detail_unknown_is_404(client):
     response = client.get("/api/series/does-not-exist")
     assert response.status_code == 404
     assert "does-not-exist" in response.json()["detail"]
+
+
+def test_macro_returns_early_objectives_and_sides(tiny_db):
+    add_objectives(tiny_db)
+    add_champion_games(tiny_db, "c70", "alpha", ["g1", "g2", "g4"])
+    client = TestClient(create_app(tiny_db))
+    response = client.get("/api/teams/alpha/macro", params={"as_of": AFTER_ALL_GAMES})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["team_id"] == "alpha"
+    assert body["games"] == 4
+    assert body["first_grubs"] == {"taken": 1, "games": 2, "rate": 0.5}
+    assert body["first_tower"]["games"] == 3
+    assert body["first_tower_time_s"] == 550.0
+    assert body["first_drake_time_s"] == 575.0
+    assert body["blue"] == {"games": 4, "wins": 2, "win_rate": 0.5}
+    assert body["red"] == {"games": 0, "wins": 0, "win_rate": None}
+    # the fixture has Alpha pick c7 in three games already
+    assert [c["champion_id"] for c in body["champions"]] == ["c7", "c70"]
+    assert body["champions"][0].keys() == {
+        "champion_id", "champion_name", "games", "first_grubs", "first_drake", "first_herald",
+    }
+
+
+def test_macro_applies_the_scout_filters(tiny_db):
+    add_objectives(tiny_db)
+    client = TestClient(create_app(tiny_db))
+    since = client.get("/api/teams/alpha/macro", params={"as_of": AFTER_ALL_GAMES, "since": "2025-04-01T00:00:00Z"})
+    assert since.json()["games"] == 2
+    patch = client.get("/api/teams/alpha/macro", params={"as_of": AFTER_ALL_GAMES, "patch": "15.6"})
+    assert patch.json()["games"] == 2
+    league = client.get("/api/teams/alpha/macro", params={"as_of": AFTER_ALL_GAMES, "league": ["LEC"]})
+    assert league.json()["games"] == 0
+
+
+def test_macro_without_games_has_null_rates(client):
+    response = client.get("/api/teams/alpha/macro", params={"as_of": BEFORE_ALL_GAMES})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["games"] == 0
+    assert body["first_drake"] == {"taken": 0, "games": 0, "rate": None}
+    assert body["first_tower_time_s"] is None
+    assert body["blue"] == {"games": 0, "wins": 0, "win_rate": None}
+    assert body["champions"] == []
+
+
+def test_macro_unknown_team_is_404(client):
+    assert client.get("/api/teams/nobody/macro").status_code == 404

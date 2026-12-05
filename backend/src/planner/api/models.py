@@ -55,6 +55,41 @@ class TeamPoolOut(BaseModel):
     players: dict[str, list[RolePlayerOut]]
 
 
+class RateOut(BaseModel):
+    taken: int
+    games: int
+    rate: float | None
+
+
+class SideOut(BaseModel):
+    games: int
+    wins: int
+    win_rate: float | None
+
+
+class ChampionTempoOut(BaseModel):
+    champion_id: str
+    champion_name: str
+    games: int
+    first_grubs: RateOut
+    first_drake: RateOut
+    first_herald: RateOut
+
+
+class TeamMacroOut(BaseModel):
+    team_id: str
+    games: int
+    first_grubs: RateOut
+    first_drake: RateOut
+    first_herald: RateOut
+    first_tower: RateOut
+    first_tower_time_s: float | None
+    first_drake_time_s: float | None
+    blue: SideOut
+    red: SideOut
+    champions: list[ChampionTempoOut]
+
+
 class BanTendencyOut(BaseModel):
     champion_id: str
     champion_name: str
