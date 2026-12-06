@@ -62,4 +62,5 @@
 
 ### Fixed
 
+- On the series board, an Enter pressed while the next draft step is still loading is no longer lost: the champion typed is locked in as soon as that step's legal champions arrive, provided it is legal for that same draft request (same games, actions and first drafter); an illegal champion keeps its text and "not available" note, typing again, moving to another step, swapping sides or the first drafter, or a failed request cancels the waiting Enter, and a step never records more than one champion.
 - The Scout opponent picker keeps showing the opponent of a loaded replay even when that team is the live series' own team, and the page heading that receives focus after the tour now shows a visible keyboard focus ring.

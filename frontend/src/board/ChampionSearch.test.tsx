@@ -1,5 +1,6 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode, useState } from 'react'
 import type { ChampionOut } from '../api/types'
 import * as ddragon from '../champions/ddragon'
 import { resetLocalNamesCache } from '../champions/localNames'
@@ -21,6 +22,8 @@ function setup(overrides: Partial<ChampionSearchProps> = {}) {
     champions,
     legal: new Set(['c1', 'c2', 'c4', 'c5', 'c6']),
     reason: (id) => (id === 'c3' ? 'Banned' : null),
+    pending: false,
+    step: '1:0',
     disabled: false,
     label: 'Ban for Cloud9 Kia',
     onChoose: vi.fn(),
@@ -144,4 +147,119 @@ test('finds a champion by its localized name and by its English name', async () 
   await user.type(input, 'kais')
   expect(options()).toHaveLength(1)
   expect(options()[0]).toHaveTextContent('카이사')
+})
+
+type LoadingState = { legal: ReadonlySet<string> | null; pending: boolean; step: string }
+
+/**
+ * The search while the legal set of step A is pending, in StrictMode like the app. `arrive` delivers a legal set for
+ * the current step, `fail` ends its request with an error, and `goTo` moves to a step whose set is pending.
+ */
+function setupLoading() {
+  const onChoose = vi.fn()
+  let update: (change: (state: LoadingState) => LoadingState) => void = () => {}
+  function Loading() {
+    const [state, setState] = useState<LoadingState>({ legal: null, pending: true, step: 'A' })
+    update = setState
+    return (
+      <ChampionSearch
+        champions={champions}
+        legal={state.legal}
+        pending={state.pending}
+        reason={(id) => (id === 'c3' ? 'Banned' : null)}
+        step={state.step}
+        disabled={false}
+        label="Pick for Cloud9 Kia"
+        onChoose={onChoose}
+        onUndo={vi.fn()}
+      />
+    )
+  }
+  renderWithProviders(
+    <StrictMode>
+      <Loading />
+    </StrictMode>,
+  )
+  const act_ = (change: (state: LoadingState) => LoadingState) => act(() => update(change))
+  return {
+    onChoose,
+    input: screen.getByRole('combobox', { name: 'Pick for Cloud9 Kia' }),
+    arrive: (legal: string[]) => act_((state) => ({ ...state, legal: new Set(legal), pending: false })),
+    fail: () => act_((state) => ({ ...state, legal: null, pending: false })),
+    refetch: () => act_((state) => ({ ...state, legal: null, pending: true })),
+    goTo: (step: string) => act_(() => ({ legal: null, pending: true, step })),
+  }
+}
+
+test('Enter pressed while the step loads locks in the match once the legal set arrives', async () => {
+  const user = userEvent.setup()
+  const { input, onChoose, arrive } = setupLoading()
+  await user.type(input, 'tali{Enter}')
+  expect(onChoose).not.toHaveBeenCalled()
+  expect(input).toHaveValue('tali')
+  await arrive(['c1', 'c2'])
+  expect(onChoose).toHaveBeenCalledTimes(1)
+  expect(onChoose).toHaveBeenCalledWith('c1')
+  expect(input).toHaveValue('')
+  await arrive(['c1', 'c2'])
+  expect(onChoose).toHaveBeenCalledTimes(1)
+})
+
+test('a step records at most one champion, however the Enters arrive', async () => {
+  const user = userEvent.setup()
+  const { input, onChoose, arrive } = setupLoading()
+  await user.type(input, 'tali{Enter}')
+  await arrive(['c1', 'c2'])
+  // The board has not moved to the next step yet: a second Enter on the same step records nothing.
+  await user.type(input, 'talon{Enter}')
+  expect(onChoose.mock.calls).toEqual([['c1']])
+})
+
+test('Enter pressed while the step loads does not lock in a champion that turns out illegal', async () => {
+  const user = userEvent.setup()
+  const { input, onChoose, arrive } = setupLoading()
+  await user.type(input, 'tahm{Enter}')
+  await arrive(['c1', 'c2'])
+  expect(onChoose).not.toHaveBeenCalled()
+  expect(input).toHaveValue('tahm')
+  const [tahm] = options()
+  expect(tahm).toHaveTextContent('Banned')
+  expect(tahm).toHaveAttribute('aria-disabled', 'true')
+})
+
+test('typing after an Enter pressed while the step loads cancels that Enter', async () => {
+  const user = userEvent.setup()
+  const { input, onChoose, arrive } = setupLoading()
+  await user.type(input, 'tal{Enter}i')
+  await arrive(['c1', 'c2'])
+  expect(onChoose).not.toHaveBeenCalled()
+  expect(input).toHaveValue('tali')
+  expect(options()[0]).toHaveAttribute('aria-selected', 'true')
+})
+
+test('leaving the step cancels its waiting Enter, even when the step comes back', async () => {
+  const user = userEvent.setup()
+  const { input, onChoose, arrive, goTo } = setupLoading()
+  await user.type(input, 'tali{Enter}')
+  await goTo('B')
+  await goTo('A')
+  await arrive(['c1', 'c2'])
+  expect(onChoose).not.toHaveBeenCalled()
+  expect(input).toHaveValue('tali')
+})
+
+test('a failed request drops the waiting Enter and keeps the text; a refetch records nothing by itself', async () => {
+  const user = userEvent.setup()
+  const { input, onChoose, arrive, fail, refetch } = setupLoading()
+  await user.type(input, 'tali{Enter}')
+  await fail()
+  expect(input).toHaveValue('tali')
+  // An Enter after the failure is not kept either: nothing is loading.
+  await user.keyboard('{Enter}')
+  await refetch()
+  await arrive(['c1', 'c2'])
+  expect(onChoose).not.toHaveBeenCalled()
+  expect(input).toHaveValue('tali')
+  await user.keyboard('{Enter}')
+  expect(onChoose.mock.calls).toEqual([['c1']])
 })

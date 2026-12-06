@@ -7,10 +7,18 @@ import { searchKey, useChampionName } from '../champions/localNames'
 
 export interface ChampionSearchProps {
   champions: ChampionOut[]
-  /** Champion ids that may be chosen now; null while loading, when nothing is choosable. */
+  /** Champion ids that may be chosen now; null while loading, after a failed load, or when nothing is choosable. */
   legal: ReadonlySet<string> | null
+  /** The legal set for `step` is being fetched; false once it has arrived or its request failed. */
+  pending: boolean
   /** Why an illegal champion is unavailable, already translated; null falls back to the generic "Unavailable". */
   reason: (championId: string) => string | null
+  /**
+   * Identifies the draft step being entered: the exact draft request, including the games so far and who drafts
+   * first. At most one champion is chosen per step. An Enter pressed while the step's legal set is pending waits for
+   * that set, and is dropped as soon as the step changes or its request fails.
+   */
+  step: string
   /** No step left to enter; the input is disabled. */
   disabled: boolean
   label: string
@@ -38,11 +46,16 @@ function findMatches(champions: ChampionOut[], query: string, championName: (eng
 }
 
 /** Keyboard-first champion entry: type, arrow between legal matches, Enter to choose, Backspace on empty to undo. */
-export function ChampionSearch({ champions, legal, reason, disabled, label, onChoose, onUndo }: ChampionSearchProps) {
+export function ChampionSearch({ champions, legal, pending, reason, step, disabled, label, onChoose, onUndo }: ChampionSearchProps) {
   const { t, i18n } = useTranslation()
   const championName = useChampionName()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
+  // An Enter pressed before the step's legal set arrived: the champion it meant and the step it was meant for.
+  const [queued, setQueued] = useState<{ championId: string; step: string } | null>(null)
+  const [queuedStep, setQueuedStep] = useState(step)
+  // The step a champion was already chosen for, so a queued and a direct Enter cannot both record it.
+  const chosenFor = useRef<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
 
@@ -57,16 +70,46 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
     if (!disabled) inputRef.current?.focus()
   }, [disabled])
 
-  function choose(id: string) {
+  // A waiting Enter belongs to one step: leaving that step, or a failed request for it, drops the Enter at once and
+  // keeps the typed text, so returning to the step or a later refetch never records it without a new Enter.
+  if (queuedStep !== step) {
+    setQueuedStep(step)
+    setQueued(null)
+  } else if (queued !== null && legal === null && !pending) {
+    setQueued(null)
+  }
+
+  useEffect(() => {
+    chosenFor.current = null
+  }, [step])
+
+  /** Records a champion for the current step, at most once per step; returns whether it did. */
+  function record(id: string): boolean {
+    if (chosenFor.current === step) return false
+    chosenFor.current = step
     onChoose(id)
     setQuery('')
     setPicked(null)
-    inputRef.current?.focus()
+    return true
   }
 
-  function move(step: 1 | -1) {
+  // Coaches type the next name while the board is still fetching the step, so their Enter is kept until the legal set
+  // arrives. It locks in only a champion that is legal for the same step; otherwise the text stays with its notes.
+  useEffect(() => {
+    if (queued === null || legal === null) return
+    setQueued(null)
+    if (queued.step === step && legal.has(queued.championId)) record(queued.championId)
+    // `record` reads the current step and onChoose, which are already dependencies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queued, legal, step, onChoose])
+
+  function choose(id: string) {
+    if (record(id)) inputRef.current?.focus()
+  }
+
+  function move(delta: 1 | -1) {
     if (highlighted === null) return
-    const next = legalMatches[legalMatches.findIndex((m) => m.champion_id === highlighted) + step]
+    const next = legalMatches[legalMatches.findIndex((m) => m.champion_id === highlighted) + delta]
     if (next) setPicked(next.champion_id)
   }
 
@@ -80,9 +123,14 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
     } else if (event.key === 'Enter') {
       event.preventDefault()
       if (highlighted !== null) choose(highlighted)
+      else if (legal === null && pending) {
+        const championId = picked ?? matches[0]?.champion_id
+        if (championId) setQueued({ championId, step })
+      }
     } else if (event.key === 'Escape') {
       setQuery('')
       setPicked(null)
+      setQueued(null)
     } else if (event.key === 'Backspace' && query === '') {
       event.preventDefault()
       onUndo()
@@ -104,6 +152,7 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
         onChange={(event) => {
           setQuery(event.currentTarget.value)
           setPicked(null)
+          setQueued(null)
         }}
         onKeyDown={onKeyDown}
         role="combobox"

@@ -97,25 +97,68 @@ test('a full draft is entered from the keyboard, B records the winner and the pl
   expect(recorded?.actions[6]).toMatchObject({ action: 'pick', team_id: 'opp' })
 }, 30000)
 
-test('Enter waits for the next step instead of reusing the previous legal set', async () => {
-  const user = userEvent.setup()
-  renderWithProviders(<Harness />)
-  await lockIn(user, 'Champ07')
-  // The next step is still loading: hold its answer back.
+/** The champion ids of the current game in the latest draft request, which is how the board reports what it recorded. */
+const requestedActions = () => vi.mocked(client.getDraftNext).mock.calls.at(-1)?.[0].current.actions.map((a) => a.champion_id)
+
+/** Holds every later draft-next answer back until `release` is called. */
+function holdDraftNext() {
   let release: () => void = () => {}
   vi.mocked(client.getDraftNext).mockImplementation(
     (body) => new Promise((resolve) => (release = () => void draftNext(body).then(resolve))),
   )
+  return () => release()
+}
+
+test('Enter pressed while the next step loads waits for its legal set and then locks in', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Harness />)
+  await lockIn(user, 'Champ07')
+  const release = holdDraftNext()
   await lockIn(user, 'Champ08')
   await user.keyboard('Champ09{Enter}')
   const sides = screen.getAllByRole('region', { name: / draft$/ })
   expect(sides.flatMap((side) => within(side).queryAllByTitle('Champ09'))).toHaveLength(0)
-  // Typing was kept, and Enter works once the fresh step arrives.
+  // Typing was kept, and the Enter locks in once the fresh step arrives, without a second press.
   expect(screen.getByRole('combobox')).toHaveValue('Champ09')
   release()
+  await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue(''))
+  await waitFor(() => expect(requestedActions()).toEqual(['c7', 'c8', 'c9']))
+})
+
+test('swapping the first drafter while the opening ban loads drops the waiting Enter', async () => {
+  const user = userEvent.setup()
+  const release = holdDraftNext()
+  renderWithProviders(<Harness />)
+  const input = await screen.findByRole('combobox')
+  await user.type(input, 'Champ07{Enter}')
+  await user.click(screen.getByRole('button', { name: 'Swap first drafter' }))
+  release()
+  await waitFor(() => expect(screen.getByRole('option', { name: /Champ07.*Available/ })).toHaveAttribute('aria-selected', 'true'))
+  const sides = screen.getAllByRole('region', { name: / draft$/ })
+  expect(sides.flatMap((side) => within(side).queryAllByTitle('Champ07'))).toHaveLength(0)
+  expect(input).toHaveValue('Champ07')
+  expect(requestedActions()).toEqual([])
+})
+
+test('a failed next step drops the waiting Enter and a successful refetch records nothing by itself', async () => {
+  const user = userEvent.setup()
+  const queries = makeQueryClient()
+  renderWithProviders(<Harness />, queries)
+  await lockIn(user, 'Champ07')
+  // The next step's request fails only after the Enter was pressed; the refetch then succeeds.
+  let reject: () => void = () => {}
+  vi.mocked(client.getDraftNext).mockImplementationOnce(() => new Promise((_, fail) => (reject = () => fail(new Error('server down')))))
+  await lockIn(user, 'Champ08')
+  await user.keyboard('Champ09{Enter}')
+  await act(async () => reject())
+  expect(await screen.findByText(/server down/)).toBeInTheDocument()
+  expect(screen.getByRole('combobox')).toHaveValue('Champ09')
+  await act(async () => {
+    await queries.refetchQueries({ queryKey: ['draft-next'], type: 'active' })
+  })
   await waitFor(() => expect(screen.getByRole('option', { name: /Champ09.*Available/ })).toHaveAttribute('aria-selected', 'true'))
-  await user.keyboard('{Enter}')
-  expect(await screen.findAllByTitle('Champ09')).not.toHaveLength(0)
+  expect(screen.getByRole('combobox')).toHaveValue('Champ09')
+  expect(requestedActions()).toEqual(['c7', 'c8'])
 })
 
 test('board without teams shows the empty state in live mode only', async () => {

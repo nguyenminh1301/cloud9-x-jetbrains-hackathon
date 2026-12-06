@@ -75,6 +75,8 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   // A stale answer from the previous step must not decide what is legal now.
   const fresh = next.data && !next.isPlaceholderData ? next.data : null
   const legal = useMemo(() => (fresh ? new Set(fresh.legal) : null), [fresh])
+  // The step being entered is the exact request, so a change of games, actions or who drafts first is a new step.
+  const draftStep = useMemo(() => JSON.stringify(request), [request])
 
   // While stepping through a replay, plan only the step the viewer stops on.
   const settledBoard = useDebounced(board, 400)
@@ -280,6 +282,8 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
                   champions={champions.data}
                   legal={legal}
                   reason={(id) => unavailableReason(board, id, t)}
+                  pending={request !== null && fresh === null && !next.isError}
+                  step={draftStep}
                   // Typing and undo stay live while the next step loads; only choosing waits for a fresh legal set.
                   disabled={false}
                   label={fresh?.step ? t(fresh.step.action === 'pick' ? 'board.pickFor' : 'board.banFor', { team: name(fresh.step.team_id) }) : t('common.champion')}
