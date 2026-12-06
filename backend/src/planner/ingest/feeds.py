@@ -8,7 +8,7 @@ that were rolled back or abandoned are dropped by keeping only those game IDs.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -44,6 +44,21 @@ class ObjectiveEvent:
 
 
 @dataclass(frozen=True)
+class KillEvent:
+    """One player kill. ``x`` and ``y`` are the victim's position scaled to 0-1 (the killer's when the victim's is missing)."""
+
+    game_id: str
+    game_time_s: float
+    killer_player_id: str
+    killer_team_id: str
+    victim_player_id: str
+    victim_team_id: str
+    x: float | None
+    y: float | None
+    assister_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class PlayerGameSignals:
     game_id: str
     team_id: str
@@ -65,6 +80,8 @@ class SessionResult:
     objectives: tuple[ObjectiveEvent, ...]
     signals: tuple[PlayerGameSignals, ...]
     map_size: float
+    kills: tuple[KillEvent, ...] = ()
+    box_score_kills: tuple[tuple[str, int], ...] = ()
 
 
 def parse_time(value: str) -> datetime:
@@ -86,6 +103,7 @@ class _Session:
     clock_start: dict[str, datetime] = field(default_factory=dict)
     final_state: dict[str, Any] | None = None
     objectives: list[ObjectiveEvent] = field(default_factory=list)
+    kills: list[KillEvent] = field(default_factory=list)
     players: dict[tuple[str, str], _PlayerState] = field(default_factory=dict)
 
     def game_time(self, occurred_at: datetime) -> float | None:
@@ -105,6 +123,9 @@ class _Session:
         player_id: str = actor.get("id") or ""
         if actor.get("type") != "player" or game_id is None or not player_id:
             return
+        if kind == "player-!killed-player":
+            self._undo_kill(game_id, player_id, (event.get("target") or {}).get("id") or "")
+            return
         state = actor.get("state") or {}
         team_id: str = state.get("teamId") or ""
         if not team_id:
@@ -123,6 +144,8 @@ class _Session:
             self.objectives.append(
                 ObjectiveEvent(game_id, team_id, player_id, kind, target_name, game_time)
             )
+        elif kind == "player-killed-player":
+            self._record_kill(event, game_id, game_time)
         position = (state.get("game") or {}).get("position") or {}
         low, high = EARLY_WINDOW_S
         if (
@@ -132,6 +155,39 @@ class _Session:
             and len(player.early_positions) < MAX_EARLY_POSITIONS
         ):
             player.early_positions.append((float(position["x"]), float(position["y"])))
+
+    def _record_kill(self, event: dict[str, Any], game_id: str, game_time: float) -> None:
+        """Store a kill with raw map coordinates; ``result`` scales them once the map size is known."""
+        actor = event.get("actor") or {}
+        target = event.get("target") or {}
+        killer_team: str = (actor.get("state") or {}).get("teamId") or ""
+        victim_team: str = (target.get("state") or {}).get("teamId") or ""
+        victim_id: str = target.get("id") or ""
+        if not killer_team or not victim_team or not victim_id:
+            return
+        killer_id: str = actor["id"]
+        position = _position(target) or _position(actor)
+        self.kills.append(
+            KillEvent(
+                game_id,
+                game_time,
+                killer_id,
+                killer_team,
+                victim_id,
+                victim_team,
+                None if position is None else position[0],
+                None if position is None else position[1],
+                _assisters(event, killer_id, killer_team),
+            )
+        )
+
+    def _undo_kill(self, game_id: str, killer_id: str, victim_id: str) -> None:
+        """A rolled-back kill removes the latest matching kill of the same game."""
+        for index in range(len(self.kills) - 1, -1, -1):
+            kill = self.kills[index]
+            if (kill.game_id, kill.killer_player_id, kill.victim_player_id) == (game_id, killer_id, victim_id):
+                del self.kills[index]
+                return
 
     def result(self) -> SessionResult:
         state = self.final_state or {}
@@ -173,6 +229,13 @@ class _Session:
             for (game_id, player_id), p in self.players.items()
             if game_id in kept
         )
+        map_size = _map_size(games)
+        game_map_sizes = {game["id"]: _map_size([game]) for game in games}
+        box_score_kills = tuple(
+            (game["id"], total)
+            for game in games
+            if (total := _box_score_kills(game)) is not None
+        )
         return SessionResult(
             session=self.number,
             format=state.get("format"),
@@ -181,8 +244,48 @@ class _Session:
             draft_actions=tuple(drafts),
             objectives=tuple(o for o in self.objectives if o.game_id in kept),
             signals=signals,
-            map_size=_map_size(games),
+            map_size=map_size,
+            kills=tuple(_scaled(k, game_map_sizes[k.game_id]) for k in self.kills if k.game_id in kept),
+            box_score_kills=box_score_kills,
         )
+
+
+def _position(entity: dict[str, Any]) -> tuple[float, float] | None:
+    position = ((entity.get("state") or {}).get("game") or {}).get("position") or {}
+    if "x" in position and "y" in position:
+        return float(position["x"]), float(position["y"])
+    return None
+
+
+def _assisters(event: dict[str, Any], killer_id: str, killer_team: str) -> tuple[str, ...]:
+    """Teammates of the killer whose ``killAssistsGiven`` counter appears in the event's state delta."""
+    found: list[str] = []
+    for game in (event.get("seriesStateDelta") or {}).get("games") or []:
+        for team in game.get("teams") or []:
+            if team.get("id") != killer_team:
+                continue
+            for player in team.get("players") or []:
+                player_id = player.get("id")
+                if player_id and player_id != killer_id and "killAssistsGiven" in player and player_id not in found:
+                    found.append(player_id)
+    return tuple(found)
+
+
+def _scaled(kill: KillEvent, map_size: float) -> KillEvent:
+    if kill.x is None or kill.y is None:
+        return kill
+    return replace(kill, x=min(max(kill.x / map_size, 0.0), 1.0), y=min(max(kill.y / map_size, 0.0), 1.0))
+
+
+def _box_score_kills(game: dict[str, Any]) -> int | None:
+    """Final kills of both teams, or None unless every listed player carries a kill counter.
+
+    A partial sum would understate the total and read as a false mismatch, so such a game has no total.
+    """
+    players = [player for team in game.get("teams") or [] for player in team.get("players") or []]
+    if not players or any("kills" not in player for player in players):
+        return None
+    return int(sum(player["kills"] for player in players))
 
 
 def _map_size(games: list[dict[str, Any]]) -> float:

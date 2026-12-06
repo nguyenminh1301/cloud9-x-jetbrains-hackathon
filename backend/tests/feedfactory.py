@@ -137,6 +137,42 @@ def player_seen(player_id: str, team_id: str, pos: tuple[float, float]) -> dict:
     }
 
 
+def player_kill(
+    killer_id: str,
+    killer_team: str,
+    victim_id: str,
+    victim_team: str,
+    killer_pos: tuple[float, float] | None = None,
+    victim_pos: tuple[float, float] | None = None,
+    assisters: Iterable[str] = (),
+    undo: bool = False,
+) -> dict:
+    """A ``player-killed-player`` event (or its rollback, ``player-!killed-player``) with a state delta.
+
+    Like the real feed, the delta lists the victim with ``deaths``, the killer with ``kills`` and each
+    assister as an object that holds only ``id`` and ``killAssistsGiven``.
+    """
+    teams: dict[str, list[dict]] = {killer_team: [], victim_team: []}
+    teams[victim_team].append({"id": victim_id, "deaths": 1, "alive": False})
+    teams[killer_team].append({"id": killer_id, "kills": 1})
+    teams[killer_team].extend({"id": assister, "killAssistsGiven": 1} for assister in assisters)
+    victim_game: dict = {"id": f"state-{victim_id}"}
+    if victim_pos is not None:
+        victim_game["position"] = {"x": victim_pos[0], "y": victim_pos[1]}
+    return {
+        "type": "player-!killed-player" if undo else "player-killed-player",
+        "actor": _player_actor(killer_id, killer_team, killer_pos),
+        "target": {
+            "type": "player",
+            "id": victim_id,
+            "state": {"id": victim_id, "teamId": victim_team, "game": victim_game},
+        },
+        "seriesStateDelta": {
+            "games": [{"teams": [{"id": team, "players": players} for team, players in teams.items()]}]
+        },
+    }
+
+
 def draft(game_id: str, first: str, second: str, champions: list[str]) -> list[dict]:
     """20 draft actions in the standard order; champions[i] goes to action i (``first`` drafts first)."""
     actions = []
@@ -154,21 +190,26 @@ def draft(game_id: str, first: str, second: str, champions: list[str]) -> list[d
     return actions
 
 
-def box_score(team_id: str, players: dict[str, tuple[int, int]]) -> dict:
-    """A team in the final game state; players maps player id to (lane minions, jungle monsters) killed."""
-    return {
-        "id": team_id,
-        "players": [
-            {
-                "id": player_id,
-                "unitKills": [
-                    {"unitName": "minion", "count": minions},
-                    {"unitName": "neutralMinion", "count": monsters},
-                ],
-            }
-            for player_id, (minions, monsters) in players.items()
-        ],
-    }
+def box_score(
+    team_id: str, players: dict[str, tuple[int, int]], kills: dict[str, int] | None = None
+) -> dict:
+    """A team in the final game state; players maps player id to (lane minions, jungle monsters) killed.
+
+    ``kills`` optionally gives each player's final kill count, written as the ``kills`` counter.
+    """
+    rows = []
+    for player_id, (minions, monsters) in players.items():
+        row: dict = {
+            "id": player_id,
+            "unitKills": [
+                {"unitName": "minion", "count": minions},
+                {"unitName": "neutralMinion", "count": monsters},
+            ],
+        }
+        if kills is not None:
+            row["kills"] = kills.get(player_id, 0)
+        rows.append(row)
+    return {"id": team_id, "players": rows}
 
 
 def game_state(
