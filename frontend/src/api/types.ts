@@ -72,6 +72,48 @@ export interface TeamMacroOut {
   champions: ChampionTempoOut[]
 }
 
+/** A champion with how often a team took it in one draft situation: `games` of the `of` games in that situation. */
+export interface PickCountOut {
+  champion_id: string
+  champion_name: string
+  games: number
+  of: number
+}
+
+export interface RoleCountOut {
+  role: string
+  games: number
+}
+
+/** A champion the team really played in two or more roles. */
+export interface FlexPickOut {
+  champion_id: string
+  champion_name: string
+  roles: RoleCountOut[]
+}
+
+/** A champion one player won every time in a handful of games; `role` is null when no role was recorded. */
+export interface PocketPickOut {
+  player_id: string
+  player_name: string
+  role: string | null
+  champion_id: string
+  champion_name: string
+  games: number
+  wins: number
+}
+
+/** How a team drafts, from plain (undecayed) counts in the filter window. */
+export interface TeamTendenciesOut {
+  team_id: string
+  games: number
+  first_picks_drafting_first: PickCountOut[]
+  first_picks_drafting_second: PickCountOut[]
+  last_picks: PickCountOut[]
+  flex_picks: FlexPickOut[]
+  pocket_picks: PocketPickOut[]
+}
+
 export interface BanTendencyOut {
   champion_id: string
   champion_name: string

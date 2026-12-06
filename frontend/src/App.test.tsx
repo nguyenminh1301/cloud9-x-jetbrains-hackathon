@@ -40,7 +40,7 @@ test('unknown stored team is dropped and stays unselected in Scout', async () =>
   const user = userEvent.setup()
   const teams = ['known', 'other'].map((id) => ({ team_id: id, name: id, league: 'LCS', games: 1, last_played: '2026-05-01T00:00:00Z' }))
   vi.mocked(client.getTeams).mockResolvedValue(teams)
-  for (const name of ['getPool', 'getBans', 'getMacro'] as const) vi.spyOn(client, name).mockRejectedValue(new client.ApiError(503, 'offline'))
+  for (const name of ['getPool', 'getBans', 'getMacro', 'getTendencies'] as const) vi.spyOn(client, name).mockRejectedValue(new client.ApiError(503, 'offline'))
   window.location.hash = '#/scout'
   writePersistedSeries({ ours: 'gone', opponent: 'known', bestOf: 3, preset: 'hard', games: [] })
   renderShell(<App />)
@@ -54,7 +54,7 @@ test('unknown stored team is dropped and stays unselected in Scout', async () =>
 test('a repaired empty selection stays empty in Scout after a reload', async () => {
   const teams = [{ team_id: 'known', name: 'Known', league: 'LCS', games: 1, last_played: '2026-05-01T00:00:00Z' }]
   vi.mocked(client.getTeams).mockResolvedValue(teams)
-  for (const name of ['getPool', 'getBans', 'getMacro'] as const) vi.spyOn(client, name).mockRejectedValue(new client.ApiError(503, 'offline'))
+  for (const name of ['getPool', 'getBans', 'getMacro', 'getTendencies'] as const) vi.spyOn(client, name).mockRejectedValue(new client.ApiError(503, 'offline'))
   window.location.hash = '#/scout'
   writePersistedSeries({ ours: 'gone', opponent: null, bestOf: 3, preset: 'hard', games: [] })
   const first = renderShell(<App />)
