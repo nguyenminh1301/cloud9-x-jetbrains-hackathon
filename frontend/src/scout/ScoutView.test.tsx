@@ -138,6 +138,30 @@ test('opponent picker excludes the live team while a replay is shown and keeps t
   expect(localStorage.getItem('fsp.series')).toBe(before)
 })
 
+test('opponent picker shows the replay opponent even when it is the live team', async () => {
+  function Harness() {
+    const { setOurs, setOpponent, loadReplay } = useSeries()
+    useEffect(() => {
+      setOurs('t-a')
+      setOpponent('t-b')
+    }, [setOurs, setOpponent])
+    return (
+      <>
+        <button onClick={() => loadReplay({ ours: 'c9', opponent: 't-a', bestOf: 3, asOf: '2026-01-01T00:00:00Z', games: [] })}>show replay</button>
+        <ScoutView />
+      </>
+    )
+  }
+  const user = userEvent.setup()
+  renderWithProviders(<Harness />)
+  await screen.findByRole('heading', { name: 'Team Alpha' })
+  await user.click(screen.getByRole('combobox', { name: 'Opponent' }))
+  expect(screen.queryByRole('option', { name: /Team Alpha/ })).not.toBeInTheDocument()
+  await user.keyboard('{Escape}')
+  await user.click(screen.getByRole('button', { name: 'show replay' }))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Opponent' })).toHaveValue('Team Alpha · LCS'))
+})
+
 test('scout offers the plan once both teams are chosen', async () => {
   const user = userEvent.setup()
   renderWithProviders(<ScoutView />)

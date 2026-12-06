@@ -57,3 +57,7 @@
 ### Changed
 
 - Git worktrees under `.worktrees/` are now allowed for parallel agent work; the main checkout remains the integration point.
+
+### Fixed
+
+- The Scout opponent picker keeps showing the opponent of a loaded replay even when that team is the live series' own team, and the page heading that receives focus after the tour now shows a visible keyboard focus ring.
