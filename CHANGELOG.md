@@ -55,6 +55,7 @@
 - A "Prep brief" box on the Plan page, shown only when the server can write one: it writes a short staff brief from the current plan, offers Copy, names the model and time, and shows the server's reason instead of the text when the brief failed a check; a new plan request starts a new brief.
 - The AI workflow log for map tempo and the prep brief (`docs/ai-workflow/2026-12-05.md`), including the second-opinion review that hardened the brief's number check.
 - A dated log of how onboarding by role and the six interface languages were designed, built and reviewed with coding agents (`docs/ai-workflow/2026-12-06.md`).
+- `GET /api/teams/{team_id}/tendencies`, which profiles how a team drafts over the same as-of, since, league and patch filters as the pool: its most frequent first picks when drafting first and when drafting second, its most frequent last picks (each with "k of n" games), the champions it played in two or more roles with the games in each role, and its pocket picks (a champion a player played in at most 3 games and won every time, with at least 2 wins); each list holds at most 5 entries, and a team without games in the window gets empty lists.
 
 ### Changed
 
