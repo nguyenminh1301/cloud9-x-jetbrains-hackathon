@@ -116,6 +116,37 @@ export interface TeamTendenciesOut {
   pocket_picks: PocketPickOut[]
 }
 
+export interface KillPointOut {
+  /** Across the map, 0 at the left edge. Already reflected so the team starts bottom-left. */
+  u: number
+  /** Up the map, 0 at the bottom edge. Already reflected so the team starts bottom-left. */
+  v: number
+  kind: 'kill' | 'death'
+  game_time_s: number
+  region: string
+}
+
+export interface RegionCountOut {
+  region: string
+  count: number
+}
+
+/** Where a team fights in the first 15 minutes and how its jungler opens, from plain (undecayed) counts. */
+export interface TeamEarlyGameOut {
+  team_id: string
+  games: number
+  points: KillPointOut[]
+  /** The kills and deaths before sampling; `points` holds all of them unless the backend sampled it. */
+  points_total: number
+  first_blood: RateOut
+  first_blood_time_s: number | null
+  first_gank: RegionCountOut[]
+  first_gank_games: number
+  no_early_gank: number
+  first_gank_time_s: number | null
+  kill_regions: RegionCountOut[]
+}
+
 export interface BanTendencyOut {
   champion_id: string
   champion_name: string

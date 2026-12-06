@@ -21,18 +21,18 @@
     "noGames": "Không có ván nào trong khoảng này",
     "rateOf": "{{taken}} trên {{games}}",
     "role": {
-      "top": "Đường trên",
-      "jungle": "Đi rừng",
-      "mid": "Đường giữa",
-      "bot": "Xạ thủ",
-      "support": "Hỗ trợ"
+      "top": "Top",
+      "jungle": "Jungle",
+      "mid": "Mid",
+      "bot": "Bot",
+      "support": "Support"
     },
     "roleInline": {
-      "top": "đường trên",
-      "jungle": "đi rừng",
-      "mid": "đường giữa",
-      "bot": "xạ thủ",
-      "support": "hỗ trợ"
+      "top": "Top",
+      "jungle": "Jungle",
+      "mid": "Mid",
+      "bot": "Bot",
+      "support": "Support"
     },
     "errors": {
       "title": "Không tải được dữ liệu",
@@ -101,6 +101,31 @@
       "pocketPicks": "Bài tẩy",
       "roleGames": "{{role}} {{games}}",
       "pocketRecord": "thắng {{wins}} trên {{games}} ván"
+    },
+    "earlyGame": {
+      "title": "Giai đoạn đầu",
+      "section": "Giai đoạn đầu của {{team}}",
+      "map": "{{kills}} và {{deaths}} trong {{minutes}} phút đầu",
+      "mapSampled": "{{kills}} và {{deaths}} trong {{minutes}} phút đầu, hiển thị {{shown}} trên {{total}}",
+      "sampled": "Hiển thị {{shown}} trên {{total}} pha giao tranh",
+      "killCount_other": "{{count}} lần hạ gục",
+      "deathCount_other": "{{count}} lần tử vong",
+      "kills": "Hạ gục",
+      "deaths": "Tử vong",
+      "firstBlood_other": "Máu đầu: {{taken}} trên {{count}} ván · trung vị {{time}}",
+      "firstBloodNone": "Máu đầu: {{value}}",
+      "firstGank": "Lần gank đầu của jungler (đến {{time}})",
+      "median": "Trung vị {{time}}",
+      "noGank_other": "Không có pha hạ gục nào có jungler tham gia đến {{time}}: {{count}} ván",
+      "noGankNone": "Không có pha hạ gục nào có jungler tham gia đến {{time}}: {{value}}",
+      "killRegions": "Nơi họ lấy mạng ({{minutes}} phút đầu)",
+      "region": {
+        "top": "Top",
+        "mid": "Mid",
+        "bot": "Bot",
+        "jungle": "Jungle và sông",
+        "base": "Căn cứ"
+      }
     }
   },
   "plan": {
@@ -189,7 +214,9 @@
       "title": "Tuyển thủ của họ",
       "player": "Tuyển thủ",
       "topChampions": "Tướng thuần thục nhất",
-      "figures": "Số ván {{games}} · tỉ lệ thắng {{winRate}} · độ thuần thục {{comfort}}"
+      "figures": "Số ván {{games}} · tỉ lệ thắng {{winRate}} · độ thuần thục {{comfort}}",
+      "legend": "số ván · tỉ lệ thắng · độ thuần thục",
+      "compact": "{{games}} · {{winRate}} · {{comfort}}"
     },
     "bans": {
       "section": "Tướng bị cấm khi gặp họ",

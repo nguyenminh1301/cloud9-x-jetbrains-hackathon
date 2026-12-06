@@ -1,3 +1,12 @@
+.player-champion-compact {
+  display: none;
+}
+
+/* Says what the compact figures of a champion mean; only the paper needs it. */
+.player-champions-legend {
+  display: none;
+}
+
 .dossier-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -98,6 +107,47 @@
     padding-bottom: 2px !important;
   }
 
+  /* Their players: a player's three champions as compact chips on one line, so a role takes one row. */
+  body:has(.dossier-page) .dossier-page .player-champions {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .player-champion {
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+    gap: 3px !important;
+    border: 1px solid #999;
+    border-radius: 8px;
+    padding: 0 5px;
+  }
+
+  body:has(.dossier-page) .dossier-page .player-champion svg,
+  body:has(.dossier-page) .dossier-page .player-champion img {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* The spelled-out figures are for the screen; paper shows games · win rate · comfort in a compact form. */
+  body:has(.dossier-page) .dossier-page .player-champion-figures {
+    display: none !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .player-champion-compact {
+    display: inline !important;
+    font-size: 7.5pt !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .player-champions-legend {
+    display: inline !important;
+    font-size: 7.5pt !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .player-champion .mantine-Text-root:not(.player-champion-compact) {
+    font-size: 8.5pt !important;
+  }
+
   /* Draft tendencies: first pick drafting first, drafting second and last pick on one row; flex and pocket picks below. */
   body:has(.dossier-page) .dossier-page .tendency-lists {
     display: grid;
@@ -112,6 +162,40 @@
 
   body:has(.dossier-page) .dossier-page .tendency-lists > :last-child {
     grid-column: span 2;
+  }
+
+  /* Early game: a 140 px map beside the lines, which run in two columns; the kill shares sit in the lines' own columns. */
+  body:has(.dossier-page) .dossier-page .early-game-body {
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    margin-top: 2px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .early-game-map svg {
+    width: 140px !important;
+    height: 140px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .early-game-map > div {
+    margin-top: 2px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .early-game-lines {
+    column-count: 2;
+    column-gap: 16px;
+  }
+
+  body:has(.dossier-page) .dossier-page .early-game-lines > * {
+    break-inside: avoid;
+    margin-top: 0 !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .early-game-lines > * + * {
+    margin-top: 2px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .early-game-lines .tendency-list {
+    margin-top: 4px !important;
   }
 
   /* Map tempo: the first-objective rows in two columns, and only the five busiest champions. */

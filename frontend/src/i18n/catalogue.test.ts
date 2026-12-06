@@ -15,6 +15,10 @@ function flatten(node: unknown, prefix = ''): Record<string, string> {
   return out
 }
 
+/** i18next plural forms: a key such as `kills_one` and `kills_other` is one message, counted in every locale's own forms. */
+const PLURAL = /_(zero|one|two|few|many|other)$/
+const baseKey = (key: string) => key.replace(PLURAL, '')
+
 const placeholders = (text: string) => [...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]).sort()
 
 /** The tags a <Trans> string uses, such as `<kbd>`, `<code>` or `<1>`, opening and closing each counted. */
@@ -32,16 +36,28 @@ afterEach(() => {
 test('every locale has every English key with the same placeholders', () => {
   const english = flatten(en)
   expect(Object.keys(english).length).toBeGreaterThan(50)
+  const englishBases = new Set(Object.keys(english).map(baseKey))
+  const englishOther = (base: string) => english[`${base}_other`] ?? english[base]
   for (const [path, catalogue] of Object.entries(catalogues)) {
     const locale = path.replace('./locales/', '').replace('.json', '')
     expect(LOCALES, `${locale} is a known locale`).toContain(locale)
     const translated = flatten(catalogue)
     for (const [key, text] of Object.entries(english)) {
+      if (PLURAL.test(key)) continue
       expect(translated[key], `${locale} is missing ${key}`).toBeDefined()
       expect(placeholders(translated[key]), `${locale} placeholders of ${key}`).toEqual(placeholders(text))
       expect(tags(translated[key]), `${locale} tags of ${key}`).toEqual(tags(text))
     }
-    const extra = Object.keys(translated).filter((key) => !(key in english))
+    for (const base of englishBases) {
+      if (base in english) continue
+      // A plural message: the locale needs its _other form, and every form it has keeps the English placeholders.
+      expect(translated[`${base}_other`], `${locale} is missing ${base}_other`).toBeDefined()
+      for (const key of Object.keys(translated).filter((k) => baseKey(k) === base && PLURAL.test(k))) {
+        expect(placeholders(translated[key]), `${locale} placeholders of ${key}`).toEqual(placeholders(englishOther(base)))
+        expect(tags(translated[key]), `${locale} tags of ${key}`).toEqual(tags(englishOther(base)))
+      }
+    }
+    const extra = Object.keys(translated).filter((key) => !(key in english) && !englishBases.has(baseKey(key)))
     expect(extra, `${locale} has keys that English does not`).toEqual([])
   }
 })

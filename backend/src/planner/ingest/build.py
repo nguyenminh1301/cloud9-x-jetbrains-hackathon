@@ -29,6 +29,9 @@ class BuildReport:
     valid_games: int
     draft_actions: int
     objectives: int
+    kills: int
+    games_checked_for_kill_count: int
+    games_with_kill_count_mismatch: int
     valid_games_with_20_actions: int
     in_series_repeats: int
     first_drafter_red: int
@@ -90,8 +93,11 @@ def _store_feeds(con: duckdb.DuckDBPyConnection, feeds: list[list[SessionResult]
     """Insert per-session feed data that matches ``games.session``; return (detected, total) team-games."""
     game_session = dict(con.execute("SELECT game_id, session FROM games").fetchall())
     game_series = dict(con.execute("SELECT game_id, series_id FROM games").fetchall())
+    # Kills and box scores describe played games only; objectives keep the wider rule above.
+    valid_games = {game_id for (game_id,) in con.execute("SELECT game_id FROM games WHERE valid").fetchall()}
     formats: dict[str, str] = {}
-    drafts, objectives = [], []
+    drafts, objectives, kills = [], [], []
+    box_kills: dict[str, int] = {}
     signals: dict[tuple[str, str], PlayerGameSignals] = {}
     map_size: dict[str, float] = {}
     for sessions in feeds:
@@ -112,11 +118,23 @@ def _store_feeds(con: duckdb.DuckDBPyConnection, feeds: list[list[SessionResult]
                 for o in session.objectives
                 if o.game_id in keep
             ]
+            kills += [
+                (k.game_id, k.game_time_s, k.killer_player_id, k.killer_team_id, k.victim_player_id,
+                 k.victim_team_id, k.x, k.y, list(k.assister_ids))
+                for k in session.kills
+                if k.game_id in keep and k.game_id in valid_games
+            ]
+            box_kills.update({g: total for g, total in session.box_score_kills if g in keep and g in valid_games})
             signals.update({(s.game_id, s.player_id): s for s in session.signals if s.game_id in keep})
     if drafts:
         con.executemany("INSERT INTO draft_actions VALUES (?, ?, ?, ?, ?)", drafts)
     if objectives:
         con.executemany("INSERT INTO objectives VALUES (?, ?, ?, ?, ?, ?)", objectives)
+    if kills:
+        con.executemany("INSERT INTO kills VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", kills)
+    con.execute("CREATE TEMP TABLE box_score_kills (game_id VARCHAR, kills INTEGER)")
+    if box_kills:
+        con.executemany("INSERT INTO box_score_kills VALUES (?, ?)", list(box_kills.items()))
     if formats:
         con.executemany("UPDATE series SET format = ? WHERE series_id = ?", [(f, s) for s, f in formats.items()])
     # Since 2026 the side and the right to draft first are chosen separately (decision 0002).
@@ -204,6 +222,12 @@ def _report(con: duckdb.DuckDBPyConnection, detected: int, total: int, seconds: 
         valid_games=scalar("SELECT count(*) FROM games WHERE valid"),
         draft_actions=scalar("SELECT count(*) FROM draft_actions"),
         objectives=scalar("SELECT count(*) FROM objectives"),
+        kills=scalar("SELECT count(*) FROM kills"),
+        games_checked_for_kill_count=scalar("SELECT count(*) FROM box_score_kills"),
+        games_with_kill_count_mismatch=scalar(
+            "SELECT count(*) FROM box_score_kills AS b "
+            "WHERE b.kills <> (SELECT count(*) FROM kills AS k WHERE k.game_id = b.game_id)"
+        ),
         valid_games_with_20_actions=scalar(
             "SELECT count(*) FROM (SELECT game_id FROM games JOIN draft_actions USING (game_id) "
             "WHERE valid GROUP BY game_id HAVING count(*) = 20)"

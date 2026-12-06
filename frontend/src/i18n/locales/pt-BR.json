@@ -101,6 +101,35 @@
       "pocketPicks": "Pocket picks",
       "roleGames": "{{role}} {{games}}",
       "pocketRecord": "{{wins}} vitórias em {{games}}"
+    },
+    "earlyGame": {
+      "title": "Início de jogo",
+      "section": "Início de jogo de {{team}}",
+      "map": "{{kills}} e {{deaths}} nos primeiros {{minutes}} minutos",
+      "mapSampled": "{{kills}} e {{deaths}} nos primeiros {{minutes}} minutos, mostrando {{shown}} de {{total}}",
+      "sampled": "Mostrando {{shown}} de {{total}} confrontos",
+      "killCount_one": "{{count}} abate",
+      "killCount_other": "{{count}} abates",
+      "deathCount_one": "{{count}} morte",
+      "deathCount_other": "{{count}} mortes",
+      "kills": "Abates",
+      "deaths": "Mortes",
+      "firstBlood_one": "Primeiro sangue: {{taken}} de {{count}} jogo · mediana {{time}}",
+      "firstBlood_other": "Primeiro sangue: {{taken}} de {{count}} jogos · mediana {{time}}",
+      "firstBloodNone": "Primeiro sangue: {{value}}",
+      "firstGank": "Primeiro gank do caçador (até {{time}})",
+      "median": "Mediana {{time}}",
+      "noGank_one": "Nenhum abate com o caçador até {{time}}: {{count}} jogo",
+      "noGank_other": "Nenhum abate com o caçador até {{time}}: {{count}} jogos",
+      "noGankNone": "Nenhum abate com o caçador até {{time}}: {{value}}",
+      "killRegions": "Onde eles fazem abates (primeiros {{minutes}} minutos)",
+      "region": {
+        "top": "Rota superior",
+        "mid": "Rota do meio",
+        "bot": "Rota inferior",
+        "jungle": "Selva e rio",
+        "base": "Base"
+      }
     }
   },
   "plan": {
@@ -189,7 +218,9 @@
       "title": "Jogadores deles",
       "player": "Jogador",
       "topChampions": "Campeões de maior conforto",
-      "figures": "Jogos: {{games}} · taxa de vitória {{winRate}} · conforto {{comfort}}"
+      "figures": "Jogos: {{games}} · taxa de vitória {{winRate}} · conforto {{comfort}}",
+      "legend": "jogos · taxa de vitória · conforto",
+      "compact": "{{games}} · {{winRate}} · {{comfort}}"
     },
     "bans": {
       "section": "Banidos contra eles",

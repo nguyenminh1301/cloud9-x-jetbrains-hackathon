@@ -11,4 +11,6 @@ CREATE TABLE roster (game_id VARCHAR, team_id VARCHAR, player_id VARCHAR, champi
 CREATE TABLE draft_actions (game_id VARCHAR, seq INTEGER, action VARCHAR, team_id VARCHAR, champion_id VARCHAR);
 CREATE TABLE objectives (game_id VARCHAR, team_id VARCHAR, player_id VARCHAR, kind VARCHAR,
   target VARCHAR, game_time_s DOUBLE);
+CREATE TABLE kills (game_id VARCHAR, game_time_s DOUBLE, killer_player_id VARCHAR, killer_team_id VARCHAR,
+  victim_player_id VARCHAR, victim_team_id VARCHAR, x DOUBLE, y DOUBLE, assister_ids VARCHAR[]);
 CREATE TABLE ingest_notes (kind VARCHAR, series_id VARCHAR, game_id VARCHAR, detail VARCHAR);

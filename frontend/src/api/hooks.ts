@@ -4,6 +4,7 @@ import {
   getBrief,
   getChampions,
   getDraftNext,
+  getEarlyGame,
   getEvaluation,
   getMacro,
   getHealth,
@@ -49,6 +50,13 @@ export const useTendencies = (teamId: string | null, filters: ScoutFilters) =>
   useQuery({
     queryKey: ['tendencies', teamId, filters],
     queryFn: () => getTendencies(teamId as string, filters),
+    enabled: teamId !== null,
+  })
+
+export const useEarlyGame = (teamId: string | null, filters: ScoutFilters) =>
+  useQuery({
+    queryKey: ['early-game', teamId, filters],
+    queryFn: () => getEarlyGame(teamId as string, filters),
     enabled: teamId !== null,
   })
 

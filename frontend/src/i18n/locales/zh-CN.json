@@ -101,6 +101,31 @@
       "pocketPicks": "秘密武器",
       "roleGames": "{{role}} {{games}} 局",
       "pocketRecord": "{{games}} 局中 {{wins}} 局获胜"
+    },
+    "earlyGame": {
+      "title": "前期对线",
+      "section": "{{team}}前期对线",
+      "map": "前{{minutes}}分钟内{{kills}}，{{deaths}}",
+      "mapSampled": "前{{minutes}}分钟内{{kills}}，{{deaths}}，显示{{total}}个中的{{shown}}个",
+      "sampled": "显示{{total}}次交战中的{{shown}}次",
+      "killCount_other": "击杀{{count}}次",
+      "deathCount_other": "死亡{{count}}次",
+      "kills": "击杀",
+      "deaths": "死亡",
+      "firstBlood_other": "一血：{{count}}局中{{taken}}局 · 中位数 {{time}}",
+      "firstBloodNone": "一血：{{value}}",
+      "firstGank": "打野首次抓人（{{time}}内）",
+      "median": "中位数 {{time}}",
+      "noGank_other": "{{time}}内打野没有参与击杀：{{count}}局",
+      "noGankNone": "{{time}}内打野没有参与击杀：{{value}}",
+      "killRegions": "击杀发生的区域（前{{minutes}}分钟）",
+      "region": {
+        "top": "上路",
+        "mid": "中路",
+        "bot": "下路",
+        "jungle": "野区和河道",
+        "base": "基地"
+      }
     }
   },
   "plan": {
@@ -189,7 +214,9 @@
       "title": "对手选手",
       "player": "选手",
       "topChampions": "熟练度最高的英雄",
-      "figures": "局数 {{games}} · 胜率 {{winRate}} · 熟练度 {{comfort}}"
+      "figures": "局数 {{games}} · 胜率 {{winRate}} · 熟练度 {{comfort}}",
+      "legend": "局数 · 胜率 · 熟练度",
+      "compact": "{{games}} · {{winRate}} · {{comfort}}"
     },
     "bans": {
       "section": "被针对禁用的英雄",

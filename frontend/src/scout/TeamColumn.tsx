@@ -1,12 +1,13 @@
 import { Alert, Box, Group, Skeleton, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
-import { useBans, useMacro, usePool, useTendencies } from '../api/hooks'
+import { useBans, useEarlyGame, useMacro, usePool, useTendencies } from '../api/hooks'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
 import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
 import { tokens } from '../theme'
 import { DraftTendencies, DraftTendenciesLoading } from './DraftTendencies'
+import { EarlyGame, EarlyGameLoading } from './EarlyGame'
 import { MapTempo } from './MapTempo'
 import { RolePool } from './RolePool'
 
@@ -44,6 +45,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
   const bans = useBans(team.team_id, filters)
   const macro = useMacro(team.team_id, filters)
   const tendencies = useTendencies(team.team_id, filters)
+  const earlyGame = useEarlyGame(team.team_id, filters)
   const games = pool.data ? pool.data.roles.top.reduce((sum, c) => sum + c.games, 0) : null
   const against = (bans.data ?? []).filter((b) => b.ban_rate_against_team > 0).slice(0, BANS_SHOWN)
   return (
@@ -90,6 +92,13 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
       )}
       {tendencies.isPending && <DraftTendenciesLoading teamName={team.name} />}
       {tendencies.data && <DraftTendencies teamName={team.name} tendencies={tendencies.data} />}
+      {earlyGame.isError && (
+        <Box p={16}>
+          <ErrorHint error={earlyGame.error} />
+        </Box>
+      )}
+      {earlyGame.isPending && <EarlyGameLoading teamName={team.name} />}
+      {earlyGame.data && <EarlyGame teamName={team.name} earlyGame={earlyGame.data} />}
       <Box px={16} py={12}>
         <Text fw={600} mb={8}>
           {t('scout.mostBanned')}

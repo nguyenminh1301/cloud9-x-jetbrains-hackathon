@@ -25,16 +25,16 @@ Team, brand and champion names are not translated: champion names come from Riot
 | plan | Plan | 계획 | 规划 | Kế hoạch | Plano | Plan |
 | series board | Series board | 시리즈 보드 | 系列赛面板 | Bảng series | Painel da série | Tablero de la serie |
 | replay | Replay | 리플레이 | 回放 | Xem lại | Replay | Repetición |
-| top (role) | Top | 탑 | 上单 | Đường trên | Topo (top in running text) | Superior (top in running text) |
-| jungle (role) | Jungle | 정글 | 打野 | Đi rừng | Selva (caçador in running text) | Jungla (junglero in running text) |
-| mid (role) | Mid | 미드 | 中单 | Đường giữa | Meio (mid in running text) | Medio (mid in running text) |
-| bot (role) | Bot | 원딜 | 下路 | Xạ thủ | Atirador | Tirador |
-| support (role) | Support | 서포터 | 辅助 | Hỗ trợ | Suporte | Soporte |
+| top (role) | Top | 탑 | 上单 | Top | Topo (top in running text) | Superior (top in running text) |
+| jungle (role) | Jungle | 정글 | 打野 | Jungle | Selva (caçador in running text) | Jungla (junglero in running text) |
+| mid (role) | Mid | 미드 | 中单 | Mid | Meio (mid in running text) | Medio (mid in running text) |
+| bot (role) | Bot | 원딜 | 下路 | Bot | Atirador | Tirador |
+| support (role) | Support | 서포터 | 辅助 | Support | Suporte | Soporte |
 
 Notes on the choices:
 
 - Chinese uses 全局BP, the name the Chinese esports community and broadcasts use for Fearless Draft; 无畏征召 is the literal alternative.
-- Vietnamese keeps "Fearless", "Scout" and "series" in English, as the Vietnamese community does, and calls League of Legends "LMHT".
+- Vietnamese keeps "Fearless", "Scout" and "series" in English, as the Vietnamese community does, and calls League of Legends "LMHT". It also keeps the role names Top, Jungle, Mid, Bot and Support, and "jungler", in English, because Vietnamese players say them that way; the owner reviewed these terms on 2026-12-06.
 - Portuguese and Spanish keep "ban", "pick" and "draft" as nouns, as CBLOL and LLA broadcasts do; the Spanish translation targets Latin America.
 - In running text such as "Our jungle comfort", Portuguese and Spanish use the words casters use for the player (top, caçador or junglero, mid) so that the possessive agrees in gender; table headers keep Riot's role labels.
 - Korean calls a game of the current series 세트 and a historical match counted in Scout statistics 경기.
@@ -43,7 +43,7 @@ Notes on the choices:
 ## Review status
 
 - `en`: reviewed by the owner.
-- `vi`: pending the owner's review.
+- `vi`: the role terms (Top, Jungle, Mid, Bot, Support, jungler) were reviewed by the owner on 2026-12-06; the rest is pending the owner's review.
 - `ko`: not yet reviewed by a native speaker.
 - `zh-CN`: not yet reviewed by a native speaker.
 - `pt-BR`: not yet reviewed by a native speaker.
