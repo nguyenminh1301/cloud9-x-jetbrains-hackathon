@@ -24,5 +24,5 @@ Private, per-developer working files (scratch plans, progress notes, reports) be
   so the owner can find and override them.
 - **No data in docs.** Never paste GRID data excerpts beyond a few illustrative values.
   See `.agents/rules/base.md` §3 and the spec's Constraints section.
-- **Tool attribution:** only `ai-workflow/` (and the submission's tools section and `AI_SHOWCASE.md`)
+- **Tool attribution:** only `ai-workflow/` (and the README tools section)
   names the tools and agents used; see `.agents/rules/base.md` §6.
