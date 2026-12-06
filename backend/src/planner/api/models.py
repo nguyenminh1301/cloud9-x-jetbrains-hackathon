@@ -93,6 +93,33 @@ class TeamMacroOut(BaseModel):
     champions: list[ChampionTempoOut]
 
 
+class KillPointOut(BaseModel):
+    u: float
+    v: float
+    kind: Literal["kill", "death"]
+    game_time_s: float
+    region: str
+
+
+class RegionCountOut(BaseModel):
+    region: str
+    count: int
+
+
+class TeamEarlyGameOut(BaseModel):
+    team_id: str
+    games: int
+    points: list[KillPointOut]
+    points_total: int
+    first_blood: RateOut
+    first_blood_time_s: float | None
+    first_gank: list[RegionCountOut]
+    first_gank_games: int
+    no_early_gank: int
+    first_gank_time_s: float | None
+    kill_regions: list[RegionCountOut]
+
+
 class PickCountOut(BaseModel):
     champion_id: str
     champion_name: str

@@ -36,6 +36,7 @@ from planner.api.models import (
     SeriesDetailOut,
     SeriesSummaryOut,
     StepOut,
+    TeamEarlyGameOut,
     TeamMacroOut,
     TeamOut,
     TeamPoolOut,
@@ -53,6 +54,7 @@ from planner.brief import (
     write_brief,
 )
 from planner.config import default_ui_dir
+from planner.early_game import team_early_game
 from planner.evaluation import read_report, report_path
 from planner.macro import team_macro
 from planner.next_action import Priors, TeamContext, load_priors, predict
@@ -76,6 +78,7 @@ PRESET_LABELS = {
     "soft": "Soft Fearless",
     "off": "Standard draft",
 }
+DB_OUTDATED = "database is out of date (no kills table); run `uv run planner setup` again"
 DB_MISSING = "database not found; run `uv run planner setup` first"
 NO_EVALUATION = "no evaluation yet; run `uv run planner evaluate`"
 PREDICTIONS_SHOWN = 20
@@ -261,6 +264,15 @@ def create_app(
         return None if macro is None else asdict(macro)
 
     @lru_cache(maxsize=256)
+    def cached_early_game(_mtime: int, team_id: str, q: ProfileQuery) -> dict | None:
+        con = connect()
+        try:
+            early_game = team_early_game(con, team_id, q)
+        finally:
+            con.close()
+        return None if early_game is None else asdict(early_game)
+
+    @lru_cache(maxsize=256)
     def cached_tendencies(_mtime: int, team_id: str, q: ProfileQuery) -> dict | None:
         con = connect()
         try:
@@ -360,6 +372,25 @@ def create_app(
         if result is None:
             raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
         return TeamMacroOut(**result)
+
+    @app.get("/api/teams/{team_id}/early-game")
+    def early_game(
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
+    ) -> TeamEarlyGameOut:
+        if not db_path.is_file():
+            raise HTTPException(status_code=503, detail=DB_MISSING)
+        try:
+            result = cached_early_game(mtime(), team_id, build_query(as_of, since, league, patch))
+        except duckdb.CatalogException as error:
+            # a database built before the kills table existed
+            raise HTTPException(status_code=503, detail=DB_OUTDATED) from error
+        if result is None:
+            raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
+        return TeamEarlyGameOut(**result)
 
     @app.get("/api/teams/{team_id}/tendencies")
     def tendencies(

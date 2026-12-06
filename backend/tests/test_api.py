@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from killfactory import add_kills
 from objectivefactory import add_champion_games, add_objectives
 from tendencyfactory import write_drafts
 
@@ -84,6 +85,7 @@ def test_missing_database_is_503(tmp_path):
         "/api/teams/alpha/bans",
         "/api/teams/alpha/macro",
         "/api/teams/alpha/tendencies",
+        "/api/teams/alpha/early-game",
         "/api/champions",
         "/api/series",
         "/api/series/1001",
@@ -492,6 +494,80 @@ def test_macro_without_games_has_null_rates(client):
 
 def test_macro_unknown_team_is_404(client):
     assert client.get("/api/teams/nobody/macro").status_code == 404
+
+
+def test_early_game_returns_points_first_blood_and_jungler_openings(tiny_db):
+    add_kills(tiny_db)
+    client = TestClient(create_app(tiny_db))
+    response = client.get("/api/teams/alpha/early-game", params={"as_of": AFTER_ALL_GAMES})
+    assert response.status_code == 200
+    body = response.json()
+    assert body.keys() == {
+        "team_id", "games", "points", "first_blood", "first_blood_time_s", "first_gank", "first_gank_games",
+        "no_early_gank", "first_gank_time_s", "kill_regions", "points_total",
+    }
+    assert (body["team_id"], body["games"]) == ("alpha", 4)
+    assert len(body["points"]) == 7
+    assert body["points_total"] == 7
+    assert body["points"][0] == {"u": 0.1, "v": 0.5, "kind": "kill", "game_time_s": 150.0, "region": "top"}
+    assert body["points"][1]["kind"] == "death"
+    assert body["first_blood"] == {"taken": 2, "games": 3, "rate": 2 / 3}
+    assert body["first_blood_time_s"] == 225.0
+    assert body["first_gank"] == [
+        {"region": "top", "count": 1},
+        {"region": "mid", "count": 1},
+        {"region": "bot", "count": 0},
+        {"region": "jungle", "count": 0},
+        {"region": "base", "count": 0},
+    ]
+    assert (body["first_gank_games"], body["no_early_gank"], body["first_gank_time_s"]) == (2, 2, 315.0)
+    assert {r["region"]: r["count"] for r in body["kill_regions"]} == {
+        "top": 1, "mid": 3, "bot": 0, "jungle": 0, "base": 1,
+    }
+
+
+def test_early_game_applies_the_scout_filters(tiny_db):
+    add_kills(tiny_db)
+    client = TestClient(create_app(tiny_db))
+    since = client.get(
+        "/api/teams/alpha/early-game", params={"as_of": AFTER_ALL_GAMES, "since": "2025-04-01T00:00:00Z"}
+    )
+    assert since.json()["games"] == 2
+    patch = client.get("/api/teams/alpha/early-game", params={"as_of": AFTER_ALL_GAMES, "patch": "15.6"})
+    assert patch.json()["games"] == 2
+    league = client.get("/api/teams/alpha/early-game", params={"as_of": AFTER_ALL_GAMES, "league": ["LEC"]})
+    assert league.json()["games"] == 0
+    before = client.get("/api/teams/alpha/early-game", params={"as_of": "2025-03-15T00:00:00Z"})
+    assert before.json()["games"] == 2
+
+
+def test_early_game_without_kills_has_empty_points_and_null_times(client):
+    response = client.get("/api/teams/alpha/early-game", params={"as_of": AFTER_ALL_GAMES})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["games"] == 4
+    assert body["points"] == []
+    assert body["first_blood"] == {"taken": 0, "games": 0, "rate": None}
+    assert body["first_blood_time_s"] is None
+    assert body["first_gank_time_s"] is None
+    assert body["no_early_gank"] == 4
+
+
+def test_early_game_without_a_kills_table_asks_for_a_new_setup(tiny_db):
+    import duckdb
+
+    con = duckdb.connect(str(tiny_db))
+    try:
+        con.execute("DROP TABLE kills")
+    finally:
+        con.close()
+    response = TestClient(create_app(tiny_db)).get("/api/teams/alpha/early-game", params={"as_of": AFTER_ALL_GAMES})
+    assert response.status_code == 503
+    assert "planner setup" in response.json()["detail"]
+
+
+def test_early_game_unknown_team_is_404(client):
+    assert client.get("/api/teams/nobody/early-game").status_code == 404
 
 
 def test_tendencies_return_the_four_lists(tiny_db):
