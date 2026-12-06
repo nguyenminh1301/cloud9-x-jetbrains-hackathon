@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useSeriesDetail, useSeriesList, useTeams } from '../api/hooks'
 import type { SeriesDetailOut } from '../api/types'
+import { useChampionName } from '../champions/localNames'
 import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
 import { tokens } from '../theme'
@@ -103,6 +104,7 @@ const secondGameStart = (detail: SeriesDetailOut) => (detail.games.length > 1 ? 
 
 function Stepper({ detail, names, startStep, shortcuts }: { detail: SeriesDetailOut; names: Map<string, string>; startStep: number; shortcuts: boolean }) {
   const { t } = useTranslation()
+  const championName = useChampionName()
   const { loadReplay, setReplayView } = useSeries()
   const total = totalSteps(detail.games)
   const [step, setStep] = useState(() => Math.min(startStep, total))
@@ -159,7 +161,7 @@ function Stepper({ detail, names, startStep, shortcuts }: { detail: SeriesDetail
           ? t(upcoming.action === 'ban' ? 'board.replayControls.nextBan' : 'board.replayControls.nextPick', {
               game: upcoming.gameNumber,
               team: teamName(upcoming.team_id),
-              champion: names.get(upcoming.champion_id) ?? upcoming.champion_id,
+              champion: championName(names.get(upcoming.champion_id) ?? upcoming.champion_id),
             })
           : t('board.replayControls.end')}
       </Text>

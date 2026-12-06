@@ -2,6 +2,7 @@ import { Box, Group, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type { DraftNextOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
+import { useChampionName } from '../champions/localNames'
 import type { BoardGame } from '../series/board'
 import { tokens } from '../theme'
 
@@ -14,6 +15,7 @@ interface Side {
 }
 
 function Slot({ label, number, champion, next, compact = false }: { label: string; number: number; champion: string | null; next: boolean; compact?: boolean }) {
+  const championName = useChampionName()
   return (
     <Group
       gap={8}
@@ -31,7 +33,7 @@ function Slot({ label, number, champion, next, compact = false }: { label: strin
       {/* Ban slots are narrow: they show the icon alone, or the ban number while empty. */}
       {(!compact || !champion) && (
         <Text fz="sm" c={champion ? undefined : 'dimmed'} truncate aria-label={compact ? label : undefined}>
-          {champion ?? (compact ? number : label)}
+          {champion ? championName(champion) : compact ? number : label}
         </Text>
       )}
     </Group>

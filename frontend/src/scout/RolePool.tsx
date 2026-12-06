@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChampionComfortOut, Role, RolePlayerOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
+import { useChampionName } from '../champions/localNames'
 import { formatPercent, percentValue } from '../i18n/format'
 import { tokens } from '../theme'
 import { daysAgo, roleInline, roleTitle } from './format'
@@ -21,6 +22,7 @@ interface RolePoolProps {
 /** One role of a team: its main player and the champions they are comfortable on, most comfortable first. */
 export function RolePool({ teamName, role, champions, players, asOf, color }: RolePoolProps) {
   const { t } = useTranslation()
+  const championName = useChampionName()
   const [expanded, setExpanded] = useState(false)
   const shown = expanded ? champions : champions.slice(0, COLLAPSED_ROWS)
   const [main, ...others] = players
@@ -65,7 +67,7 @@ export function RolePool({ teamName, role, champions, players, asOf, color }: Ro
                   <Table.Td px={0}>
                     <Group gap={8} wrap="nowrap">
                       <ChampionIcon name={c.champion_name} size={24} />
-                      <Text fz="sm">{c.champion_name}</Text>
+                      <Text fz="sm">{championName(c.champion_name)}</Text>
                     </Group>
                   </Table.Td>
                   <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>{c.games}</Table.Td>

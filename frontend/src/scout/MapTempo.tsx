@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RateOut, SideOut, TeamMacroOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
+import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
 import { tokens } from '../theme'
 import { clock } from './format'
@@ -55,6 +56,7 @@ interface MapTempoProps {
 /** How a team plays the early map: who takes the first objectives and towers, and its record on each side. */
 export function MapTempo({ teamName, macro }: MapTempoProps) {
   const { t } = useTranslation()
+  const championName = useChampionName()
   return (
     <Box
       component="section"
@@ -115,7 +117,7 @@ export function MapTempo({ teamName, macro }: MapTempoProps) {
                     <Table.Td px={0}>
                       <Box style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <ChampionIcon name={c.champion_name} size={24} />
-                        <Text fz="sm">{c.champion_name}</Text>
+                        <Text fz="sm">{championName(c.champion_name)}</Text>
                       </Box>
                     </Table.Td>
                     <Table.Td ta="right" style={numeric}>{c.games}</Table.Td>
