@@ -29,7 +29,7 @@
 - Locales are `en` (default and fallback), `ko`, `zh-CN`, `vi`, `pt-BR` and `es`. Data Dragon locales are `en_US`, `ko_KR`, `zh_CN`, `vi_VN`, `pt_BR` and `es_MX`.
 - The interface never names judges; the non-coach role is "player".
 - The interface copy comes from the approved canvas and `docs/i18n/glossary.md` (Task 8). The English strings are the source.
-- These stay English in every locale: the prep brief text, the Method page body text below its headings, and team names.
+- These stay English in every locale: the prep brief text and team names.
 - Only these go to `localStorage`, under the prefix `fsp.`:
   - role, language and last page;
   - guide state;
@@ -291,7 +291,7 @@ docs/i18n/glossary.md                       esports terms per locale, review sta
 
 - [ ] **Step 1:** Add the five catalogues. Expected: the catalogue parity test from Task 2 now runs over six locales.
 - [ ] **Step 2:** `npm run test`. Expected: PASS.
-- [ ] **Step 3: Check each language by hand in the browser.** Switch to each of the five languages and visit Start, Scout, Plan and the series board.
+- [ ] **Step 3: Check each language by hand in the browser.** Switch to each of the five languages and visit Start, Scout, Plan, the series board and Method.
   - No English interface string may remain, apart from the stated exceptions.
   - Champion names must appear in that language.
   - Layouts must not overflow; check Vietnamese and Portuguese in particular, as they are the longest.

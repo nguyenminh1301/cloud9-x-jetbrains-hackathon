@@ -242,15 +242,18 @@
     "steps": {
       "comfort": {
         "tag": "Comfort",
-        "title": "How at home a player is on a champion"
+        "title": "How at home a player is on a champion",
+        "body": "Grows with games played. Recent games and recent patches count more: half weight every {{days}} days, {{patchDiscount}} less per newer patch. Win rate is pulled toward {{prior}} so a few games never look decisive. Only games before the chosen date count, so a replay never sees the future."
       },
       "next": {
         "tag": "Next action",
-        "title": "What the opponent does next"
+        "title": "What the opponent does next",
+        "body": "For every legal champion: the team's comfort in the roles it still has to fill (for bans, its habits and the other team's comfort), plus how often the league and everyone pick or ban it."
       },
       "simulation": {
         "tag": "Simulation",
-        "title": "What each choice costs over the series"
+        "title": "What each choice costs over the series",
+        "body": "Simulated series under Fearless locks show how a ban, an early pick or a save changes the comfort both teams keep in later games. Each later game counts by the chance it is played."
       }
     },
     "result": {
@@ -258,6 +261,7 @@
       "title": "Does it predict real drafts?",
       "window": "Tuned before {{cutoff}} · scored on {{games}} games after it",
       "noneTitle": "No evaluation yet",
+      "noneHint": "Run <code>uv run planner evaluate</code> in <code>backend/</code>.",
       "modelTop5": "of real picks and bans were in the model's top {{n}}",
       "baselineTop5": "for a baseline that ranks by popularity",
       "table": "Next-action model against the popularity baseline",
@@ -268,7 +272,9 @@
       "baselineTop5Column": "Baseline top-{{n}}",
       "picks": "Picks",
       "bans": "Bans",
-      "all": "All steps"
+      "all": "All steps",
+      "tuned": "Tuned on {{games}} earlier games.",
+      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly."
     }
   },
   "empty": {

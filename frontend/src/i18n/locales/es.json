@@ -242,15 +242,18 @@
     "steps": {
       "comfort": {
         "tag": "Confort",
-        "title": "Qué tan cómodo está un jugador con un campeón"
+        "title": "Qué tan cómodo está un jugador con un campeón",
+        "body": "Crece con las partidas jugadas. Las partidas y los parches recientes pesan más: el peso se reduce a la mitad cada {{days}} días y baja un {{patchDiscount}} por cada parche más nuevo. La tasa de victorias se ajusta hacia {{prior}} para que unas pocas partidas nunca parezcan decisivas. Solo cuentan las partidas anteriores a la fecha elegida, así que una repetición nunca ve el futuro."
       },
       "next": {
         "tag": "Siguiente acción",
-        "title": "Qué hace el rival a continuación"
+        "title": "Qué hace el rival a continuación",
+        "body": "Para cada campeón permitido: el confort del equipo en los roles que aún le falta cubrir (en los bans, sus hábitos y el confort del otro equipo), más la frecuencia con que la liga y todos los equipos lo eligen o banean."
       },
       "simulation": {
         "tag": "Simulación",
-        "title": "Cuánto cuesta cada decisión a lo largo de la serie"
+        "title": "Cuánto cuesta cada decisión a lo largo de la serie",
+        "body": "Las series simuladas con los bloqueos de Fearless muestran cómo un ban, un pick adelantado o un campeón guardado cambia el confort que ambos equipos conservan en las partidas siguientes. Cada partida siguiente cuenta según la probabilidad de que se juegue."
       }
     },
     "result": {
@@ -258,6 +261,7 @@
       "title": "¿Predice drafts reales?",
       "window": "Ajustado antes del {{cutoff}} · evaluado en {{games}} partidas posteriores",
       "noneTitle": "Aún sin evaluación",
+      "noneHint": "Ejecuta <code>uv run planner evaluate</code> en <code>backend/</code>.",
       "modelTop5": "de los picks y bans reales estaban en el top {{n}} del modelo",
       "baselineTop5": "para una referencia que ordena por popularidad",
       "table": "Modelo de siguiente acción frente a la referencia por popularidad",
@@ -268,7 +272,9 @@
       "baselineTop5Column": "Referencia top-{{n}}",
       "picks": "Picks",
       "bans": "Bans",
-      "all": "Todos los pasos"
+      "all": "Todos los pasos",
+      "tuned": "Partidas anteriores usadas en el ajuste: {{games}}.",
+      "skipped": "Partidas omitidas porque su orden de draft no se registró correctamente: {{games}}."
     }
   },
   "empty": {

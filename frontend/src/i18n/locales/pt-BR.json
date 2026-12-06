@@ -242,15 +242,18 @@
     "steps": {
       "comfort": {
         "tag": "Conforto",
-        "title": "O quanto um jogador está à vontade com um campeão"
+        "title": "O quanto um jogador está à vontade com um campeão",
+        "body": "Cresce com os jogos disputados. Jogos e patches recentes pesam mais: o peso cai pela metade a cada {{days}} dias e cai {{patchDiscount}} a cada patch mais novo. A taxa de vitória é puxada para {{prior}}, para que poucos jogos nunca pareçam decisivos. Só contam os jogos anteriores à data escolhida, então um replay nunca vê o futuro."
       },
       "next": {
         "tag": "Próxima ação",
-        "title": "O que o adversário faz em seguida"
+        "title": "O que o adversário faz em seguida",
+        "body": "Para cada campeão permitido: o conforto do time nas rotas que ele ainda precisa preencher (nos bans, os hábitos dele e o conforto do outro time), mais a frequência com que a liga e todos os times escolhem ou banem esse campeão."
       },
       "simulation": {
         "tag": "Simulação",
-        "title": "Quanto cada escolha custa ao longo da série"
+        "title": "Quanto cada escolha custa ao longo da série",
+        "body": "Séries simuladas sob os bloqueios do Fearless mostram como um ban, um pick antecipado ou um campeão guardado muda o conforto que os dois times mantêm nos jogos seguintes. Cada jogo seguinte conta conforme a chance de ser disputado."
       }
     },
     "result": {
@@ -258,6 +261,7 @@
       "title": "Ele prevê drafts reais?",
       "window": "Ajustado antes de {{cutoff}} · avaliado em {{games}} jogos depois",
       "noneTitle": "Ainda sem avaliação",
+      "noneHint": "Execute <code>uv run planner evaluate</code> em <code>backend/</code>.",
       "modelTop5": "dos picks e bans reais estavam no top {{n}} do modelo",
       "baselineTop5": "para uma referência que ordena por popularidade",
       "table": "Modelo de próxima ação contra a referência por popularidade",
@@ -268,7 +272,9 @@
       "baselineTop5Column": "Referência top-{{n}}",
       "picks": "Picks",
       "bans": "Bans",
-      "all": "Todas as etapas"
+      "all": "Todas as etapas",
+      "tuned": "Jogos anteriores usados no ajuste: {{games}}.",
+      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}."
     }
   },
   "empty": {
