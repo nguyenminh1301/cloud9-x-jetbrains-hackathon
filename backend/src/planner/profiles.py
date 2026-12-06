@@ -177,6 +177,21 @@ def role_players(
     return result
 
 
+def role_player_champions(
+    con: duckdb.DuckDBPyConnection, team_id: str, q: ProfileQuery, p: ComfortParams = ComfortParams()
+) -> dict[str, dict[str, list[ChampionComfort]]]:
+    """Each player's own champions in each role for a team, most comfortable first: role -> player_id -> list."""
+    weigh = GameWeigher(con, q, p)
+    rows: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in query_rows(con, "team_role_pool.sql", _params(q, team_id=team_id)):
+        rows[(row["role"], row["player_id"])].append(row)
+    result: dict[str, dict[str, list[ChampionComfort]]] = {role: {} for role in ROLES}
+    for (role, player_id), player_rows in rows.items():
+        if role in result:
+            result[role][player_id] = _comforts(player_rows, weigh, p)
+    return result
+
+
 def ban_tendencies(
     con: duckdb.DuckDBPyConnection, team_id: str, q: ProfileQuery, p: ComfortParams = ComfortParams()
 ) -> list[BanTendency]:

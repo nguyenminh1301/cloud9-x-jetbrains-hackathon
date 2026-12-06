@@ -15,6 +15,11 @@ export interface SeriesSetup {
   board: BoardState
   /** Set while replaying a historical series: profiles are read as of its start (spec §7.3.2). */
   asOf: string | null
+  /**
+   * The moment the live series' data ends: the time the teams or the format were last set, kept in memory. Plan and brief
+   * requests carry it as `as_of`, so the same series keeps the same window while the clock moves on.
+   */
+  cutoff: string
   /** True when the teams came from a saved series, so no default team is chosen for the visitor. */
   restored: boolean
   /** Our team in the live series, which stays unavailable as an opponent while a replay is shown. */
@@ -47,25 +52,28 @@ interface Setup {
   opponent: string | null
   bestOf: number
   asOf: string | null
+  cutoff: string
 }
 
+/** `at` is the moment of the change; it becomes the series' data cutoff when the change alters the setup. */
 type SetupEvent =
-  | { type: 'ours'; team: string | null }
-  | { type: 'opponent'; team: string | null }
-  | { type: 'bestOf'; bestOf: number }
+  | { type: 'ours'; team: string | null; at: string }
+  | { type: 'opponent'; team: string | null; at: string }
+  | { type: 'bestOf'; bestOf: number; at: string }
   | { type: 'replay'; ours: string; opponent: string; bestOf: number; asOf: string }
 
 function setupReducer(state: Setup, event: SetupEvent): Setup {
   switch (event.type) {
     // A team cannot play itself: picking the opponent as our team clears the opponent.
     case 'ours':
-      return { ...state, asOf: null, ours: event.team, opponent: state.opponent === event.team ? null : state.opponent }
+      return { ...state, asOf: null, cutoff: event.at, ours: event.team, opponent: state.opponent === event.team ? null : state.opponent }
     case 'opponent':
-      return { ...state, asOf: null, opponent: event.team }
+      return { ...state, asOf: null, cutoff: event.at, opponent: event.team }
     case 'bestOf':
-      return { ...state, asOf: null, bestOf: event.bestOf }
+      return { ...state, asOf: null, cutoff: event.at, bestOf: event.bestOf }
     case 'replay':
-      return { ours: event.ours, opponent: event.opponent, bestOf: event.bestOf, asOf: event.asOf }
+      // The replay has its own cutoff in `asOf`; the live series keeps its own.
+      return { ours: event.ours, opponent: event.opponent, bestOf: event.bestOf, asOf: event.asOf, cutoff: state.cutoff }
   }
 }
 
@@ -143,11 +151,18 @@ function seriesReducer(state: Series, event: SeriesEvent): Series {
   }
 }
 
-const initial: Series = { setup: { ours: null, opponent: null, bestOf: 5, asOf: null }, board: { bestOf: 5, games: [] }, preset: 'hard', live: null, view: null }
+/** A series that starts now: its data cutoff is the moment it is created. */
+const initialSeries = (): Series => ({
+  setup: { ours: null, opponent: null, bestOf: 5, asOf: null, cutoff: new Date().toISOString() },
+  board: { bestOf: 5, games: [] },
+  preset: 'hard',
+  live: null,
+  view: null,
+})
 
 function startingSeries(saved?: PersistedSeries): Series {
-  if (!saved) return initial
-  const setup: Setup = { ours: saved.ours, opponent: saved.opponent, bestOf: saved.bestOf, asOf: null }
+  if (!saved) return initialSeries()
+  const setup: Setup = { ours: saved.ours, opponent: saved.opponent, bestOf: saved.bestOf, asOf: null, cutoff: new Date().toISOString() }
   const board = saved.ours && saved.opponent && saved.games.length > 0 ? { bestOf: saved.bestOf, games: saved.games } : freshBoard(setup)
   return { setup, board, preset: saved.preset, live: null, view: null }
 }
@@ -163,9 +178,9 @@ export function SeriesProvider({ children, initial: saved }: { children: ReactNo
     if (setup.asOf !== null) return
     writePersistedSeries({ ours: setup.ours, opponent: setup.opponent, bestOf: setup.bestOf, preset, games: board.games })
   }, [setup, preset, board.games])
-  const setOurs = useCallback((team: string | null) => dispatch({ type: 'ours', team }), [])
-  const setOpponent = useCallback((team: string | null) => dispatch({ type: 'opponent', team }), [])
-  const setBestOf = useCallback((bestOf: number) => dispatch({ type: 'bestOf', bestOf }), [])
+  const setOurs = useCallback((team: string | null) => dispatch({ type: 'ours', team, at: new Date().toISOString() }), [])
+  const setOpponent = useCallback((team: string | null) => dispatch({ type: 'opponent', team, at: new Date().toISOString() }), [])
+  const setBestOf = useCallback((bestOf: number) => dispatch({ type: 'bestOf', bestOf, at: new Date().toISOString() }), [])
   const record = useCallback((event: BoardEvent) => dispatch({ type: 'record', event }), [])
   const restart = useCallback(() => dispatch({ type: 'restart' }), [])
   const setReplayView = useCallback((view: ReplayView | null) => dispatch({ type: 'view', view }), [])

@@ -2,9 +2,10 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { getRole } from '../prefs/role'
 import { readJson, writeJson } from '../prefs/storage'
 
-export type Page = 'start' | 'scout' | 'plan' | 'board' | 'method'
+/** `dossier` is reached from Scout and Plan only; it has no entry in the navigation. */
+export type Page = 'start' | 'scout' | 'plan' | 'board' | 'method' | 'dossier'
 
-const PAGES: readonly Page[] = ['start', 'scout', 'plan', 'board', 'method']
+const PAGES: readonly Page[] = ['start', 'scout', 'plan', 'board', 'method', 'dossier']
 const PAGE_KEY = 'fsp.page'
 const isPage = (v: unknown): v is Page => typeof v === 'string' && (PAGES as readonly string[]).includes(v)
 

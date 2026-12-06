@@ -26,6 +26,8 @@ export interface RolePlayerOut {
   player_id: string
   name: string
   games: number
+  /** This player's own champions in the role, most comfortable first. */
+  champions: ChampionComfortOut[]
 }
 
 export interface TeamPoolOut {
@@ -185,6 +187,13 @@ export interface PlanRequest {
   winners: string[]
   current: PlanGameIn | null
   playouts?: number
+}
+
+/** A plan request plus the Scout window the brief's pools and bans are read with. */
+export interface BriefRequest extends PlanRequest {
+  since: string | null
+  leagues: string[]
+  patches: string[]
 }
 
 export interface RoleOutlookOut {

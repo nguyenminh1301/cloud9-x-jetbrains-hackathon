@@ -1,13 +1,25 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as client from '../api/client'
-import type { PlanRequest } from '../api/types'
+import type { BriefRequest } from '../api/types'
 import i18n from '../i18n'
 import { addTestCatalogue } from '../test/i18n'
 import { renderWithProviders } from '../test/render'
 import { PrepBrief } from './PrepBrief'
 
-const request: PlanRequest = { preset: 'hard', best_of: 5, us: 'c9', them: 'opp', previous: [], winners: [], current: null }
+const request: BriefRequest = {
+  as_of: '2026-05-01T10:00:00.000Z',
+  preset: 'hard',
+  best_of: 5,
+  us: 'c9',
+  them: 'opp',
+  previous: [],
+  winners: [],
+  current: null,
+  since: null,
+  leagues: [],
+  patches: [],
+}
 
 afterEach(() => vi.restoreAllMocks())
 

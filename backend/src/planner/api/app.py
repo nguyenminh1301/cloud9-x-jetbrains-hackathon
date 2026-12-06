@@ -56,7 +56,14 @@ from planner.config import default_ui_dir
 from planner.evaluation import read_report, report_path
 from planner.macro import team_macro
 from planner.next_action import Priors, TeamContext, load_priors, predict
-from planner.profiles import ProfileQuery, ban_tendencies, patch_key, role_players, team_role_pool
+from planner.profiles import (
+    ProfileQuery,
+    ban_tendencies,
+    patch_key,
+    role_player_champions,
+    role_players,
+    team_role_pool,
+)
 from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
 from planner.simulator import SeriesState, plan_for
 from planner.tendencies import team_tendencies
@@ -213,6 +220,7 @@ def create_app(
                 return None
             roles = team_role_pool(con, team_id, q)
             players = role_players(con, team_id, q)
+            own = role_player_champions(con, team_id, q)
         finally:
             con.close()
         return {
@@ -220,7 +228,15 @@ def create_app(
             "as_of": q.as_of,
             "roles": {role: [asdict(c) for c in items] for role, items in roles.items()},
             "players": {
-                role: [{"player_id": pid, "name": name, "games": games} for pid, name, games in items]
+                role: [
+                    {
+                        "player_id": pid,
+                        "name": name,
+                        "games": games,
+                        "champions": [asdict(c) for c in own[role].get(pid, [])],
+                    }
+                    for pid, name, games in items
+                ]
                 for role, items in players.items()
             },
         }

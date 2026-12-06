@@ -1,0 +1,138 @@
+.dossier-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/*
+ * The dossier is printed from the browser's own dialog. Every rule below is scoped to a page that holds
+ * .dossier-page, so printing Scout, Plan or the board is not affected. The page margin is added by
+ * usePrintPageMargin while the dossier is open, because an @page rule cannot be scoped here.
+ */
+@media print {
+  body:has(.dossier-page),
+  body:has(.dossier-page) #root,
+  body:has(.dossier-page) main,
+  body:has(.dossier-page) main * {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
+
+  body:has(.dossier-page) aside,
+  body:has(.dossier-page) .narrow-banner,
+  body:has(.dossier-page) .dossier-page .dossier-waiting,
+  body:has(.dossier-page) button {
+    display: none !important;
+  }
+
+  body:has(.dossier-page) main {
+    flex: 1 1 100% !important;
+    padding: 0 !important;
+  }
+
+  body:has(.dossier-page) main > div {
+    border: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .dossier-section,
+  body:has(.dossier-page) .dossier-page .dossier-row {
+    break-inside: avoid;
+  }
+
+  /* A section grows to its content on paper; the screen style clips it to rounded corners. */
+  body:has(.dossier-page) .dossier-page .dossier-section {
+    overflow: visible !important;
+  }
+
+  /* One column: two columns of an A4 or Letter page leave about 310 px, too narrow for the tempo table. */
+  body:has(.dossier-page) .dossier-page .dossier-columns {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /*
+   * Compact paper typography: the dossier has to fit on two pages. Mantine sizes text through these variables,
+   * so overriding them here shrinks every Text, Table and badge of the page without touching the screen layout.
+   */
+  body:has(.dossier-page) .dossier-page {
+    --mantine-font-size-xs: 8.5pt;
+    --mantine-font-size-sm: 10pt;
+    --mantine-font-size-md: 10pt;
+    font-size: 10pt;
+    line-height: 1.25;
+    gap: 8px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .dossier-box-title {
+    font-size: 11pt !important;
+    line-height: 1.3 !important;
+  }
+
+  body:has(.dossier-page) .dossier-page h2.dossier-box-title {
+    padding: 4px 12px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .dossier-section > div:last-child,
+  body:has(.dossier-page) .dossier-page .dossier-columns > .dossier-section {
+    padding: 6px 12px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .dossier-section > div:first-child:not(:last-child) {
+    padding: 4px 12px !important;
+  }
+
+  /* Rows: about 2 px of padding above and below. */
+  body:has(.dossier-page) .dossier-page table {
+    --table-vertical-spacing: 2px !important;
+    --table-horizontal-spacing: 6px !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .tendency-list li,
+  body:has(.dossier-page) .dossier-page .recommendation {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+
+  /* Draft tendencies: first pick drafting first, drafting second and last pick on one row; flex and pocket picks below. */
+  body:has(.dossier-page) .dossier-page .tendency-lists {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 16px;
+    margin-top: 4px;
+  }
+
+  body:has(.dossier-page) .dossier-page .tendency-list {
+    margin-top: 0 !important;
+  }
+
+  body:has(.dossier-page) .dossier-page .tendency-lists > :last-child {
+    grid-column: span 2;
+  }
+
+  /* Map tempo: the first-objective rows in two columns, and only the five busiest champions. */
+  body:has(.dossier-page) .dossier-page .tempo-rows {
+    display: block;
+  }
+
+  body:has(.dossier-page) .dossier-page .tempo-rows tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+
+  body:has(.dossier-page) .dossier-page .tempo-rows tr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  body:has(.dossier-page) .dossier-page .tempo-champions tbody tr:nth-child(n + 6) {
+    display: none !important;
+  }
+}

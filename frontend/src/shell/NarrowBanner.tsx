@@ -28,7 +28,7 @@ export function NarrowBanner() {
     setDismissed(true)
   }
   return (
-    <Group role="status" gap="sm" px={16} py={8} wrap="nowrap" style={{ width: '100%', background: '#2b2410', borderBottom: '1px solid #6b5416' }}>
+    <Group role="status" className="narrow-banner" gap="sm" px={16} py={8} wrap="nowrap" style={{ width: '100%', background: '#2b2410', borderBottom: '1px solid #6b5416' }}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d29922" strokeWidth="2" aria-hidden="true">
         <path d="M12 3 2 20h20z" />
         <path d="M12 10v4M12 17h.01" />

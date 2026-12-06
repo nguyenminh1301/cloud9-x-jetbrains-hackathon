@@ -23,7 +23,9 @@ function pool(teamId: string, mid: ChampionComfortOut[] = [champ('m1', 0.8), cha
     as_of: '2026-05-01T00:00:00Z',
     roles: { top: [champ('t1', 0.7, 6)], jungle: [champ('j1', 0.6, 6)], mid, bot: [champ('b1', 0.5, 6)], support: [] },
     players: {
-      top: [{ player_id: 'p1', name: 'Topper', games: 6 }], jungle: [], mid: [{ player_id: 'p3', name: 'Middy', games: 6 }],
+      top: [{ player_id: 'p1', name: 'Topper', games: 6, champions: [champ('t1', 0.7, 6)] }],
+      jungle: [],
+      mid: [{ player_id: 'p3', name: 'Middy', games: 6, champions: mid }],
       bot: [], support: [],
     },
   }

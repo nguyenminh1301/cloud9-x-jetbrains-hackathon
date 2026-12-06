@@ -51,21 +51,24 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 interface MapTempoProps {
   teamName: string
   macro: TeamMacroOut
+  /** A layout without the box padding and divider, for the printed dossier. */
+  compact?: boolean
 }
 
 /** How a team plays the early map: who takes the first objectives and towers, and its record on each side. */
-export function MapTempo({ teamName, macro }: MapTempoProps) {
+export function MapTempo({ teamName, macro, compact = false }: MapTempoProps) {
   const { t } = useTranslation()
   const championName = useChampionName()
   return (
     <Box
       component="section"
       aria-label={t('scout.tempo.section', { team: teamName })}
-      px={16}
-      py={12}
-      style={{ borderBottom: `1px solid ${tokens.borderMuted}` }}
+      data-compact={compact ? 'true' : undefined}
+      px={compact ? 0 : 16}
+      py={compact ? 0 : 12}
+      style={compact ? undefined : { borderBottom: `1px solid ${tokens.borderMuted}` }}
     >
-      <Text fw={600} mb={4}>
+      <Text fw={600} mb={4} className="dossier-box-title">
         {t('scout.tempo.title')}
       </Text>
       {macro.games === 0 ? (
@@ -74,7 +77,7 @@ export function MapTempo({ teamName, macro }: MapTempoProps) {
         </Text>
       ) : (
         <>
-          <Table verticalSpacing={4} fz="sm" withRowBorders style={{ '--table-border-color': tokens.borderMuted }}>
+          <Table className="tempo-rows" verticalSpacing={4} fz="sm" withRowBorders style={{ '--table-border-color': tokens.borderMuted }}>
             <Table.Tbody>
               <Row label={t('scout.tempo.firstGrubs')}><Rate rate={macro.first_grubs} /></Row>
               <Row label={t('scout.tempo.firstDrake')}><Rate rate={macro.first_drake} /></Row>
@@ -95,6 +98,7 @@ export function MapTempo({ teamName, macro }: MapTempoProps) {
             </Text>
           ) : (
             <Table
+              className="tempo-champions"
               aria-label={t('scout.tempo.byChampionTable', { team: teamName })}
               verticalSpacing={6}
               horizontalSpacing={8}

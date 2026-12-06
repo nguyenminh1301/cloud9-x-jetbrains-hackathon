@@ -170,6 +170,35 @@
       "englishOnly": "브리핑은 영어로 작성됩니다. 숫자 검증이 영어 텍스트를 읽기 때문입니다."
     }
   },
+  "dossier": {
+    "open": "상대 분석 자료",
+    "print": "인쇄 또는 PDF로 저장",
+    "printWithout": "없이 인쇄",
+    "omitted": "이 인쇄물에서 제외됨: {{sections}}",
+    "title": "상대 분석 자료 · {{opponent}}",
+    "versus": "{{ours}} 상대",
+    "generated": "작성일 {{date}}",
+    "waiting": "기다리는 중: {{sections}}",
+    "window": {
+      "asOf": "{{date}} 이전 경기",
+      "since": "{{date}} 이후",
+      "plan": "계획: {{date}} 이전 경기, 모든 리그와 패치"
+    },
+    "players": {
+      "section": "상대 선수",
+      "title": "상대 선수",
+      "player": "선수",
+      "topChampions": "숙련도 높은 챔피언",
+      "figures": "경기 {{games}} · 승률 {{winRate}} · 숙련도 {{comfort}}"
+    },
+    "bans": {
+      "section": "이 팀 상대로 밴된 챔피언",
+      "title": "이 팀 상대로 밴된 챔피언"
+    },
+    "plan": {
+      "section": "시리즈 계획"
+    }
+  },
   "board": {
     "title": "시리즈 보드",
     "subtitle": "밴과 픽을 실시간으로 입력하면 피어리스 잠금과 계획이 갱신됩니다.",

@@ -33,7 +33,9 @@ export function Recommendations({ items, nextGame }: { items: RecommendationOut[
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden', flex: '1 1 340px', minWidth: 0 }}>
       <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
-        <Text fw={600}>{t('plan.recs.title', { game: nextGame })}</Text>
+        <Text fw={600} className="dossier-box-title">
+          {t('plan.recs.title', { game: nextGame })}
+        </Text>
       </Group>
       {items.length === 0 ? (
         <Text c="dimmed" px={16} py={12}>
@@ -44,7 +46,7 @@ export function Recommendations({ items, nextGame }: { items: RecommendationOut[
           {items.map((item) => {
             const kind = KIND[item.kind]
             return (
-              <Box component="li" key={`${item.kind}-${item.champion_id}-${item.from_game ?? ''}`} px={16} py={12} style={{ borderBottom: `1px solid ${tokens.borderMuted}` }}>
+              <Box component="li" className="recommendation" key={`${item.kind}-${item.champion_id}-${item.from_game ?? ''}`} px={16} py={12} style={{ borderBottom: `1px solid ${tokens.borderMuted}` }}>
                 <Group gap={8} wrap="nowrap">
                   <Box
                     px={8}

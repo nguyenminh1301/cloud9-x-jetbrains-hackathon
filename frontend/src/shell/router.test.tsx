@@ -78,3 +78,9 @@ test('a deep link is remembered for the next hashless visit', () => {
   render(<Probe />)
   expect(screen.getByText('page:board')).toBeInTheDocument()
 })
+
+test('the dossier has its own address', () => {
+  window.location.hash = '#/dossier'
+  render(<Probe />)
+  expect(screen.getByText('page:dossier')).toBeInTheDocument()
+})

@@ -170,6 +170,35 @@
       "englishOnly": "El resumen se escribe en inglés, porque la verificación de números lee texto en inglés."
     }
   },
+  "dossier": {
+    "open": "Dossier del rival",
+    "print": "Imprimir o guardar como PDF",
+    "printWithout": "Imprimir sin ello",
+    "omitted": "No incluido en esta impresión: {{sections}}",
+    "title": "Dossier del rival · {{opponent}}",
+    "versus": "contra {{ours}}",
+    "generated": "Generado el {{date}}",
+    "waiting": "Esperando: {{sections}}",
+    "window": {
+      "asOf": "Partidas antes del {{date}}",
+      "since": "Desde el {{date}}",
+      "plan": "Plan: partidas antes del {{date}}, todas las ligas y parches"
+    },
+    "players": {
+      "section": "Sus jugadores",
+      "title": "Sus jugadores",
+      "player": "Jugador",
+      "topChampions": "Campeones de mayor confort",
+      "figures": "Partidas: {{games}} · tasa de victorias {{winRate}} · confort {{comfort}}"
+    },
+    "bans": {
+      "section": "Baneados en su contra",
+      "title": "Baneados en su contra"
+    },
+    "plan": {
+      "section": "Plan de la serie"
+    }
+  },
   "board": {
     "title": "Tablero de la serie",
     "subtitle": "Registra bans y picks en el momento; los bloqueos de Fearless y el plan se actualizan.",

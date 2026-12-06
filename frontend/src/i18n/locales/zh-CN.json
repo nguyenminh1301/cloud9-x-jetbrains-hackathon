@@ -170,6 +170,35 @@
       "englishOnly": "简报以英文撰写，因为其数字校验读取的是英文文本。"
     }
   },
+  "dossier": {
+    "open": "对手档案",
+    "print": "打印或另存为 PDF",
+    "printWithout": "不含该部分打印",
+    "omitted": "本次打印未包含：{{sections}}",
+    "title": "对手档案 · {{opponent}}",
+    "versus": "对阵 {{ours}}",
+    "generated": "生成于 {{date}}",
+    "waiting": "正在等待：{{sections}}",
+    "window": {
+      "asOf": "{{date}} 之前的比赛",
+      "since": "自 {{date}} 起",
+      "plan": "计划：{{date}} 之前的比赛，全部赛区和版本"
+    },
+    "players": {
+      "section": "对手选手",
+      "title": "对手选手",
+      "player": "选手",
+      "topChampions": "熟练度最高的英雄",
+      "figures": "局数 {{games}} · 胜率 {{winRate}} · 熟练度 {{comfort}}"
+    },
+    "bans": {
+      "section": "被针对禁用的英雄",
+      "title": "被针对禁用的英雄"
+    },
+    "plan": {
+      "section": "系列赛规划"
+    }
+  },
   "board": {
     "title": "系列赛面板",
     "subtitle": "实时录入禁用和选用；全局BP锁定和规划随之更新。",

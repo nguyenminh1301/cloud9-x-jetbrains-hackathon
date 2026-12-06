@@ -170,6 +170,35 @@
       "englishOnly": "O resumo é escrito em inglês, porque a verificação dos números lê texto em inglês."
     }
   },
+  "dossier": {
+    "open": "Dossiê do adversário",
+    "print": "Imprimir ou salvar como PDF",
+    "printWithout": "Imprimir sem ele",
+    "omitted": "Fora desta impressão: {{sections}}",
+    "title": "Dossiê do adversário · {{opponent}}",
+    "versus": "contra {{ours}}",
+    "generated": "Gerado em {{date}}",
+    "waiting": "Aguardando: {{sections}}",
+    "window": {
+      "asOf": "Jogos antes de {{date}}",
+      "since": "Desde {{date}}",
+      "plan": "Plano: jogos antes de {{date}}, todas as ligas e patches"
+    },
+    "players": {
+      "section": "Jogadores deles",
+      "title": "Jogadores deles",
+      "player": "Jogador",
+      "topChampions": "Campeões de maior conforto",
+      "figures": "Jogos: {{games}} · taxa de vitória {{winRate}} · conforto {{comfort}}"
+    },
+    "bans": {
+      "section": "Banidos contra eles",
+      "title": "Banidos contra eles"
+    },
+    "plan": {
+      "section": "Plano da série"
+    }
+  },
   "board": {
     "title": "Painel da série",
     "subtitle": "Lance bans e picks conforme acontecem; os bloqueios do Fearless e o plano se atualizam.",

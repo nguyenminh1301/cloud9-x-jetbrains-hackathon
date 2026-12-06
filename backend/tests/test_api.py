@@ -46,7 +46,11 @@ def test_pool_returns_five_roles_with_comfort(client):
     first = body["roles"]["jungle"][0]
     assert 0 <= first["comfort"] <= 1
     assert {"champion_id", "champion_name", "games", "wins", "n_eff", "win_rate_smoothed", "last_played"} <= set(first)
-    assert body["players"]["jungle"][0].keys() == {"player_id", "name", "games"}
+    player = body["players"]["jungle"][0]
+    assert player.keys() == {"player_id", "name", "games", "champions"}
+    # The jungler is the only player in the role, so the player's own champions are the role's.
+    assert [c["champion_id"] for c in player["champions"]] == [c["champion_id"] for c in body["roles"]["jungle"]]
+    assert {"champion_id", "champion_name", "games", "wins", "win_rate_smoothed", "comfort"} <= set(player["champions"][0])
 
 
 def test_pool_for_team_without_history_is_empty(client):

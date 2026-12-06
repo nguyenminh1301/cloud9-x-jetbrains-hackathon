@@ -40,7 +40,7 @@ interface TendencyListProps<T> {
 function TendencyList<T>({ title, items, keyOf, label, figure, gap }: TendencyListProps<T>) {
   const headingId = useId()
   return (
-    <Box role="group" aria-labelledby={headingId} mt={gap}>
+    <Box role="group" aria-labelledby={headingId} mt={gap} className="tendency-list">
       <Text id={headingId} fw={600} fz="sm" mb={4}>
         {title}
       </Text>
@@ -121,7 +121,7 @@ export function DraftTendencies({ teamName, tendencies, compact = false }: Draft
       py={compact ? 0 : 12}
       style={compact ? undefined : { borderBottom: `1px solid ${tokens.borderMuted}` }}
     >
-      <Text fw={600} mb={compact ? 0 : 4}>
+      <Text fw={600} mb={compact ? 0 : 4} className="dossier-box-title">
         {t('scout.tendencies.title')}
       </Text>
       {tendencies.games === 0 && (
@@ -129,40 +129,43 @@ export function DraftTendencies({ teamName, tendencies, compact = false }: Draft
           {t('common.noGames')}
         </Text>
       )}
-      {pickList(t('scout.tendencies.firstPickFirst'), tendencies.first_picks_drafting_first)}
-      {pickList(t('scout.tendencies.firstPickSecond'), tendencies.first_picks_drafting_second)}
-      {pickList(t('scout.tendencies.lastPick'), tendencies.last_picks)}
-      <TendencyList
-        title={t('scout.tendencies.flexPicks')}
-        items={tendencies.flex_picks}
-        keyOf={(f) => f.champion_id}
-        label={(f) => <Champion name={f.champion_name} size={iconSize} />}
-        figure={roleGames}
-        gap={gap}
-      />
-      <TendencyList<PocketPickOut>
-        title={t('scout.tendencies.pocketPicks')}
-        items={tendencies.pocket_picks}
-        keyOf={(p) => `${p.player_id}-${p.champion_id}`}
-        label={(p) => (
-          <Box style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
-            <Text span fz="sm" fw={500}>
-              {p.player_name}
-            </Text>
-            <Text span c="dimmed" fz="sm">
-              ·
-            </Text>
-            <Champion name={p.champion_name} size={iconSize} />
-            <Text span c="dimmed" fz="sm">
-              ·
-            </Text>
-            <Text span fz="sm" style={numeric}>
-              {t('scout.tendencies.pocketRecord', { wins: p.wins, games: p.games })}
-            </Text>
-          </Box>
-        )}
-        gap={gap}
-      />
+      {/* A plain block on screen; the printed dossier lays the lists out as a grid (see dossier.css). */}
+      <Box className="tendency-lists">
+        {pickList(t('scout.tendencies.firstPickFirst'), tendencies.first_picks_drafting_first)}
+        {pickList(t('scout.tendencies.firstPickSecond'), tendencies.first_picks_drafting_second)}
+        {pickList(t('scout.tendencies.lastPick'), tendencies.last_picks)}
+        <TendencyList
+          title={t('scout.tendencies.flexPicks')}
+          items={tendencies.flex_picks}
+          keyOf={(f) => f.champion_id}
+          label={(f) => <Champion name={f.champion_name} size={iconSize} />}
+          figure={roleGames}
+          gap={gap}
+        />
+        <TendencyList<PocketPickOut>
+          title={t('scout.tendencies.pocketPicks')}
+          items={tendencies.pocket_picks}
+          keyOf={(p) => `${p.player_id}-${p.champion_id}`}
+          label={(p) => (
+            <Box style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+              <Text span fz="sm" fw={500}>
+                {p.player_name}
+              </Text>
+              <Text span c="dimmed" fz="sm">
+                ·
+              </Text>
+              <Champion name={p.champion_name} size={iconSize} />
+              <Text span c="dimmed" fz="sm">
+                ·
+              </Text>
+              <Text span fz="sm" style={numeric}>
+                {t('scout.tendencies.pocketRecord', { wins: p.wins, games: p.games })}
+              </Text>
+            </Box>
+          )}
+          gap={gap}
+        />
+      </Box>
     </Box>
   )
 }
