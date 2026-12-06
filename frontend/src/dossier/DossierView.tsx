@@ -2,7 +2,7 @@ import { Box, Button, Group, Skeleton, Table, Text, Title } from '@mantine/core'
 import { useMemo, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { useBans, useMacro, usePlan, usePool, useTeams, useTendencies } from '../api/hooks'
+import { useBans, useEarlyGame, useMacro, usePlan, usePool, useTeams, useTendencies } from '../api/hooks'
 import { ROLES } from '../api/types'
 import type { ChampionComfortOut, Role, TeamPoolOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
@@ -14,6 +14,7 @@ import { Recommendations } from '../plan/Recommendations'
 import { useBriefRequest, usePlanRequest } from '../plan/usePlanRequest'
 import { roleTitle } from '../scout/format'
 import { DraftTendencies, DraftTendenciesLoading } from '../scout/DraftTendencies'
+import { EarlyGame, EarlyGameLoading } from '../scout/EarlyGame'
 import { MapTempo } from '../scout/MapTempo'
 import { useScoutFilters } from '../scout/ScoutFiltersContext'
 import { ErrorHint } from '../scout/TeamColumn'
@@ -65,16 +66,23 @@ function TopChampions({ champions }: { champions: ChampionComfortOut[] }) {
     )
   }
   return (
-    <Box component="ul" m={0} p={0} style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <Box component="ul" m={0} p={0} className="player-champions" style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
       {champions.slice(0, CHAMPIONS_SHOWN).map((c) => (
-        <Box component="li" key={c.champion_id} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <Box component="li" key={c.champion_id} className="player-champion" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Box aria-hidden style={{ display: 'inline-flex' }}>
             <ChampionIcon name={c.champion_name} size={20} />
           </Box>
           <Text span fz="sm" fw={500}>
             {championName(c.champion_name)}
           </Text>
-          <Text span c="dimmed" fz="sm" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Text span aria-hidden c="dimmed" fz="sm" className="player-champion-compact" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {t('dossier.players.compact', {
+              games: c.games,
+              winRate: formatPercent(c.win_rate_smoothed),
+              comfort: formatPercent(c.comfort),
+            })}
+          </Text>
+          <Text span c="dimmed" fz="sm" className="player-champion-figures" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {t('dossier.players.figures', {
               games: c.games,
               winRate: formatPercent(c.win_rate_smoothed),
@@ -98,7 +106,12 @@ function PlayersTable({ pool }: { pool: TeamPoolOut }) {
             {t('scout.role')}
           </Table.Th>
           <Table.Th fw={500}>{t('dossier.players.player')}</Table.Th>
-          <Table.Th fw={500}>{t('dossier.players.topChampions')}</Table.Th>
+          <Table.Th fw={500}>
+            {t('dossier.players.topChampions')}
+            <Text span aria-hidden fz="xs" fw={400} className="player-champions-legend">
+              {` (${t('dossier.players.legend')})`}
+            </Text>
+          </Table.Th>
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
@@ -137,6 +150,7 @@ export function DossierView() {
   const bans = useBans(scouted, filters)
   const macro = useMacro(scouted, filters)
   const tendencies = useTendencies(scouted, filters)
+  const earlyGame = useEarlyGame(scouted, filters)
   const request = usePlanRequest()
   const plan = usePlan(request)
   const writer = useBriefWriter(useBriefRequest(request))
@@ -171,12 +185,13 @@ export function DossierView() {
   ]
   // A plan that failed, including a refresh that failed while an older plan is still cached, is left out.
   const planData = plan.isSuccess && !plan.isPlaceholderData ? plan.data : null
-  // The four core sections still on their way; one that failed counts as settled and shows its error.
+  // The core scouting sections still on their way; one that failed counts as settled and shows its error.
   const corePending = [
     pool.isPending && t('dossier.players.section'),
     bans.isPending && t('dossier.bans.section'),
     tendencies.isPending && t('scout.tendencies.section', { team: theirTeam.name }),
     macro.isPending && t('scout.tempo.section', { team: theirTeam.name }),
+    earlyGame.isPending && t('scout.earlyGame.section', { team: theirTeam.name }),
   ].filter((name): name is string => Boolean(name))
   // The plan is pending while it has no answer for this request yet, whether it is being fetched or only paused (for
   // example offline), and while an older plan is shown in its place. A request that cannot be made has no plan to wait
@@ -277,6 +292,19 @@ export function DossierView() {
           {macro.isPending && <Skeleton height={240} />}
           {macro.data && <MapTempo teamName={theirTeam.name} macro={macro.data} compact />}
         </Box>
+      </Box>
+
+      <Box className="dossier-section" p={16} style={boxStyle}>
+        {earlyGame.isError && (
+          <>
+            <Text fw={600} mb={8} className="dossier-box-title">
+              {t('scout.earlyGame.title')}
+            </Text>
+            <ErrorHint error={earlyGame.error} />
+          </>
+        )}
+        {earlyGame.isPending && <EarlyGameLoading teamName={theirTeam.name} />}
+        {earlyGame.data && <EarlyGame teamName={theirTeam.name} earlyGame={earlyGame.data} compact />}
       </Box>
 
       {/* A plan that cannot be computed, or a series that is over, leaves its sections out instead of failing the page. */}

@@ -149,7 +149,7 @@ describe('DraftTendencies', () => {
     renderWithProviders(<DraftTendencies teamName="Cloud9 Kia" tendencies={tendencies()} />, client)
     // renderWithProviders starts i18next in English; only then can a stub catalogue be registered.
     addTestCatalogue('vi', {
-      common: { rateOf: '{{taken}} trên {{games}}', role: { top: 'Đường trên', mid: 'Đường giữa' } },
+      common: { rateOf: '{{taken}} trên {{games}}', role: { top: 'Top', mid: 'Mid' } },
       scout: {
         tendencies: {
           title: 'Xu hướng cấm chọn',
@@ -169,7 +169,7 @@ describe('DraftTendencies', () => {
     expect(await within(first).findByText('Azir (vi)')).toBeInTheDocument()
     expect(spokenText(within(first).getAllByRole('listitem')[0])).toBe('Azir (vi)4 trên 9')
     expect(within(box).getByText('Tướng đa vị trí')).toBeInTheDocument()
-    expect(within(box).getByText('Đường trên 3 · Đường giữa 2')).toBeInTheDocument()
+    expect(within(box).getByText('Top 3 · Mid 2')).toBeInTheDocument()
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(spokenText(within(listOf(box, 'Bài tẩy')).getAllByRole('listitem')[0])).toBe('Berserker·Zeri·thắng 3 trên 3 ván')
   })
@@ -194,6 +194,7 @@ describe('DraftTendencies in the scout view', () => {
     vi.spyOn(client, 'getBans').mockResolvedValue([])
     vi.spyOn(client, 'getMacro').mockRejectedValue(new client.ApiError(503, 'offline'))
     vi.spyOn(client, 'getTendencies').mockImplementation(async (teamId) => tendencies({ team_id: teamId }))
+    vi.spyOn(client, 'getEarlyGame').mockRejectedValue(new client.ApiError(503, 'offline'))
   })
 
   test('requests the tendencies with the same filters as the pool', async () => {

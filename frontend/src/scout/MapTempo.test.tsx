@@ -127,6 +127,7 @@ describe('MapTempo in the scout view', () => {
     vi.spyOn(client, 'getBans').mockResolvedValue([])
     vi.spyOn(client, 'getMacro').mockImplementation(async (teamId) => macro({ team_id: teamId }))
     vi.spyOn(client, 'getTendencies').mockRejectedValue(new client.ApiError(503, 'offline'))
+    vi.spyOn(client, 'getEarlyGame').mockRejectedValue(new client.ApiError(503, 'offline'))
   })
 
   test('requests the map tempo with the same filters as the pool', async () => {

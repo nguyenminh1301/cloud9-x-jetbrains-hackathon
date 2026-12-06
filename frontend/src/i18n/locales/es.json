@@ -101,6 +101,35 @@
       "pocketPicks": "Pocket picks",
       "roleGames": "{{role}} {{games}}",
       "pocketRecord": "{{wins}} de {{games}} ganadas"
+    },
+    "earlyGame": {
+      "title": "Inicio de partida",
+      "section": "Inicio de partida de {{team}}",
+      "map": "{{kills}} y {{deaths}} en los primeros {{minutes}} minutos",
+      "mapSampled": "{{kills}} y {{deaths}} en los primeros {{minutes}} minutos, se muestran {{shown}} de {{total}}",
+      "sampled": "Se muestran {{shown}} de {{total}} peleas",
+      "killCount_one": "{{count}} baja",
+      "killCount_other": "{{count}} bajas",
+      "deathCount_one": "{{count}} muerte",
+      "deathCount_other": "{{count}} muertes",
+      "kills": "Bajas",
+      "deaths": "Muertes",
+      "firstBlood_one": "Primera sangre: {{taken}} de {{count}} partida · mediana {{time}}",
+      "firstBlood_other": "Primera sangre: {{taken}} de {{count}} partidas · mediana {{time}}",
+      "firstBloodNone": "Primera sangre: {{value}}",
+      "firstGank": "Primer gank del junglero (hasta {{time}})",
+      "median": "Mediana {{time}}",
+      "noGank_one": "Ninguna baja con el junglero hasta {{time}}: {{count}} partida",
+      "noGank_other": "Ninguna baja con el junglero hasta {{time}}: {{count}} partidas",
+      "noGankNone": "Ninguna baja con el junglero hasta {{time}}: {{value}}",
+      "killRegions": "Dónde consiguen bajas (primeros {{minutes}} minutos)",
+      "region": {
+        "top": "Carril superior",
+        "mid": "Carril central",
+        "bot": "Carril inferior",
+        "jungle": "Jungla y río",
+        "base": "Base"
+      }
     }
   },
   "plan": {
@@ -189,7 +218,9 @@
       "title": "Sus jugadores",
       "player": "Jugador",
       "topChampions": "Campeones de mayor confort",
-      "figures": "Partidas: {{games}} · tasa de victorias {{winRate}} · confort {{comfort}}"
+      "figures": "Partidas: {{games}} · tasa de victorias {{winRate}} · confort {{comfort}}",
+      "legend": "partidas · tasa de victorias · confort",
+      "compact": "{{games}} · {{winRate}} · {{comfort}}"
     },
     "bans": {
       "section": "Baneados en su contra",

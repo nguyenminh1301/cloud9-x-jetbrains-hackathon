@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as client from '../api/client'
-import type { BanTendencyOut, ChampionComfortOut, TeamMacroOut, TeamOut, TeamPoolOut, TeamTendenciesOut } from '../api/types'
+import type { BanTendencyOut, ChampionComfortOut, TeamEarlyGameOut, TeamMacroOut, TeamOut, TeamPoolOut, TeamTendenciesOut } from '../api/types'
 import * as ddragon from '../champions/ddragon'
 import { useEffect } from 'react'
 import { useSeries } from '../series/SeriesContext'
@@ -50,6 +50,11 @@ const noTendencies = (teamId: string): TeamTendenciesOut => ({
   pocket_picks: [],
 })
 
+const noEarlyGame = (teamId: string): TeamEarlyGameOut => ({
+  team_id: teamId, games: 0, points: [], points_total: 0, first_blood: { taken: 0, games: 0, rate: null }, first_blood_time_s: null,
+  first_gank: [], first_gank_games: 0, no_early_gank: 0, first_gank_time_s: null, kill_regions: [],
+})
+
 beforeEach(() => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
   vi.spyOn(client, 'getTeams').mockResolvedValue([team('t-a', 'Team Alpha'), team('c9', 'Cloud9 Kia'), team('t-b', 'Team Bravo')])
@@ -58,6 +63,7 @@ beforeEach(() => {
   vi.spyOn(client, 'getBans').mockResolvedValue(bans)
   vi.spyOn(client, 'getMacro').mockImplementation(async (teamId) => noMacro(teamId))
   vi.spyOn(client, 'getTendencies').mockImplementation(async (teamId) => noTendencies(teamId))
+  vi.spyOn(client, 'getEarlyGame').mockImplementation(async (teamId) => noEarlyGame(teamId))
 })
 
 afterEach(() => vi.restoreAllMocks())

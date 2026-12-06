@@ -101,6 +101,35 @@
       "pocketPicks": "Pocket picks",
       "roleGames": "{{role}} {{games}}",
       "pocketRecord": "{{wins}} of {{games}} won"
+    },
+    "earlyGame": {
+      "title": "Early game",
+      "section": "{{team}} early game",
+      "map": "{{kills}} and {{deaths}} in the first {{minutes}} minutes",
+      "mapSampled": "{{kills}} and {{deaths}} in the first {{minutes}} minutes, showing {{shown}} of {{total}}",
+      "sampled": "Showing {{shown}} of {{total}} fights",
+      "killCount_one": "{{count}} kill",
+      "killCount_other": "{{count}} kills",
+      "deathCount_one": "{{count}} death",
+      "deathCount_other": "{{count}} deaths",
+      "kills": "Kills",
+      "deaths": "Deaths",
+      "firstBlood_one": "First blood: {{taken}} of {{count}} game · median {{time}}",
+      "firstBlood_other": "First blood: {{taken}} of {{count}} games · median {{time}}",
+      "firstBloodNone": "First blood: {{value}}",
+      "firstGank": "Jungler's first gank (by {{time}})",
+      "median": "Median {{time}}",
+      "noGank_one": "No kill involving the jungler by {{time}}: {{count}} game",
+      "noGank_other": "No kill involving the jungler by {{time}}: {{count}} games",
+      "noGankNone": "No kill involving the jungler by {{time}}: {{value}}",
+      "killRegions": "Where they get kills (first {{minutes}} minutes)",
+      "region": {
+        "top": "Top lane",
+        "mid": "Mid lane",
+        "bot": "Bot lane",
+        "jungle": "Jungle and river",
+        "base": "Base"
+      }
     }
   },
   "plan": {
@@ -189,7 +218,9 @@
       "title": "Their players",
       "player": "Player",
       "topChampions": "Top comfort champions",
-      "figures": "Games: {{games}} · win rate {{winRate}} · comfort {{comfort}}"
+      "figures": "Games: {{games}} · win rate {{winRate}} · comfort {{comfort}}",
+      "legend": "games · win rate · comfort",
+      "compact": "{{games}} · {{winRate}} · {{comfort}}"
     },
     "bans": {
       "section": "Banned against them",

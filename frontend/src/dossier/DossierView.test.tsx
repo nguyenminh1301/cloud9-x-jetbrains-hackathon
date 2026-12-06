@@ -13,6 +13,7 @@ import type {
   ChampionComfortOut,
   PlanOut,
   Role,
+  TeamEarlyGameOut,
   TeamMacroOut,
   TeamOut,
   TeamPoolOut,
@@ -125,6 +126,35 @@ const tendencies: TeamTendenciesOut = {
   pocket_picks: [],
 }
 
+const earlyGame: TeamEarlyGameOut = {
+  team_id: 'opp',
+  games: 20,
+  points: [
+    { u: 0.2, v: 0.1, kind: 'kill', game_time_s: 300, region: 'mid' },
+    { u: 0.7, v: 0.9, kind: 'death', game_time_s: 400, region: 'top' },
+  ],
+  points_total: 2,
+  first_blood: { taken: 9, games: 20, rate: 0.45 },
+  first_blood_time_s: 245,
+  first_gank: [
+    { region: 'top', count: 2 },
+    { region: 'mid', count: 1 },
+    { region: 'bot', count: 3 },
+    { region: 'jungle', count: 0 },
+    { region: 'base', count: 0 },
+  ],
+  first_gank_games: 6,
+  no_early_gank: 14,
+  first_gank_time_s: 330,
+  kill_regions: [
+    { region: 'top', count: 1 },
+    { region: 'mid', count: 1 },
+    { region: 'bot', count: 0 },
+    { region: 'jungle', count: 0 },
+    { region: 'base', count: 0 },
+  ],
+}
+
 const plan: PlanOut = {
   games: [{ game_number: 2, p_played: 1, rows: ROLES.flatMap((role) => (['us', 'them'] as const).map((side) => ({ side, role, avail: 0.6 }))) }],
   recommendations: [
@@ -192,6 +222,7 @@ beforeEach(() => {
   vi.spyOn(client, 'getBans').mockResolvedValue(bans)
   vi.spyOn(client, 'getMacro').mockResolvedValue(macro)
   vi.spyOn(client, 'getTendencies').mockResolvedValue(tendencies)
+  vi.spyOn(client, 'getEarlyGame').mockResolvedValue(earlyGame)
   vi.spyOn(client, 'getPlan').mockResolvedValue(plan)
   vi.spyOn(window, 'print').mockImplementation(() => {})
 })
@@ -219,12 +250,13 @@ describe('DossierView', () => {
   test('shows the sections in order', async () => {
     renderDossier()
     await screen.findByRole('region', { name: 'Series plan' })
-    await screen.findByRole('region', { name: 'Opponent map tempo' })
+    await screen.findByRole('region', { name: 'Opponent early game' })
     expect(regionNames()).toEqual([
       'Their players',
       'Banned against them',
       'Opponent draft tendencies',
       'Opponent map tempo',
+      'Opponent early game',
       'Series plan',
     ])
   })
@@ -321,6 +353,14 @@ describe('DossierView', () => {
     expect(client.getPool).toHaveBeenLastCalledWith('opp', expect.objectContaining({ asOf: '2019-01-01' }))
   })
 
+  test('the players table header carries the legend of the compact figures, for the printed page', async () => {
+    renderDossier()
+    const section = await screen.findByRole('region', { name: 'Their players' })
+    const header = within(section).getByRole('columnheader', { name: /Top comfort champions/ })
+    expect(header).toHaveTextContent('games · win rate · comfort')
+    expect(header.querySelector('.player-champions-legend')).not.toBeNull()
+  })
+
   test('their players: one row per role with the player and the top three champions', async () => {
     renderDossier()
     const section = await screen.findByRole('region', { name: 'Their players' })
@@ -334,6 +374,8 @@ describe('DossierView', () => {
     expect(champions).toHaveLength(3)
     expect(champions[0]).toHaveTextContent('Gnar')
     expect(champions[0]).toHaveTextContent('Games: 12 · win rate 58% · comfort 90%')
+    // the compact figures of the printed page, with the order and separator of the catalogue
+    expect(champions[0]).toHaveTextContent('12 · 58% · 90%')
     expect(champions[2]).toHaveTextContent('Ornn')
     expect(within(top).queryByText('Fiora')).not.toBeInTheDocument()
     expect(jungle).toHaveTextContent(/Jungle\s*–/)
@@ -403,10 +445,10 @@ describe('DossierView', () => {
   test('leaves out the plan and the brief when the plan cannot be computed, and shows no error', async () => {
     vi.spyOn(client, 'getPlan').mockRejectedValue(new client.ApiError(500, 'boom'))
     renderDossier()
-    await screen.findByRole('region', { name: 'Opponent map tempo' })
+    await screen.findByRole('region', { name: 'Opponent early game' })
     await waitFor(() => expect(client.getPlan).toHaveBeenCalled())
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(regionNames()).toEqual(['Their players', 'Banned against them', 'Opponent draft tendencies', 'Opponent map tempo'])
+    expect(regionNames()).toEqual(['Their players', 'Banned against them', 'Opponent draft tendencies', 'Opponent map tempo', 'Opponent early game'])
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Prep brief' })).not.toBeInTheDocument()
   })
@@ -449,7 +491,7 @@ describe('DossierView', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  test('a pending plan can be left out on purpose once the four core sections are ready', async () => {
+  test('a pending plan can be left out on purpose once the five core sections are ready', async () => {
     const slowPlan = deferred<PlanOut>()
     vi.spyOn(client, 'getPlan').mockReturnValue(slowPlan.promise)
     const user = userEvent.setup()
@@ -513,6 +555,35 @@ describe('DossierView', () => {
     await waitFor(() => expect(button).toBeEnabled())
   })
 
+  test('a failed early game request is shown under its own title', async () => {
+    vi.spyOn(client, 'getEarlyGame').mockRejectedValue(new client.ApiError(503, 'old database'))
+    renderDossier()
+    const alert = await screen.findByRole('alert')
+    const box = alert.closest('.dossier-section') as HTMLElement
+    expect(within(box).getByText('Early game')).toBeInTheDocument()
+  })
+
+  test('print waits for the early game section too, which is shown in compact form', async () => {
+    const slowEarlyGame = deferred<TeamEarlyGameOut>()
+    vi.spyOn(client, 'getEarlyGame').mockReturnValue(slowEarlyGame.promise)
+    renderDossier()
+    const button = await printButton()
+    await screen.findByRole('region', { name: 'Series plan' })
+    expect(button).toBeDisabled()
+    expect(screen.getByRole('status')).toHaveTextContent('Opponent early game')
+    await act(async () => slowEarlyGame.resolve(earlyGame))
+    await waitFor(() => expect(button).toBeEnabled())
+    const section = screen.getByRole('region', { name: 'Opponent early game' })
+    expect(section).toHaveAttribute('data-compact', 'true')
+    expect(within(section).getByText('First blood: 9 of 20 games · median 4:05')).toBeInTheDocument()
+  })
+
+  test('requests the early game with the scouting filters', async () => {
+    renderDossier({ leagues: ['LEC'] })
+    await screen.findByRole('region', { name: 'Opponent early game' })
+    expect(client.getEarlyGame).toHaveBeenLastCalledWith('opp', expect.objectContaining({ leagues: ['LEC'] }))
+  })
+
   test('a section that failed is a settled omission, so print is allowed', async () => {
     vi.spyOn(client, 'getBans').mockRejectedValue(new client.ApiError(500, 'boom'))
     vi.spyOn(client, 'getPlan').mockRejectedValue(new client.ApiError(500, 'boom'))
@@ -545,6 +616,7 @@ describe('DossierView', () => {
     expect(client.getBans).not.toHaveBeenCalled()
     expect(client.getMacro).not.toHaveBeenCalled()
     expect(client.getTendencies).not.toHaveBeenCalled()
+    expect(client.getEarlyGame).not.toHaveBeenCalled()
     expect(client.getPlan).not.toHaveBeenCalled()
   })
 
@@ -587,10 +659,33 @@ describe('the printed layout', () => {
 
   const rule = (selector: RegExp) => printBlock.match(new RegExp(`${selector.source}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
 
+  test('prints each player\'s three champions as chips on one line', () => {
+    const list = rule(/\.player-champions/)
+    expect(list, 'the print block styles .player-champions').not.toBe('')
+    expect(list).toMatch(/flex-direction:\s*row\s*(!important)?\s*;/)
+    expect(list).toMatch(/flex-wrap:\s*nowrap\s*(!important)?\s*;/)
+    expect(rule(/\.player-champion/)).toMatch(/white-space:\s*nowrap/)
+  })
+
   test('prints the tendencies box and the tempo box in one column, not in two narrow ones', () => {
     const columns = rule(/\.dossier-columns/)
     expect(columns, 'the print block styles .dossier-columns').not.toBe('')
     expect(columns).toMatch(/grid-template-columns:\s*1fr\s*(!important)?\s*;/)
+  })
+
+  test('shows the legend of the compact figures on paper only', () => {
+    expect(printCss).toMatch(/\.player-champions-legend\s*\{\s*display:\s*none/)
+    expect(rule(/\.player-champions-legend/)).toMatch(/display:\s*inline/)
+  })
+
+  test('prints the early-game map beside its lines', () => {
+    expect(rule(/\.early-game-body/)).toMatch(/flex-wrap:\s*nowrap/)
+  })
+
+  test('prints the early-game map at 140 px with its lines in two columns', () => {
+    expect(rule(/\.early-game-map svg/)).toMatch(/width:\s*140px\s*!important/)
+    expect(rule(/\.early-game-map svg/)).toMatch(/height:\s*140px\s*!important/)
+    expect(rule(/\.early-game-lines/)).toMatch(/column-count:\s*2/)
   })
 
   test('lays the draft tendencies out as three columns, with the pocket picks spanning two', () => {

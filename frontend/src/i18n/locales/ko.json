@@ -101,6 +101,31 @@
       "pocketPicks": "포켓 픽",
       "roleGames": "{{role}} {{games}}",
       "pocketRecord": "{{games}}경기 중 {{wins}}승"
+    },
+    "earlyGame": {
+      "title": "초반 교전",
+      "section": "{{team}} 초반 교전",
+      "map": "처음 {{minutes}}분 동안 {{kills}}, {{deaths}}",
+      "mapSampled": "처음 {{minutes}}분 동안 {{kills}}, {{deaths}} ({{total}}건 중 {{shown}}건 표시)",
+      "sampled": "교전 {{total}}건 중 {{shown}}건 표시",
+      "killCount_other": "킬 {{count}}회",
+      "deathCount_other": "데스 {{count}}회",
+      "kills": "킬",
+      "deaths": "데스",
+      "firstBlood_other": "퍼스트 블러드: {{count}}경기 중 {{taken}}회 · 중앙값 {{time}}",
+      "firstBloodNone": "퍼스트 블러드: {{value}}",
+      "firstGank": "정글러의 첫 갱킹 ({{time}}까지)",
+      "median": "중앙값 {{time}}",
+      "noGank_other": "{{time}}까지 정글러가 관여한 킬이 없는 경기: {{count}}경기",
+      "noGankNone": "{{time}}까지 정글러가 관여한 킬이 없는 경기: {{value}}",
+      "killRegions": "킬이 나는 지역 (처음 {{minutes}}분)",
+      "region": {
+        "top": "탑",
+        "mid": "미드",
+        "bot": "바텀",
+        "jungle": "정글과 강",
+        "base": "본진"
+      }
     }
   },
   "plan": {
@@ -189,7 +214,9 @@
       "title": "상대 선수",
       "player": "선수",
       "topChampions": "숙련도 높은 챔피언",
-      "figures": "경기 {{games}} · 승률 {{winRate}} · 숙련도 {{comfort}}"
+      "figures": "경기 {{games}} · 승률 {{winRate}} · 숙련도 {{comfort}}",
+      "legend": "경기 · 승률 · 숙련도",
+      "compact": "{{games}} · {{winRate}} · {{comfort}}"
     },
     "bans": {
       "section": "이 팀 상대로 밴된 챔피언",

@@ -13,6 +13,7 @@ import type {
   ScoutFilters,
   SeriesDetailOut,
   SeriesSummaryOut,
+  TeamEarlyGameOut,
   TeamMacroOut,
   TeamOut,
   TeamPoolOut,
@@ -76,6 +77,9 @@ export const getMacro = (teamId: string, f: ScoutFilters) =>
 
 export const getTendencies = (teamId: string, f: ScoutFilters) =>
   request<TeamTendenciesOut>(`/api/teams/${encodeURIComponent(teamId)}/tendencies?${filterQuery(f)}`)
+
+export const getEarlyGame = (teamId: string, f: ScoutFilters) =>
+  request<TeamEarlyGameOut>(`/api/teams/${encodeURIComponent(teamId)}/early-game?${filterQuery(f)}`)
 
 export async function getEvaluation(): Promise<EvaluationOut | null> {
   try {
