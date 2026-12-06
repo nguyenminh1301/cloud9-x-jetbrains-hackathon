@@ -62,6 +62,7 @@
 
 ### Changed
 
+- The AI workflow write-up, the README tools section and the workflow log now say that every agent session ran in JetBrains Air inside PyCharm, and name Junie and Kiro as "in Air" instead of command-line tools.
 - The Method page's explanations (how comfort, the next-action model and the series simulation work, the "no evaluation yet" hint and the training and skipped-games notes) are now translated into every interface language, with the model's numbers filled in from the code rather than written into the translations (`docs/decisions/0003-translate-the-method-page.md`); the English text is unchanged.
 - Git worktrees under `.worktrees/` are now allowed for parallel agent work; the main checkout remains the integration point.
 
