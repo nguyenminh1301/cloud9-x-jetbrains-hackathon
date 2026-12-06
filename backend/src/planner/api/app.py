@@ -623,6 +623,11 @@ def create_app(
         def ui(path: str) -> FileResponse:
             if path == "api" or path.startswith("api/"):
                 raise HTTPException(status_code=404, detail="Not Found")
+            # Files Vite copies from frontend/public (favicon, web icons, manifest, logo) sit at the build root.
+            root = ui_dir.resolve()
+            candidate = (root / path).resolve()
+            if path and candidate.parent == root and candidate.is_file():
+                return FileResponse(candidate)
             return FileResponse(index_file)
 
     else:

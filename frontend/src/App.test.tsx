@@ -16,7 +16,7 @@ afterEach(() => vi.restoreAllMocks())
 
 test('renders the navigation and the Riot notice', () => {
   renderShell(<App />)
-  expect(screen.getByText('Fearless Series Planner')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Fearless Series Planner' })).toHaveAttribute('src', '/fearless-horizontal-dark.svg')
   expect(screen.getByRole('button', { name: 'Scout' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByText(/created under Riot Games' "Legal Jibber Jabber" policy/)).toBeInTheDocument()
 })
