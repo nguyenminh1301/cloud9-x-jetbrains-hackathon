@@ -13,6 +13,7 @@ Private, per-developer working files (scratch plans, progress notes, reports) be
 | `decisions/` | Short decision records for choices made after a spec was approved. | `NNNN-<topic>.md` |
 | `i18n/` | The glossary of draft terms shared by the interface translations, with each language's review status. | `glossary.md` |
 | `submission/` | Material for the hackathon submission, such as the demo video script. | `<topic>.md` |
+| `brand/` | The logo: SVG masters, PNG and one-colour exports, web icons, mockup board and usage guide. | `README.md`, `logo/fearless-<variant>-dark.svg` or `-light.svg` |
 | `ai-workflow/` | Dated log of how JetBrains tools and coding agents were used; it feeds the hackathon's AI workflow write-up. | `YYYY-MM-DD.md` |
 
 ## Conventions
