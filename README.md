@@ -9,7 +9,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 ## Status
 
 The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. An optional prep brief needs an `ANTHROPIC_API_KEY`. The interface is available in six languages.
-The design and implementation plans are kept in each developer's private workspace; lasting decisions are recorded in [docs/decisions/](docs/decisions/).
+The design and implementation plans are kept in each developer's private workspace; and so are the decision records.
 
 ## Data
 
@@ -34,7 +34,7 @@ Languages: the interface is available in English, Korean, Simplified Chinese, Vi
 
 `planner setup` reads the data from `--data <path>`, from `STL_DATA_DIR`, or from `../stl-hackathon-2026-grid-starter` next to this repository.
 It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
-Player roles are not in the data, so they are inferred during the build; see [docs/decisions/0001-infer-player-roles.md](docs/decisions/0001-infer-player-roles.md).
+Player roles are not in the data, so they are inferred during the build: each player's most common detected role for a team, from jungle-monster and lane-minion kills and early positions.
 
 `planner setup` ends by measuring the next-action model on games after 2026-04-01, which it never trains on, against a popularity baseline; run `uv run planner evaluate` to repeat that measurement.
 
@@ -78,8 +78,7 @@ Every agent session ran in JetBrains Air inside PyCharm, which runs coding agent
 Claude Code planned the work and wrote parts such as the series simulator. Junie in Air and Kiro in Air took delegated tasks, and agents from different model families reviewed each other's changes.
 The agents read the project rules in `AGENTS.md` and `.junie/guidelines.md`.
 
-- [AI_SHOWCASE.md](AI_SHOWCASE.md) tells the story: how the work was split, how context was given, which defects the reviews caught, what did not work and what was learned. It is built from the dated log in [docs/ai-workflow/](docs/ai-workflow/).
-- [docs/submission/demo-script.md](docs/submission/demo-script.md) is the script for the demo video of at most three minutes.
+- [AI_SHOWCASE.md](AI_SHOWCASE.md) tells the story: how the work was split, how context was given, which defects the reviews caught, what did not work and what was learned. It is built from the private dated workflow log.
 
 ## Contributing
 

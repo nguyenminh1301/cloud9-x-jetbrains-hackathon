@@ -7,7 +7,6 @@ the lane assignment of the remaining three players with the smallest total dista
 positions.
 Single games are noisy (lane swaps, missing purchases), so a player's role is their most common detected
 role while playing for one team; the per-game detection and finally roster order only settle conflicts.
-See docs/decisions/0001-infer-player-roles.md.
 """
 
 from __future__ import annotations

@@ -12,7 +12,7 @@ description: Always active. Sets communication, scope, data-licence boundaries a
 - Write code identifiers, comments, documentation and GitHub content in English. Hackathon submission material must be in English.
 - This repository is a solo entry to the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (League of Legends). It builds the Fearless Series Planner: a local web app that plans a whole Fearless Draft series from GRID match data.
 - The binding design is `.workspace/plans/superpowers/specs/2026-12-03-fearless-series-planner-design.md` (private, not tracked) (the spec). Requirement IDs (`F-1`, `C-2`, …) in it are the stable references for plans, branches and code comments.
-- Implementation plans live in `.workspace/plans/superpowers/plans/` (private, not tracked). Read the spec and the current plan before working on a feature. Stop and ask before going against the spec; change it only through a decision record in `docs/decisions/` (see `docs/README.md`).
+- Implementation plans live in `.workspace/plans/superpowers/plans/` (private, not tracked). Read the spec and the current plan before working on a feature. Stop and ask before going against the spec; change it only through a decision record in `.workspace/reports/docs/decisions/` (private).
 - Implement only the requested scope; do not add speculative application code, dependencies or abstractions. Stretch features (priority `X` in the spec) wait until every `M` and `S` feature is done.
 - The submission deadline is 2027-01-12 11:00 Pacific Time; the internal target is 2027-01-11. Raise schedule risk to the owner as soon as it appears.
 
@@ -74,7 +74,7 @@ Update both copies in the same change; do not maintain divergent policies.
 - **Hackathon exception.** The hackathon judges the use of JetBrains tools and offers a bonus prize for the AI-powered workflow story. Describing that workflow is therefore project content:
   - the README's tools section;
   - the spec's JetBrains tool plan (§9);
-  - the dated log in `docs/ai-workflow/`;
+  - the dated log in `.workspace/reports/docs/ai-workflow/` (private);
   - `AI_SHOWCASE.md`;
   - the committed `.idea/`, `.junie/` and `.air/` folders.
   These files may name JetBrains IDEs, JetBrains Air, Junie and other agents and say what each did. Nowhere else.

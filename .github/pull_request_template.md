@@ -4,7 +4,7 @@
 
 ## Spec requirements
 
-<!-- List the spec IDs this PR delivers or changes (for example F-1, F-5). Link a decision record in docs/decisions/ if the spec changed. -->
+<!-- List the spec IDs this PR delivers or changes (for example F-1, F-5). Describe any decision record/ if the spec changed. -->
 
 ## Type of change
 

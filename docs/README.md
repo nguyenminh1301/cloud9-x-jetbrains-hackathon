@@ -8,16 +8,12 @@ Private, per-developer working files (scratch plans, progress notes, reports) be
 
 | Folder | What goes there | File name |
 |---|---|---|
-| `decisions/` | Short decision records for choices made after a spec was approved. | `NNNN-<topic>.md` |
-| `i18n/` | The glossary of draft terms shared by the interface translations, with each language's review status. | `glossary.md` |
-| `submission/` | Material for the hackathon submission, such as the demo video script. | `<topic>.md` |
 | `brand/` | The logo: SVG masters, PNG and one-colour exports, web icons, mockup board and usage guide. | `README.md`, `logo/fearless-<variant>-dark.svg` or `-light.svg` |
-| `ai-workflow/` | Dated log of how JetBrains tools and coding agents were used; it feeds the hackathon's AI workflow write-up. | `YYYY-MM-DD.md` |
 
 ## Conventions
 
 - **Language:** English (submission materials must be in English).
-- **Specs and plans** are private working files in `.workspace/plans/`, not tracked here.
+- **Specs, plans, decision records, the AI workflow log, the glossary and the demo script** are private working files in `.workspace/`, not tracked here.
 - **Header block:** every spec, plan and decision record starts with a metadata table: `Status`, `Date`, `Owner`, `Related`.
   - `Status` is one of `Draft`, `Approved (YYYY-MM-DD)`, `Superseded by <file>`.
 - **Stable section IDs:** specs number their sections (`## 4. Constraints`) and requirements carry IDs

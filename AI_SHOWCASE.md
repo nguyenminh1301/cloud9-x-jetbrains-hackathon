@@ -2,7 +2,7 @@
 
 This is the entry for the Best AI-Powered Workflow Story prize. It describes how the Fearless Series Planner was built by one person directing several coding agents and a set of JetBrains tools, what that setup caught, and what it did not.
 
-The source material is the dated log in [docs/ai-workflow/](docs/ai-workflow/). Every number below comes from that log. The log records tools, models and findings but not hours, token counts or costs, so this document makes no claim about speed or cost. It contains no raw match records.
+The source material is the private dated workflow log kept during the project. Every number below comes from that log. The log records tools, models and findings but not hours, token counts or costs, so this document makes no claim about speed or cost. It contains no raw match records.
 
 ## The short version
 
@@ -51,7 +51,7 @@ The project keeps its shared memory in files that agents read at the start of a 
 
 - **A binding spec.** The approved design in the private workspace fixes the audience, the requirement IDs and the constraints. Plans and branches refer to those IDs.
 - **Plans with done-criteria.** The features have plans in the private workspace, and several features can share one plan. A plan names the files, the test-first steps, the interfaces and the checks. Claude Code wrote the plans listed in the table above from the spec.
-- **Decision records.** A choice made after the spec was approved goes into `docs/decisions/`, so no agent has to rediscover it. Examples are the role inference and the rule that draft priority is separate from side.
+- **Decision records.** A choice made after the spec was approved goes into a decision record, so no agent has to rediscover it. Examples are the role inference and the rule that draft priority is separate from side.
 - **Rules files.** `AGENTS.md` and the mirrored `.agents/` and `.claude/` rules cover scope, naming, the Git policy and the data licence. `.junie/guidelines.md` summarises the main rules for Junie and points to the rest. Kiro wrote it from a tight brief, touched no other file and needed no corrections.
 - **Briefs.** A brief for a delegated task names the branch, the files, the commit message and what is off-limits. The log records that tight briefs worked well, and that splitting work across agents works best when each brief names the exact files, interfaces and checks.
 - **Reports of what was skipped.** Agents were asked to say what they had not done. Junie's notes on the map tempo route said it had not timed the route on the real database, because it was not allowed to read it. Claude Code then timed it.
@@ -137,10 +137,7 @@ The log reports the measurements below, made on the real database. Claude Code t
 
 ## Where to look
 
-- [docs/ai-workflow/](docs/ai-workflow/): the dated log this document summarises.
 - The design spec and the implementation plans, kept in the private workspace.
-- [Decision records](docs/decisions/).
 - [.junie/guidelines.md](.junie/guidelines.md) and [AGENTS.md](AGENTS.md): the rules files agents load.
 - `.idea/runConfigurations/`: the shared run configurations for the backend and the frontend.
 - [README.md](README.md): how to run the app.
-- [docs/submission/demo-script.md](docs/submission/demo-script.md): the script for the demo video.
