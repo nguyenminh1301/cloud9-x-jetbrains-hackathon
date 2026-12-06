@@ -53,6 +53,7 @@
 - `POST /api/brief`, an optional prep brief written by Claude from numbers the planner computed (both teams' top comfort picks, bans against them and the series plan); every number in the text, with its sign and unit, must appear in those numbers or the brief is rejected with HTTP 502 after one retry; the request always goes to Anthropic's own API, and without `ANTHROPIC_API_KEY` the route answers 503 and `GET /api/health` reports `brief: false`.
 - A "Prep brief" box on the Plan page, shown only when the server can write one: it writes a short staff brief from the current plan, offers Copy, names the model and time, and shows the server's reason instead of the text when the brief failed a check; a new plan request starts a new brief.
 - The AI workflow log for map tempo and the prep brief (`docs/ai-workflow/2026-12-05.md`), including the second-opinion review that hardened the brief's number check.
+- A dated log of how onboarding by role and the six interface languages were designed, built and reviewed with coding agents (`docs/ai-workflow/2026-12-06.md`).
 
 ### Changed
 
