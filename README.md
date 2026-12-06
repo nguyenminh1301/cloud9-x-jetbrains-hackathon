@@ -74,8 +74,8 @@ The shared IDE run configurations "frontend dev" and "frontend test" run the sam
 ## Built with JetBrains tools and coding agents
 
 The backend was built in PyCharm, using its test run configurations, inspections, profiler and database tools. The shared run configurations are in `.idea/runConfigurations/`.
-Every agent session ran in JetBrains Air inside PyCharm, which runs coding agents side by side in the IDE and shows their progress. The owner followed, reviewed and steered each session there and reviewed the diffs with the IDE's diff view and tests.
-Claude Code planned the work and wrote parts such as the series simulator. Junie in Air and Kiro in Air took delegated tasks, and agents from different model families reviewed each other's changes.
+Claude Code planned the work and wrote a brief for each task. Junie and Kiro carried the tasks out, first from the command line and later as JetBrains Air sessions in PyCharm, where the owner ran each brief and reviewed the result with the IDE's diff view and tests.
+Claude Code planned the work and wrote parts such as the series simulator. Junie and Kiro took delegated tasks, and agents from different model families reviewed each other's changes.
 The agents read the project rules in `AGENTS.md` and `.junie/guidelines.md`.
 
 - [AI_SHOWCASE.md](AI_SHOWCASE.md) tells the story: how the work was split, how context was given, which defects the reviews caught, what did not work and what was learned. It is built from the private dated workflow log.

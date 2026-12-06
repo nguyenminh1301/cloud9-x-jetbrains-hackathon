@@ -60,6 +60,8 @@
 
 ### Changed
 
+- The AI workflow write-up and the README tools section describe the real hand-off between tools: Claude Code planned and wrote briefs in the Claude desktop app, Junie and Kiro first ran from the command line and later as JetBrains Air sessions in PyCharm; an earlier statement that every session ran in Air is corrected.
+
 - Design specs and implementation plans now live only in each developer's private `.workspace/plans/` folder instead of `docs/`; decision records, the AI workflow log, the translation glossary and the demo script moved to the private workspace too, and `docs/` keeps only the logo.
 
 - The AI workflow write-up, the README tools section and the workflow log now say that every agent session ran in JetBrains Air inside PyCharm, and name Junie and Kiro as "in Air" instead of command-line tools.
