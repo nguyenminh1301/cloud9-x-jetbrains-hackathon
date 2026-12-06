@@ -22,3 +22,10 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub
 window.HTMLElement.prototype.scrollIntoView = () => {}
+
+// Saved preferences and the address must not leak between tests.
+afterEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+  window.location.hash = ''
+})

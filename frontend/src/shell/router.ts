@@ -1,0 +1,60 @@
+import { useCallback, useSyncExternalStore } from 'react'
+import { getRole } from '../prefs/role'
+import { readJson, writeJson } from '../prefs/storage'
+
+export type Page = 'start' | 'scout' | 'plan' | 'board' | 'method'
+
+const PAGES: readonly Page[] = ['start', 'scout', 'plan', 'board', 'method']
+const PAGE_KEY = 'fsp.page'
+const isPage = (v: unknown): v is Page => typeof v === 'string' && (PAGES as readonly string[]).includes(v)
+
+const parseHash = (): Page | null => {
+  const match = /^#\/([a-z]+)$/.exec(window.location.hash)
+  return match && isPage(match[1]) ? match[1] : null
+}
+
+/** The page shown when the address names none: the last page visited, else Start for a new visitor. */
+const fallbackPage = (): Page => readJson<Page | null>(PAGE_KEY, null, (v): v is Page | null => v === null || isPage(v)) ?? (getRole() === null ? 'start' : 'scout')
+
+const currentPage = (): Page => parseHash() ?? fallbackPage()
+
+const listeners = new Set<() => void>()
+const notify = () => listeners.forEach((l) => l())
+
+/** Remember the page the visit opened on, and give an entry without a valid hash its own address in place. */
+function settleInitialPage() {
+  const page = parseHash()
+  if (page) {
+    writeJson(PAGE_KEY, page)
+    return
+  }
+  const fallback = fallbackPage()
+  writeJson(PAGE_KEY, fallback)
+  window.history.replaceState(window.history.state, '', `#/${fallback}`)
+}
+
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) settleInitialPage()
+  listeners.add(listener)
+  const onHash = () => {
+    const page = parseHash()
+    if (page) writeJson(PAGE_KEY, page)
+    listener()
+  }
+  window.addEventListener('hashchange', onHash)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('hashchange', onHash)
+  }
+}
+
+/** The current page and a setter; the page lives in the address as `#/<page>` and the last page is remembered. */
+export function useRoute(): [Page, (page: Page) => void] {
+  const page = useSyncExternalStore(subscribe, currentPage)
+  const setPage = useCallback((next: Page) => {
+    writeJson(PAGE_KEY, next)
+    window.location.hash = `#/${next}`
+    notify()
+  }, [])
+  return [page, setPage]
+}

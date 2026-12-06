@@ -18,10 +18,12 @@ export const tokens = {
   successEdge: '#2ea043',
   danger: '#f85149',
   attention: '#d29922',
+  popover: '#161b22',
+  popoverText: '#c9c9cf',
 } as const
 
 const dark: MantineColorsTuple = [
-  '#f2f2f3', '#c9c9cf', '#a1a1a8', '#75757d', '#2e2e33', '#232327', '#1b1b1d', '#111111', '#0a0a0a', '#050505',
+  '#f2f2f3', tokens.popoverText, '#a1a1a8', '#75757d', '#2e2e33', '#232327', '#1b1b1d', '#111111', '#0a0a0a', '#050505',
 ]
 const blue: MantineColorsTuple = [
   '#e7f1ff', '#cfe2ff', '#9ec5fe', '#6ea8fe', '#4493f8', '#4493f8', '#2f7fe6', '#1f6fd6', '#1a5fb8', '#134a90',

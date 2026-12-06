@@ -11,7 +11,8 @@
     "method": "Method",
     "dataNote": "Data: GRID match data from your own clone",
     "language": "Language",
-    "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project."
+    "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
+    "start": "Start"
   },
   "common": {
     "champion": "Champion",
@@ -111,7 +112,6 @@
       "hardFinalReset": "{{picks}} champions picked in finished games are locked, until the last game resets them."
     },
     "seriesOver": "The series is over: there are no games left to plan.",
-    "pickOpponent": "Pick an opponent in Scout to plan the series.",
     "simulated": "{{playouts}} simulated series · {{seconds}} s",
     "series": {
       "game": "Game {{n}}",
@@ -167,7 +167,6 @@
     "replay": "Replay",
     "restart": "Restart series",
     "openPlan": "Open the updated plan",
-    "pickBoth": "Pick both teams in Scout to record a series.",
     "games": "Games",
     "game": "Game {{n}}",
     "wonBy": "won by {{team}}",
@@ -204,7 +203,9 @@
     "likely": {
       "section": "Likely next",
       "title": "Most likely next for {{team}}",
-      "none": "No prediction for this step."
+      "none": "No prediction for this step.",
+      "titleNoTeam": "Most likely next",
+      "loading": "Loading the predictions…"
     },
     "search": {
       "placeholder": "Type a champion",
@@ -268,6 +269,95 @@
       "picks": "Picks",
       "bans": "Bans",
       "all": "All steps"
+    }
+  },
+  "empty": {
+    "title": "Choose both teams first",
+    "body": "The plan and the board need to know who is playing. Pick your team and the opponent in Scout.",
+    "goScout": "Go to Scout",
+    "watchReplay": "Watch a real series instead"
+  },
+  "banner": {
+    "narrow": "This app is built for a desktop browser, so some pages may not fit this screen.",
+    "dismiss": "Dismiss"
+  },
+  "start": {
+    "title": "Start",
+    "subtitle": "Plan a whole Fearless series from real pro games.",
+    "question": "What brings you here?",
+    "language": "Language",
+    "player": {
+      "title": "I play League or I'm just curious",
+      "body": "See how a pro staff could prepare: watch the planner work through a real {{team}} series, one draft step at a time. It takes about two minutes.",
+      "action": "Watch a real series",
+      "note": "Best of {{n}} · {{league}}",
+      "noteNoLeague": "Best of {{n}}",
+      "failed": "The series could not be loaded.",
+      "empty": "No series are available yet."
+    },
+    "coach": {
+      "title": "I coach or analyse a team",
+      "body": "Scout both teams, plan the series, then run the draft board during the match. A short checklist in the sidebar keeps track of where you are.",
+      "action": "Start with Scout",
+      "note": "{{n}} steps"
+    },
+    "remembered": "Your choice is remembered. Change it here at any time.",
+    "restart": "Restart the guide",
+    "recent": {
+      "title": "Recent series",
+      "note": "Open any of them in replay.",
+      "series": "Series",
+      "league": "League",
+      "date": "Date",
+      "score": "Score",
+      "replay": "Replay",
+      "replayLabel": "Replay {{blue}} vs {{orange}}",
+      "scoreValue": "{{a}}–{{b}}",
+      "empty": "No series are available yet."
+    }
+  },
+  "guide": {
+    "heading": "Get set up",
+    "progress": "{{done}} of {{total}}",
+    "items": {
+      "team": "Choose your team",
+      "opponent": "Choose the opponent",
+      "plan": "Read the series plan",
+      "record": "Record a game"
+    },
+    "stepDone": "done",
+    "stepOpen": "not done",
+    "complete": "Guide complete",
+    "hide": "Hide"
+  },
+  "nextStep": {
+    "scoutText": "Both teams are set. The plan shows what to ban, take and save across the series.",
+    "scoutButton": "Plan this series",
+    "planText": "During the match, enter each ban and pick on the board and this plan updates with them.",
+    "planButton": "Open series board"
+  },
+  "tour": {
+    "label": "Replay tour",
+    "progress": "Step {{n}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip tour",
+    "method": "How the numbers are made",
+    "1": {
+      "title": "The draft so far",
+      "body": "The bans and picks of game {{game}}, in the order they happened. Use the step buttons to move through them."
+    },
+    "2": {
+      "title": "What comes next",
+      "body": "The five champions the model thinks the team on the clock will pick or ban next. The real next step is shown above, so you can compare."
+    },
+    "3": {
+      "title": "Fearless locks",
+      "body": "A champion played in an earlier game is locked for both teams for the rest of the series. The games here show how far the series has gone and who won each game."
+    },
+    "4": {
+      "title": "The plan at this moment",
+      "body": "Open the plan to see what the planner would have recommended here, judged over the rest of the series."
     }
   }
 }

@@ -96,7 +96,7 @@ export function DraftColumns({
   names: Map<string, string>
 }) {
   return (
-    <Group align="stretch" gap="md" wrap="wrap">
+    <Group align="stretch" gap="md" wrap="wrap" data-tour="draft">
       <Column side={ours} game={game} step={step} names={names} />
       <Column side={theirs} game={game} step={step} names={names} />
     </Group>
