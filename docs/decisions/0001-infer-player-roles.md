@@ -5,7 +5,7 @@
 | Status | Accepted (2026-12-03) |
 | Date | 2026-12-03 |
 | Owner | Project owner (solo entrant) |
-| Related | Spec F-1, F-2, F-6 (§7.3.1 per-role availability); plan `docs/superpowers/plans/2026-12-03-data-foundation-plan.md` |
+| Related | Spec F-1, F-2, F-6 (§7.3.1 per-role availability); plan `2026-12-03-data-foundation-plan.md` (private workspace) |
 
 ## Context
 

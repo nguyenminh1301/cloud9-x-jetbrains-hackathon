@@ -5,7 +5,7 @@
 | Status | Accepted (2026-12-06) |
 | Date | 2026-12-06 |
 | Owner | Project owner (solo entrant) |
-| Related | Spec `docs/superpowers/specs/2026-12-05-onboarding-and-languages-design.md` (§2 non-goals, F-15); plan `docs/superpowers/plans/2026-12-05-onboarding-and-languages-plan.md`; glossary `docs/i18n/glossary.md` |
+| Related | Spec `2026-12-05-onboarding-and-languages-design.md` (private workspace) (§2 non-goals, F-15); plan `2026-12-05-onboarding-and-languages-plan.md` (private workspace); glossary `docs/i18n/glossary.md` |
 
 ## Context
 

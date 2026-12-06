@@ -5,7 +5,7 @@
 | Status | Accepted (2026-12-04) |
 | Date | 2026-12-04 |
 | Owner | Project owner (solo entrant) |
-| Related | Spec F-4, F-6, F-8; plan `docs/superpowers/plans/2026-12-04-draft-rules-and-next-action-model-plan.md` |
+| Related | Spec F-4, F-6, F-8; plan `2026-12-04-draft-rules-and-next-action-model-plan.md` (private workspace) |
 
 ## Context
 

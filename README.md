@@ -9,7 +9,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 ## Status
 
 The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. An optional prep brief needs an `ANTHROPIC_API_KEY`. The interface is available in six languages.
-The design is in [docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md](docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md).
+The design and implementation plans are kept in each developer's private workspace; lasting decisions are recorded in [docs/decisions/](docs/decisions/).
 
 ## Data
 

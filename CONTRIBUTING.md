@@ -7,7 +7,7 @@ Chat with the owner in Vietnamese.
 
 ## Development
 
-The binding design is the [spec](docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md); documentation conventions are in [docs/README.md](docs/README.md).
+The design spec and implementation plans live in the private `.workspace/` folder; lasting decisions are in [docs/decisions/](docs/decisions/) and documentation conventions in [docs/README.md](docs/README.md).
 Read AGENTS.md or CLAUDE.md and the applicable rules before working.
 Use `.workspace/` for private working output; follow `.workspace/README.md`.
 A reusable project script must live in tracked root `scripts/`, not the ignored workspace.

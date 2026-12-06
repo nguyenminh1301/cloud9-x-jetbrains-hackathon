@@ -10,8 +10,8 @@ Before doing any work, read these files:
 - [base rules](../.agents/rules/base.md)
 - [naming rules](../.agents/rules/naming.md)
 - [git workflow](../.agents/rules/git_workflow.md), before any branch, commit or pull request
-- [design spec](../docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md), the binding design
-- [implementation plans](../docs/superpowers/plans/), read the current plan before working on a feature
+- design spec in `.workspace/plans/superpowers/specs/2026-12-03-fearless-series-planner-design.md` (private workspace), the binding design
+- implementation plans in `.workspace/plans/superpowers/plans/` (private workspace), read the current plan before working on a feature
 
 ## GRID data licence
 

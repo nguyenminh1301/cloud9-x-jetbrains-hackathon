@@ -8,8 +8,6 @@ Private, per-developer working files (scratch plans, progress notes, reports) be
 
 | Folder | What goes there | File name |
 |---|---|---|
-| `superpowers/specs/` | Design docs: what we build and why. One per feature or project. | `YYYY-MM-DD-<topic>-design.md` |
-| `superpowers/plans/` | Implementation plans derived from a spec: ordered tasks with done-criteria. | `YYYY-MM-DD-<topic>-plan.md` |
 | `decisions/` | Short decision records for choices made after a spec was approved. | `NNNN-<topic>.md` |
 | `i18n/` | The glossary of draft terms shared by the interface translations, with each language's review status. | `glossary.md` |
 | `submission/` | Material for the hackathon submission, such as the demo video script. | `<topic>.md` |
@@ -19,7 +17,8 @@ Private, per-developer working files (scratch plans, progress notes, reports) be
 ## Conventions
 
 - **Language:** English (submission materials must be in English).
-- **Header block:** every spec and plan starts with a metadata table: `Status`, `Date`, `Owner`, `Related`.
+- **Specs and plans** are private working files in `.workspace/plans/`, not tracked here.
+- **Header block:** every spec, plan and decision record starts with a metadata table: `Status`, `Date`, `Owner`, `Related`.
   - `Status` is one of `Draft`, `Approved (YYYY-MM-DD)`, `Superseded by <file>`.
 - **Stable section IDs:** specs number their sections (`## 4. Constraints`) and requirements carry IDs
   (`F-3`, `C-2`). Plans, PR descriptions and code comments refer to those IDs, never to page positions.

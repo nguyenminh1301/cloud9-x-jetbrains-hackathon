@@ -49,8 +49,8 @@ The log does not record work in DataGrip or WebStorm either, so this document ma
 
 The project keeps its shared memory in files that agents read at the start of a task.
 
-- **A binding spec.** The approved design in `docs/superpowers/specs/` fixes the audience, the requirement IDs and the constraints. Plans and branches refer to those IDs.
-- **Plans with done-criteria.** The features have plans in `docs/superpowers/plans/`, and several features can share one plan. A plan names the files, the test-first steps, the interfaces and the checks. Claude Code wrote the plans listed in the table above from the spec.
+- **A binding spec.** The approved design in the private workspace fixes the audience, the requirement IDs and the constraints. Plans and branches refer to those IDs.
+- **Plans with done-criteria.** The features have plans in the private workspace, and several features can share one plan. A plan names the files, the test-first steps, the interfaces and the checks. Claude Code wrote the plans listed in the table above from the spec.
 - **Decision records.** A choice made after the spec was approved goes into `docs/decisions/`, so no agent has to rediscover it. Examples are the role inference and the rule that draft priority is separate from side.
 - **Rules files.** `AGENTS.md` and the mirrored `.agents/` and `.claude/` rules cover scope, naming, the Git policy and the data licence. `.junie/guidelines.md` summarises the main rules for Junie and points to the rest. Kiro wrote it from a tight brief, touched no other file and needed no corrections.
 - **Briefs.** A brief for a delegated task names the branch, the files, the commit message and what is off-limits. The log records that tight briefs worked well, and that splitting work across agents works best when each brief names the exact files, interfaces and checks.
@@ -138,7 +138,7 @@ The log reports the measurements below, made on the real database. Claude Code t
 ## Where to look
 
 - [docs/ai-workflow/](docs/ai-workflow/): the dated log this document summarises.
-- [The design spec](docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md) and the [implementation plans](docs/superpowers/plans/).
+- The design spec and the implementation plans, kept in the private workspace.
 - [Decision records](docs/decisions/).
 - [.junie/guidelines.md](.junie/guidelines.md) and [AGENTS.md](AGENTS.md): the rules files agents load.
 - `.idea/runConfigurations/`: the shared run configurations for the backend and the frontend.
