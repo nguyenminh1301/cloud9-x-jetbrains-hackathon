@@ -8,7 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 
 ## Status
 
-Design approved. The data ingest is in place: one command builds a local DuckDB database from the GRID data. Champion pool profiles and the profile API are next.
+The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. An optional prep brief needs an `ANTHROPIC_API_KEY`. The interface is available in six languages.
 The design is in [docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md](docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md).
 
 ## Data
@@ -70,6 +70,15 @@ cd frontend && npm ci && npm run dev
 Open http://localhost:5173; Vite forwards `/api` to the backend on port 8000.
 Checks: `npm run typecheck`, `npm run test` and `npm run build` in `frontend/`.
 The shared IDE run configurations "frontend dev" and "frontend test" run the same scripts.
+
+## Built with JetBrains tools and coding agents
+
+The backend was built in PyCharm, using its test run configurations, inspections, profiler and database tools. The shared run configurations are in `.idea/runConfigurations/`.
+Claude Code planned the work and wrote parts such as the series simulator. Junie CLI and Kiro CLI took delegated tasks, and agents from different model families reviewed each other's changes.
+The agents read the project rules in `AGENTS.md` and `.junie/guidelines.md`.
+
+- [AI_SHOWCASE.md](AI_SHOWCASE.md) tells the story: how the work was split, how context was given, which defects the reviews caught, what did not work and what was learned. It is built from the dated log in [docs/ai-workflow/](docs/ai-workflow/).
+- [docs/submission/demo-script.md](docs/submission/demo-script.md) is the script for the demo video of at most three minutes.
 
 ## Contributing
 
