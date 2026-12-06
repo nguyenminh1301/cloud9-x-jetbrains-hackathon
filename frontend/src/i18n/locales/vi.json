@@ -1,0 +1,363 @@
+{
+  "nav": {
+    "appName": "Fearless Series Planner",
+    "main": "Chính",
+    "groupPrepare": "Chuẩn bị",
+    "groupDuring": "Trong series",
+    "groupAbout": "Giới thiệu",
+    "scout": "Scout",
+    "plan": "Kế hoạch",
+    "board": "Bảng series",
+    "method": "Phương pháp",
+    "dataNote": "Dữ liệu: dữ liệu trận đấu GRID từ bản sao của bạn",
+    "language": "Ngôn ngữ",
+    "riotNotice": "Fearless Series Planner được tạo theo chính sách \"Legal Jibber Jabber\" của Riot Games, sử dụng tài sản thuộc sở hữu của Riot Games. Riot Games không bảo trợ hay tài trợ cho dự án này.",
+    "start": "Bắt đầu"
+  },
+  "common": {
+    "champion": "Tướng",
+    "games": "Số ván",
+    "vs": "vs",
+    "noGames": "Không có ván nào trong khoảng này",
+    "rateOf": "{{taken}} trên {{games}}",
+    "role": {
+      "top": "Đường trên",
+      "jungle": "Đi rừng",
+      "mid": "Đường giữa",
+      "bot": "Xạ thủ",
+      "support": "Hỗ trợ"
+    },
+    "roleInline": {
+      "top": "đường trên",
+      "jungle": "đi rừng",
+      "mid": "đường giữa",
+      "bot": "xạ thủ",
+      "support": "hỗ trợ"
+    },
+    "errors": {
+      "title": "Không tải được dữ liệu",
+      "unreachable": "Không kết nối được API. Hãy khởi động bằng `uv run planner serve` trong backend/.",
+      "databaseMissing": "Thiếu cơ sở dữ liệu. Hãy chạy `uv run planner setup` trong backend/.",
+      "status": "API trả về {{status}}: {{message}}"
+    }
+  },
+  "scout": {
+    "title": "Scout",
+    "subtitle": "Bể tướng của hai đội theo từng vị trí, và những tướng hay bị cấm khi gặp họ.",
+    "asOfNote": "Chỉ tính các ván trước ngày mốc",
+    "ourTeam": "Đội ta",
+    "opponent": "Đối thủ",
+    "pickOpponentPlaceholder": "Chọn đối thủ",
+    "leagues": "Giải đấu",
+    "allLeagues": "Tất cả giải",
+    "patches": "Phiên bản",
+    "allPatches": "Tất cả phiên bản",
+    "since": "Từ ngày",
+    "asOf": "Ngày mốc",
+    "role": "Vị trí",
+    "allRoles": "Tất cả vị trí",
+    "pickOurTeam": "Chọn đội ta",
+    "pickOpponent": "Chọn một đối thủ để so sánh bể tướng song song.",
+    "unknownLeague": "Giải không rõ",
+    "gamesInWindow": "{{games}} ván trong khoảng này",
+    "mostBanned": "Bị cấm nhiều nhất khi gặp họ",
+    "mostBannedList": "Bị cấm nhiều nhất khi gặp {{team}}",
+    "noBans": "Không có lượt cấm nào trong khoảng này",
+    "pool": {
+      "section": "{{team}} {{role}}",
+      "winRate": "Tỉ lệ thắng",
+      "comfort": "Độ thuần thục",
+      "comfortMeter": "Độ thuần thục {{value}}",
+      "lastPlayed": "Lần chơi gần nhất",
+      "rawRecord": "Thực tế {{wins}}–{{losses}}; kéo về {{prior}} khi mẫu nhỏ",
+      "showFewer": "Thu gọn",
+      "showAll": "Xem cả {{total}}",
+      "today": "hôm nay",
+      "daysAgo": "{{days}} ngày trước",
+      "monthsAgo": "{{months}} tháng trước"
+    },
+    "tempo": {
+      "title": "Nhịp độ bản đồ",
+      "section": "Nhịp độ bản đồ của {{team}}",
+      "firstGrubs": "Sâu Hư Không đầu",
+      "firstDrake": "Rồng đầu",
+      "riftHerald": "Sứ Giả Khe Nứt",
+      "firstTower": "Trụ đầu",
+      "firstTowerAt": "Thời điểm trụ đầu",
+      "firstDrakeAt": "Thời điểm rồng đầu",
+      "blueSide": "Phe xanh",
+      "redSide": "Phe đỏ",
+      "byChampion": "Theo tướng",
+      "byChampionTable": "Nhịp độ bản đồ của {{team}} theo tướng",
+      "noChampion": "Không có tướng nào được chơi từ {{games}} ván trở lên"
+    }
+  },
+  "plan": {
+    "title": "Kế hoạch",
+    "subtitle": "Cấm gì, lấy ngay gì hay để dành gì, cân nhắc trên cả series.",
+    "format": "Thể thức",
+    "bestOf": "Bo{{n}}",
+    "rules": "Luật",
+    "presets": {
+      "hard": "Hard Fearless",
+      "hardFinalReset": "Hard, ván cuối làm mới",
+      "soft": "Soft Fearless",
+      "off": "Cấm chọn thường"
+    },
+    "lock": {
+      "none": "Chưa có tướng nào bị khóa. Các lượt chọn nhập trên bảng series sẽ bị khóa ở đây.",
+      "standard": "Cấm chọn thường: tướng đã chọn ở các ván trước vẫn dùng được.",
+      "hard": "{{picks}} tướng đã được chọn ở các ván đã xong bị khóa.",
+      "soft": "{{picks}} tướng đã được chọn ở các ván đã xong bị khóa với đội đã chọn chúng.",
+      "hardFinalReset": "{{picks}} tướng đã được chọn ở các ván đã xong bị khóa, cho đến khi ván cuối làm mới."
+    },
+    "seriesOver": "Series đã kết thúc: không còn ván nào để lên kế hoạch.",
+    "simulated": "{{playouts}} series mô phỏng · {{seconds}} giây",
+    "series": {
+      "game": "Ván {{n}}",
+      "next": "Ván tới",
+      "willBePlayed": "Chắc chắn diễn ra",
+      "chance": "Khả năng {{value}}%"
+    },
+    "matrix": {
+      "title": "Độ thuần thục còn lại nếu series tiếp diễn",
+      "table": "Độ thuần thục còn lại theo vị trí và ván",
+      "role": "Vị trí",
+      "ourRole": "Ta: {{role}}",
+      "theirRole": "Đối thủ: {{role}}",
+      "noData": "Không có dữ liệu",
+      "runningLow": ", sắp cạn",
+      "note": "Độ thuần thục trung bình của hai tướng tốt nhất còn mở ở mỗi vị trí: sau khóa Fearless và các lượt cấm của ván đó, tính tại lúc vị trí được chọn. Màu đỏ đánh dấu vị trí đã mất hơn một nửa độ thuần thục so với ván tới."
+    },
+    "recs": {
+      "title": "Đề xuất cho ván {{game}}",
+      "empty": "Lúc này không lượt cấm, chọn sớm hay để dành nào tốt hơn việc chơi các tướng tủ nhất.",
+      "list": "Đề xuất",
+      "ban": "Cấm",
+      "take": "Lấy ngay",
+      "save": "Để dành",
+      "saveFrom": "{{name}} cho ván {{game}} trở đi",
+      "gainNote": "Lợi ích là mức thay đổi của chênh lệch độ thuần thục kỳ vọng, cộng dồn qua các ván còn lại, so với chơi ưu tiên độ thuần thục; {{unit}} tương đương một vị trí được thêm {{points}} điểm độ thuần thục trong một ván chắc chắn diễn ra."
+    },
+    "reason": {
+      "comfortOurs": "Độ thuần thục {{role}} của ta ở ván {{game}}: {{change}}",
+      "comfortTheirs": "Độ thuần thục {{role}} của đối thủ ở ván {{game}}: {{change}}",
+      "exhausted": "Đối thủ ({{role}}): {{used}} trong top-{{of}} tướng của họ đã được dùng, bị cấm hoặc bị khóa"
+    },
+    "brief": {
+      "section": "Bản tóm tắt chuẩn bị",
+      "title": "Bản tóm tắt chuẩn bị",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "write": "Viết bản tóm tắt",
+      "writeAgain": "Viết lại",
+      "writing": "Đang viết từ các con số ở trên…",
+      "refused": "Không hiển thị bản tóm tắt: {{message}}.",
+      "credit": "Do {{model}} viết trong {{seconds}} giây chỉ từ các con số đã tính; mọi con số trong đó đều nằm trong số đó.",
+      "copyBlocked": "Trình duyệt này chặn sao chép: hãy bôi đen văn bản rồi sao chép.",
+      "intro": "Bản tóm tắt ngắn về phần scout và kế hoạch này, để chia sẻ với ban huấn luyện.",
+      "englishOnly": "Bản tóm tắt được viết bằng tiếng Anh, vì bước kiểm tra số liệu đọc văn bản tiếng Anh."
+    }
+  },
+  "board": {
+    "title": "Bảng series",
+    "subtitle": "Nhập cấm và chọn ngay khi chúng diễn ra; khóa Fearless và kế hoạch tự cập nhật.",
+    "mode": "Chế độ",
+    "live": "Trực tiếp",
+    "replay": "Xem lại",
+    "restart": "Bắt đầu lại series",
+    "openPlan": "Mở kế hoạch đã cập nhật",
+    "games": "Các ván",
+    "game": "Ván {{n}}",
+    "wonBy": "{{team}} thắng",
+    "liveGame": "đang đấu",
+    "score": "{{ours}} {{oursWins}}–{{theirsWins}} {{theirs}}",
+    "seriesOver": "Series kết thúc: {{team}} thắng {{won}}–{{lost}}.",
+    "undoResult": "<kbd>Backspace</kbd> hoàn tác kết quả.",
+    "winnerPrompt": "Ai thắng ván {{n}}?",
+    "blueWinner": "<kbd>B</kbd> {{team}} (xanh)",
+    "redWinner": "<kbd>R</kbd> {{team}} (đỏ)",
+    "undoPick": "<kbd>Backspace</kbd> hoàn tác lượt chọn cuối.",
+    "step": "Bước {{n}} · {{action}}",
+    "actionPick": "Chọn",
+    "actionBan": "Cấm",
+    "actionPending": "…",
+    "picksNext": "{{team}} chọn tiếp",
+    "bansNext": "{{team}} cấm tiếp",
+    "keys": "<kbd>Enter</kbd> khóa · <kbd>Backspace</kbd> hoàn tác",
+    "swapSides": "Đổi phe",
+    "swapFirst": "Đổi đội chọn trước",
+    "pickFor": "Chọn cho {{team}}",
+    "banFor": "Cấm cho {{team}}",
+    "draft": {
+      "section": "Cấm chọn của {{team}}",
+      "bans": "Cấm",
+      "picks": "Chọn",
+      "banSlot": "Cấm {{n}}",
+      "pickSlot": "Chọn {{n}}",
+      "blue": "Phe xanh",
+      "red": "Phe đỏ",
+      "blueFirst": "Phe xanh · chọn trước",
+      "redFirst": "Phe đỏ · chọn trước"
+    },
+    "likely": {
+      "section": "Dự đoán tiếp theo",
+      "title": "Lựa chọn khả dĩ nhất tiếp theo của {{team}}",
+      "none": "Không có dự đoán cho bước này.",
+      "titleNoTeam": "Lựa chọn khả dĩ nhất tiếp theo",
+      "loading": "Đang tải dự đoán…"
+    },
+    "search": {
+      "placeholder": "Gõ tên tướng",
+      "matches": "Tướng khớp",
+      "available": "Còn dùng được",
+      "unavailable": "Không dùng được"
+    },
+    "reason": {
+      "banned": "Bị cấm ván này",
+      "picked": "Đã chọn ván này",
+      "locked": "Bị khóa: đã chọn ở ván {{game}}"
+    },
+    "replayControls": {
+      "teamFilter": "Lọc theo đội",
+      "anyTeam": "Mọi đội",
+      "series": "Series đã đấu",
+      "choose": "Chọn một series để xem lại",
+      "none": "Không có series nào để xem lại",
+      "intro": "Bản xem lại chỉ dùng các ván đấu trước khi series bắt đầu, nên lời khuyên chính là điều công cụ sẽ nói vào lúc đó.",
+      "first": "Bước đầu",
+      "previous": "Bước trước",
+      "next": "Bước sau",
+      "last": "Bước cuối",
+      "stepOf": "Bước {{step}}/{{total}}",
+      "nextBan": "Tiếp theo trong cấm chọn thật (ván {{game}}): {{team}} cấm {{champion}}",
+      "nextPick": "Tiếp theo trong cấm chọn thật (ván {{game}}): {{team}} chọn {{champion}}",
+      "end": "Hết series.",
+      "keys": "<kbd>←</kbd> <kbd>→</kbd> từng bước · <kbd>Home</kbd> <kbd>End</kbd> nhảy"
+    }
+  },
+  "method": {
+    "title": "Phương pháp",
+    "subtitle": "Các con số được tạo ra thế nào, và dự đoán đứng vững ra sao trên những ván mô hình chưa từng thấy.",
+    "steps": {
+      "comfort": {
+        "tag": "Độ thuần thục",
+        "title": "Tuyển thủ quen tay với một tướng đến mức nào"
+      },
+      "next": {
+        "tag": "Hành động tiếp theo",
+        "title": "Đối thủ sẽ làm gì tiếp theo"
+      },
+      "simulation": {
+        "tag": "Mô phỏng",
+        "title": "Mỗi lựa chọn tốn gì trên cả series"
+      }
+    },
+    "result": {
+      "section": "Kết quả kiểm tra độc lập",
+      "title": "Có dự đoán được cấm chọn thật không?",
+      "window": "Tinh chỉnh trước {{cutoff}} · chấm điểm trên {{games}} ván sau đó",
+      "noneTitle": "Chưa có đánh giá",
+      "modelTop5": "lượt chọn và cấm thật nằm trong top {{n}} của mô hình",
+      "baselineTop5": "với mô hình cơ sở xếp hạng theo độ phổ biến",
+      "table": "Mô hình hành động tiếp theo so với mô hình cơ sở theo độ phổ biến",
+      "steps": "Số bước",
+      "modelTop1Column": "Mô hình top-{{n}}",
+      "modelTop5Column": "Mô hình top-{{n}}",
+      "baselineTop1Column": "Cơ sở top-{{n}}",
+      "baselineTop5Column": "Cơ sở top-{{n}}",
+      "picks": "Chọn",
+      "bans": "Cấm",
+      "all": "Tất cả các bước"
+    }
+  },
+  "empty": {
+    "title": "Hãy chọn hai đội trước",
+    "body": "Kế hoạch và bảng series cần biết ai đang thi đấu. Chọn đội của bạn và đối thủ trong Scout.",
+    "goScout": "Đến Scout",
+    "watchReplay": "Xem một series có thật thay vào đó"
+  },
+  "banner": {
+    "narrow": "Ứng dụng này được làm cho trình duyệt máy tính, nên một số trang có thể không vừa màn hình này.",
+    "dismiss": "Đóng"
+  },
+  "start": {
+    "title": "Bắt đầu",
+    "subtitle": "Lên kế hoạch cho cả một series Fearless từ các trận đấu chuyên nghiệp có thật.",
+    "question": "Bạn đến đây để làm gì?",
+    "language": "Ngôn ngữ",
+    "player": {
+      "title": "Tôi chơi LMHT hoặc chỉ tò mò",
+      "body": "Xem một ban huấn luyện chuyên nghiệp có thể chuẩn bị ra sao: công cụ phân tích một series có thật của {{team}}, lần lượt từng lượt cấm chọn. Mất khoảng hai phút.",
+      "action": "Xem một series có thật",
+      "note": "Bo{{n}} · {{league}}",
+      "noteNoLeague": "Bo{{n}}",
+      "failed": "Không tải được series.",
+      "empty": "Chưa có series nào."
+    },
+    "coach": {
+      "title": "Tôi là HLV hoặc phân tích viên",
+      "body": "Scout hai đội, lên kế hoạch cho series, rồi dùng bảng cấm chọn trong lúc thi đấu. Danh sách ở thanh bên cho biết bạn đang ở bước nào.",
+      "action": "Bắt đầu từ Scout",
+      "note": "{{n}} bước"
+    },
+    "remembered": "Lựa chọn của bạn được ghi nhớ. Có thể đổi lại ở đây bất cứ lúc nào.",
+    "restart": "Làm lại hướng dẫn",
+    "recent": {
+      "title": "Series gần đây",
+      "note": "Mở bất kỳ series nào để xem lại.",
+      "series": "Series",
+      "league": "Giải",
+      "date": "Ngày",
+      "score": "Tỉ số",
+      "replay": "Xem lại",
+      "replayLabel": "Xem lại {{blue}} vs {{orange}}",
+      "scoreValue": "{{a}}–{{b}}",
+      "empty": "Chưa có series nào."
+    }
+  },
+  "guide": {
+    "heading": "Thiết lập",
+    "progress": "{{done}}/{{total}}",
+    "items": {
+      "team": "Chọn đội của bạn",
+      "opponent": "Chọn đối thủ",
+      "plan": "Đọc kế hoạch series",
+      "record": "Ghi lại một ván"
+    },
+    "stepDone": "xong",
+    "stepOpen": "chưa xong",
+    "complete": "Đã hoàn tất hướng dẫn",
+    "hide": "Ẩn"
+  },
+  "nextStep": {
+    "scoutText": "Đã chọn xong hai đội. Kế hoạch cho biết nên cấm, lấy và để dành gì trong cả series.",
+    "scoutButton": "Lên kế hoạch series này",
+    "planText": "Trong trận, nhập từng lượt cấm và chọn trên bảng series, kế hoạch này sẽ cập nhật theo.",
+    "planButton": "Mở bảng series"
+  },
+  "tour": {
+    "label": "Hướng dẫn xem lại",
+    "progress": "Bước {{n}}/{{total}}",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "skip": "Bỏ qua hướng dẫn",
+    "method": "Các con số được tạo ra thế nào",
+    "1": {
+      "title": "Cấm chọn đến lúc này",
+      "body": "Các lượt cấm và chọn của ván {{game}}, theo đúng thứ tự diễn ra. Dùng các nút bước để đi qua từng lượt."
+    },
+    "2": {
+      "title": "Điều gì đến tiếp theo",
+      "body": "Năm tướng mà mô hình cho rằng đội đang tới lượt sẽ chọn hoặc cấm tiếp theo. Bước thật tiếp theo hiện ở phía trên để bạn so sánh."
+    },
+    "3": {
+      "title": "Khóa Fearless",
+      "body": "Tướng đã chơi ở một ván trước bị khóa với cả hai đội đến hết series. Các ván ở đây cho thấy series đã đi đến đâu và ai thắng từng ván."
+    },
+    "4": {
+      "title": "Kế hoạch tại thời điểm này",
+      "body": "Mở kế hoạch để xem công cụ sẽ đề xuất gì ở đây, cân nhắc trên phần còn lại của series."
+    }
+  }
+}

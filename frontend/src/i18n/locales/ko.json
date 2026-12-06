@@ -1,0 +1,363 @@
+{
+  "nav": {
+    "appName": "Fearless Series Planner",
+    "main": "메인",
+    "groupPrepare": "준비",
+    "groupDuring": "시리즈 진행 중",
+    "groupAbout": "정보",
+    "scout": "스카우팅",
+    "plan": "계획",
+    "board": "시리즈 보드",
+    "method": "방법론",
+    "dataNote": "데이터: 직접 내려받은 GRID 경기 데이터",
+    "language": "언어",
+    "riotNotice": "Fearless Series Planner는 Riot Games의 \"Legal Jibber Jabber\" 정책에 따라 Riot Games 소유의 에셋을 사용해 제작되었습니다. Riot Games는 이 프로젝트를 보증하거나 후원하지 않습니다.",
+    "start": "시작"
+  },
+  "common": {
+    "champion": "챔피언",
+    "games": "경기 수",
+    "vs": "vs",
+    "noGames": "이 기간에 경기가 없습니다",
+    "rateOf": "{{games}}경기 중 {{taken}}",
+    "role": {
+      "top": "탑",
+      "jungle": "정글",
+      "mid": "미드",
+      "bot": "원딜",
+      "support": "서포터"
+    },
+    "roleInline": {
+      "top": "탑",
+      "jungle": "정글",
+      "mid": "미드",
+      "bot": "원딜",
+      "support": "서포터"
+    },
+    "errors": {
+      "title": "데이터를 불러오지 못했습니다",
+      "unreachable": "API에 연결할 수 없습니다. backend/에서 `uv run planner serve`로 실행하세요.",
+      "databaseMissing": "데이터베이스가 없습니다. backend/에서 `uv run planner setup`을 실행하세요.",
+      "status": "API 응답 {{status}}: {{message}}"
+    }
+  },
+  "scout": {
+    "title": "스카우팅",
+    "subtitle": "두 팀의 포지션별 챔피언 폭과, 각 팀을 상대로 밴되는 챔피언.",
+    "asOfNote": "기준일 이전 경기만 포함",
+    "ourTeam": "우리 팀",
+    "opponent": "상대 팀",
+    "pickOpponentPlaceholder": "상대 팀 선택",
+    "leagues": "리그",
+    "allLeagues": "모든 리그",
+    "patches": "패치",
+    "allPatches": "모든 패치",
+    "since": "시작일",
+    "asOf": "기준일",
+    "role": "포지션",
+    "allRoles": "모든 포지션",
+    "pickOurTeam": "우리 팀 선택",
+    "pickOpponent": "상대 팀을 선택하면 챔피언 폭을 나란히 비교합니다.",
+    "unknownLeague": "알 수 없는 리그",
+    "gamesInWindow": "기간 내 {{games}}경기",
+    "mostBanned": "이 팀 상대로 가장 많이 밴된 챔피언",
+    "mostBannedList": "{{team}} 상대로 가장 많이 밴된 챔피언",
+    "noBans": "이 기간에 밴이 없습니다",
+    "pool": {
+      "section": "{{team}} {{role}}",
+      "winRate": "승률",
+      "comfort": "숙련도",
+      "comfortMeter": "숙련도 {{value}}",
+      "lastPlayed": "최근 플레이",
+      "rawRecord": "실제 전적 {{wins}}승 {{losses}}패, 표본이 적으면 {{prior}} 쪽으로 보정",
+      "showFewer": "접기",
+      "showAll": "전체 {{total}}개 보기",
+      "today": "오늘",
+      "daysAgo": "{{days}}일 전",
+      "monthsAgo": "{{months}}개월 전"
+    },
+    "tempo": {
+      "title": "운영 템포",
+      "section": "{{team}} 운영 템포",
+      "firstGrubs": "첫 공허 유충",
+      "firstDrake": "첫 드래곤",
+      "riftHerald": "협곡의 전령",
+      "firstTower": "첫 포탑",
+      "firstTowerAt": "첫 포탑 시간",
+      "firstDrakeAt": "첫 드래곤 시간",
+      "blueSide": "블루 진영",
+      "redSide": "레드 진영",
+      "byChampion": "챔피언별",
+      "byChampionTable": "{{team}} 챔피언별 운영 템포",
+      "noChampion": "{{games}}경기 이상 플레이한 챔피언이 없습니다"
+    }
+  },
+  "plan": {
+    "title": "계획",
+    "subtitle": "무엇을 밴하고, 지금 가져가고, 아껴둘지 시리즈 전체를 보고 판단합니다.",
+    "format": "형식",
+    "bestOf": "Bo{{n}}",
+    "rules": "규칙",
+    "presets": {
+      "hard": "하드 피어리스",
+      "hardFinalReset": "하드, 마지막 세트 초기화",
+      "soft": "소프트 피어리스",
+      "off": "일반 밴픽"
+    },
+    "lock": {
+      "none": "아직 잠긴 챔피언이 없습니다. 시리즈 보드에 입력한 픽이 여기서 잠깁니다.",
+      "standard": "일반 밴픽: 이전 세트의 픽도 계속 사용할 수 있습니다.",
+      "hard": "끝난 세트에서 픽된 챔피언 {{picks}}개가 잠겼습니다.",
+      "soft": "끝난 세트에서 픽된 챔피언 {{picks}}개가 픽한 팀에게만 잠겼습니다.",
+      "hardFinalReset": "끝난 세트에서 픽된 챔피언 {{picks}}개가 잠겼으며, 마지막 세트에서 초기화됩니다."
+    },
+    "seriesOver": "시리즈가 끝났습니다. 계획할 세트가 남아 있지 않습니다.",
+    "simulated": "시리즈 {{playouts}}회 시뮬레이션 · {{seconds}}초",
+    "series": {
+      "game": "{{n}}세트",
+      "next": "다음 세트",
+      "willBePlayed": "진행 예정",
+      "chance": "확률 {{value}}%"
+    },
+    "matrix": {
+      "title": "시리즈가 이어질 때 남는 숙련도",
+      "table": "포지션·세트별 남은 숙련도",
+      "role": "포지션",
+      "ourRole": "우리 {{role}}",
+      "theirRole": "상대 {{role}}",
+      "noData": "데이터 없음",
+      "runningLow": ", 부족해지는 중",
+      "note": "각 포지션에서 아직 쓸 수 있는 상위 두 챔피언의 평균 숙련도입니다. 피어리스 잠금과 해당 세트의 밴을 반영하고, 그 포지션을 픽하는 시점 기준입니다. 빨간색은 다음 세트 대비 숙련도가 절반 넘게 떨어진 포지션입니다."
+    },
+    "recs": {
+      "title": "{{game}}세트 추천",
+      "empty": "지금은 가장 숙련된 챔피언을 그대로 쓰는 것보다 나은 밴, 빠른 픽, 아껴두기가 없습니다.",
+      "list": "추천",
+      "ban": "밴",
+      "take": "지금 픽",
+      "save": "아껴두기",
+      "saveFrom": "{{name}}: {{game}}세트 이후로",
+      "gainNote": "이득은 숙련도 우선으로 플레이할 때와 비교한 기대 숙련도 차이의 변화를 남은 세트에 걸쳐 합한 값입니다. {{unit}}은 확정된 한 세트에서 한 포지션이 숙련도 {{points}}점을 얻는 것과 같습니다."
+    },
+    "reason": {
+      "comfortOurs": "{{game}}세트 우리 {{role}} 숙련도: {{change}}",
+      "comfortTheirs": "{{game}}세트 상대 {{role}} 숙련도: {{change}}",
+      "exhausted": "상대 {{role}}: 상위 {{of}}개 챔피언 중 {{used}}개가 이미 사용, 밴 또는 잠금됨"
+    },
+    "brief": {
+      "section": "준비 브리핑",
+      "title": "준비 브리핑",
+      "copy": "복사",
+      "copied": "복사됨",
+      "write": "준비 브리핑 작성",
+      "writeAgain": "다시 작성",
+      "writing": "위의 수치로 작성하는 중…",
+      "refused": "브리핑을 표시하지 않았습니다: {{message}}.",
+      "credit": "{{model}}이(가) 계산된 수치만으로 {{seconds}}초 만에 작성했습니다. 브리핑의 모든 숫자는 그 수치에 들어 있습니다.",
+      "copyBlocked": "이 브라우저에서는 복사가 막혀 있습니다. 텍스트를 선택해 복사하세요.",
+      "intro": "스카우팅과 이 계획을 짧게 정리한 글로, 코칭 스태프와 공유할 수 있습니다.",
+      "englishOnly": "브리핑은 영어로 작성됩니다. 숫자 검증이 영어 텍스트를 읽기 때문입니다."
+    }
+  },
+  "board": {
+    "title": "시리즈 보드",
+    "subtitle": "밴과 픽을 실시간으로 입력하면 피어리스 잠금과 계획이 갱신됩니다.",
+    "mode": "모드",
+    "live": "실시간",
+    "replay": "리플레이",
+    "restart": "시리즈 다시 시작",
+    "openPlan": "갱신된 계획 열기",
+    "games": "세트",
+    "game": "{{n}}세트",
+    "wonBy": "{{team}} 승리",
+    "liveGame": "진행 중",
+    "score": "{{ours}} {{oursWins}}–{{theirsWins}} {{theirs}}",
+    "seriesOver": "시리즈 종료: {{team}} {{won}}–{{lost}} 승리.",
+    "undoResult": "<kbd>Backspace</kbd>로 결과를 취소합니다.",
+    "winnerPrompt": "{{n}}세트 승자는?",
+    "blueWinner": "<kbd>B</kbd> {{team}} (블루)",
+    "redWinner": "<kbd>R</kbd> {{team}} (레드)",
+    "undoPick": "<kbd>Backspace</kbd>로 마지막 픽을 취소합니다.",
+    "step": "{{n}}단계 · {{action}}",
+    "actionPick": "픽",
+    "actionBan": "밴",
+    "actionPending": "…",
+    "picksNext": "다음 픽: {{team}}",
+    "bansNext": "다음 밴: {{team}}",
+    "keys": "<kbd>Enter</kbd> 확정 · <kbd>Backspace</kbd> 취소",
+    "swapSides": "진영 바꾸기",
+    "swapFirst": "선픽 팀 바꾸기",
+    "pickFor": "{{team}} 픽",
+    "banFor": "{{team}} 밴",
+    "draft": {
+      "section": "{{team}} 밴픽",
+      "bans": "밴",
+      "picks": "픽",
+      "banSlot": "밴 {{n}}",
+      "pickSlot": "픽 {{n}}",
+      "blue": "블루 진영",
+      "red": "레드 진영",
+      "blueFirst": "블루 진영 · 선픽",
+      "redFirst": "레드 진영 · 선픽"
+    },
+    "likely": {
+      "section": "다음 예상",
+      "title": "{{team}}의 다음 예상",
+      "none": "이 단계에는 예측이 없습니다.",
+      "titleNoTeam": "다음 예상",
+      "loading": "예측을 불러오는 중…"
+    },
+    "search": {
+      "placeholder": "챔피언 입력",
+      "matches": "일치하는 챔피언",
+      "available": "사용 가능",
+      "unavailable": "사용 불가"
+    },
+    "reason": {
+      "banned": "이번 세트에서 밴됨",
+      "picked": "이번 세트에서 픽됨",
+      "locked": "잠김: {{game}}세트에서 픽됨"
+    },
+    "replayControls": {
+      "teamFilter": "팀 필터",
+      "anyTeam": "모든 팀",
+      "series": "과거 시리즈",
+      "choose": "리플레이할 시리즈 선택",
+      "none": "리플레이할 수 있는 시리즈가 없습니다",
+      "intro": "리플레이는 시리즈 시작 전에 열린 경기만 사용하므로, 그 당시 플래너가 했을 조언을 보여줍니다.",
+      "first": "첫 단계",
+      "previous": "이전 단계",
+      "next": "다음 단계",
+      "last": "마지막 단계",
+      "stepOf": "{{total}}단계 중 {{step}}단계",
+      "nextBan": "실제 밴픽의 다음 순서({{game}}세트): {{team}}이(가) {{champion}} 밴",
+      "nextPick": "실제 밴픽의 다음 순서({{game}}세트): {{team}}이(가) {{champion}} 픽",
+      "end": "시리즈가 끝났습니다.",
+      "keys": "<kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>Home</kbd> <kbd>End</kbd> 처음/끝"
+    }
+  },
+  "method": {
+    "title": "방법론",
+    "subtitle": "수치를 만드는 방법과, 모델이 본 적 없는 경기에서 예측이 얼마나 맞는지.",
+    "steps": {
+      "comfort": {
+        "tag": "숙련도",
+        "title": "선수가 챔피언을 얼마나 편하게 다루는가"
+      },
+      "next": {
+        "tag": "다음 행동",
+        "title": "상대가 다음에 무엇을 하는가"
+      },
+      "simulation": {
+        "tag": "시뮬레이션",
+        "title": "각 선택이 시리즈 전체에서 치르는 대가"
+      }
+    },
+    "result": {
+      "section": "홀드아웃 결과",
+      "title": "실제 밴픽을 예측하는가?",
+      "window": "{{cutoff}} 이전으로 조정 · 이후 {{games}}경기로 평가",
+      "noneTitle": "아직 평가 없음",
+      "modelTop5": "실제 픽과 밴이 모델 상위 {{n}}개 안에 든 비율",
+      "baselineTop5": "인기순으로 순위를 매기는 기준 모델",
+      "table": "다음 행동 모델과 인기순 기준 모델 비교",
+      "steps": "단계",
+      "modelTop1Column": "모델 상위 {{n}}",
+      "modelTop5Column": "모델 상위 {{n}}",
+      "baselineTop1Column": "기준 상위 {{n}}",
+      "baselineTop5Column": "기준 상위 {{n}}",
+      "picks": "픽",
+      "bans": "밴",
+      "all": "전체 단계"
+    }
+  },
+  "empty": {
+    "title": "먼저 두 팀을 선택하세요",
+    "body": "계획과 보드는 누가 경기하는지 알아야 합니다. 스카우팅에서 우리 팀과 상대 팀을 선택하세요.",
+    "goScout": "스카우팅으로 이동",
+    "watchReplay": "대신 실제 시리즈 보기"
+  },
+  "banner": {
+    "narrow": "이 앱은 데스크톱 브라우저용으로 만들어져 일부 페이지가 이 화면에 맞지 않을 수 있습니다.",
+    "dismiss": "닫기"
+  },
+  "start": {
+    "title": "시작",
+    "subtitle": "실제 프로 경기로 피어리스 시리즈 전체를 계획하세요.",
+    "question": "어떤 목적으로 오셨나요?",
+    "language": "언어",
+    "player": {
+      "title": "롤을 하거나 그냥 궁금해요",
+      "body": "프로 코칭 스태프가 어떻게 준비하는지 보세요. 플래너가 실제 {{team}} 시리즈를 밴픽 한 단계씩 분석합니다. 이삼 분이면 됩니다.",
+      "action": "실제 시리즈 보기",
+      "note": "Bo{{n}} · {{league}}",
+      "noteNoLeague": "Bo{{n}}",
+      "failed": "시리즈를 불러오지 못했습니다.",
+      "empty": "아직 볼 수 있는 시리즈가 없습니다."
+    },
+    "coach": {
+      "title": "팀을 코칭하거나 분석해요",
+      "body": "두 팀을 스카우팅하고, 시리즈를 계획한 뒤, 경기 중에 밴픽 보드를 사용하세요. 사이드바의 짧은 체크리스트가 현재 단계를 알려줍니다.",
+      "action": "스카우팅부터 시작",
+      "note": "{{n}}단계"
+    },
+    "remembered": "선택은 저장됩니다. 언제든 여기서 바꿀 수 있습니다.",
+    "restart": "가이드 다시 시작",
+    "recent": {
+      "title": "최근 시리즈",
+      "note": "어느 시리즈든 리플레이로 열 수 있습니다.",
+      "series": "시리즈",
+      "league": "리그",
+      "date": "날짜",
+      "score": "스코어",
+      "replay": "리플레이",
+      "replayLabel": "{{blue}} vs {{orange}} 리플레이",
+      "scoreValue": "{{a}}–{{b}}",
+      "empty": "아직 볼 수 있는 시리즈가 없습니다."
+    }
+  },
+  "guide": {
+    "heading": "시작하기",
+    "progress": "{{total}}개 중 {{done}}개",
+    "items": {
+      "team": "우리 팀 선택",
+      "opponent": "상대 팀 선택",
+      "plan": "시리즈 계획 읽기",
+      "record": "한 세트 기록하기"
+    },
+    "stepDone": "완료",
+    "stepOpen": "미완료",
+    "complete": "가이드 완료",
+    "hide": "숨기기"
+  },
+  "nextStep": {
+    "scoutText": "두 팀이 정해졌습니다. 계획에서 시리즈 전체에 걸쳐 무엇을 밴하고, 가져가고, 아껴둘지 보여줍니다.",
+    "scoutButton": "이 시리즈 계획하기",
+    "planText": "경기 중에는 보드에 밴과 픽을 입력하면 이 계획이 함께 갱신됩니다.",
+    "planButton": "시리즈 보드 열기"
+  },
+  "tour": {
+    "label": "리플레이 투어",
+    "progress": "{{total}}단계 중 {{n}}단계",
+    "back": "이전",
+    "next": "다음",
+    "skip": "투어 건너뛰기",
+    "method": "수치를 만드는 방법",
+    "1": {
+      "title": "지금까지의 밴픽",
+      "body": "{{game}}세트의 밴과 픽이 진행된 순서대로 표시됩니다. 단계 버튼으로 하나씩 넘겨 보세요."
+    },
+    "2": {
+      "title": "다음에 올 것",
+      "body": "차례인 팀이 다음에 픽하거나 밴할 것으로 모델이 예상하는 다섯 챔피언입니다. 실제 다음 순서가 위에 표시되니 비교해 보세요."
+    },
+    "3": {
+      "title": "피어리스 잠금",
+      "body": "이전 세트에서 사용된 챔피언은 시리즈가 끝날 때까지 두 팀 모두 쓸 수 없습니다. 세트 목록에서 시리즈 진행 상황과 각 세트의 승자를 볼 수 있습니다."
+    },
+    "4": {
+      "title": "이 시점의 계획",
+      "body": "계획을 열어 남은 시리즈 전체를 보고 플래너가 이 시점에 무엇을 추천했을지 확인하세요."
+    }
+  }
+}

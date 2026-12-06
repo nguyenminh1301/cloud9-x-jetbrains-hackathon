@@ -47,9 +47,11 @@ test('every locale has every English key with the same placeholders', () => {
 })
 
 test('no catalogue string writes a number', () => {
-  for (const [key, text] of Object.entries(flatten(en))) {
-    const prose = text.replace(/\{\{[^}]*\}\}/g, '').replace(/<[^>]*>/g, '')
-    expect(prose, `${key} carries a literal number`).not.toMatch(/\d/)
+  for (const [path, catalogue] of Object.entries(catalogues)) {
+    for (const [key, text] of Object.entries(flatten(catalogue))) {
+      const prose = text.replace(/\{\{[^}]*\}\}/g, '').replace(/<[^>]*>/g, '')
+      expect(prose, `${path} ${key} carries a literal number`).not.toMatch(/\d/)
+    }
   }
 })
 
@@ -66,10 +68,16 @@ test('missing key falls back to English', async () => {
 })
 
 test('a locale without a catalogue file keeps the interface in English', async () => {
-  initI18n('vi')
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  expect(i18n.language).toBe('en')
-  expect(i18n.t('nav.scout')).toBe('Scout')
+  const load = catalogueLoaders['./locales/vi.json']
+  delete catalogueLoaders['./locales/vi.json']
+  try {
+    initI18n('vi')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(i18n.language).toBe('en')
+    expect(i18n.t('nav.scout')).toBe('Scout')
+  } finally {
+    catalogueLoaders['./locales/vi.json'] = load
+  }
 })
 
 test('the saved language wins over the browser languages', () => {
@@ -133,6 +141,8 @@ test('the exhausted sentence takes its number from the item', () => {
 
 test('a slow catalogue that arrives after a later choice does not switch back', async () => {
   let release: (module: { default: Record<string, unknown> }) => void = () => {}
+  const realPortuguese = catalogueLoaders['./locales/pt-BR.json']
+  const realChinese = catalogueLoaders['./locales/zh-CN.json']
   catalogueLoaders['./locales/pt-BR.json'] = () => new Promise((resolve) => (release = resolve))
   catalogueLoaders['./locales/zh-CN.json'] = () => Promise.resolve({ default: { nav: { scout: '侦察' } } })
   try {
@@ -145,12 +155,13 @@ test('a slow catalogue that arrives after a later choice does not switch back', 
     expect(document.documentElement.lang).toBe('zh-CN')
     expect(i18n.t('nav.scout')).toBe('侦察')
   } finally {
-    delete catalogueLoaders['./locales/pt-BR.json']
-    delete catalogueLoaders['./locales/zh-CN.json']
+    catalogueLoaders['./locales/pt-BR.json'] = realPortuguese
+    catalogueLoaders['./locales/zh-CN.json'] = realChinese
   }
 })
 
 test('a catalogue that fails to load leaves the interface on its language', async () => {
+  const realVietnamese = catalogueLoaders['./locales/vi.json']
   catalogueLoaders['./locales/vi.json'] = () => Promise.reject(new Error('network down'))
   try {
     setLocale('vi')
@@ -159,6 +170,6 @@ test('a catalogue that fails to load leaves the interface on its language', asyn
     expect(document.documentElement.lang).toBe('en')
     expect(i18n.t('nav.scout')).toBe('Scout')
   } finally {
-    delete catalogueLoaders['./locales/vi.json']
+    catalogueLoaders['./locales/vi.json'] = realVietnamese
   }
 })

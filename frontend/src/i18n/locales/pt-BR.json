@@ -1,0 +1,363 @@
+{
+  "nav": {
+    "appName": "Fearless Series Planner",
+    "main": "Principal",
+    "groupPrepare": "Preparação",
+    "groupDuring": "Durante a série",
+    "groupAbout": "Sobre",
+    "scout": "Scout",
+    "plan": "Plano",
+    "board": "Painel da série",
+    "method": "Método",
+    "dataNote": "Dados: dados de partidas da GRID do seu próprio clone",
+    "language": "Idioma",
+    "riotNotice": "Fearless Series Planner foi criado sob a política \"Legal Jibber Jabber\" da Riot Games, usando recursos de propriedade da Riot Games. A Riot Games não endossa nem patrocina este projeto.",
+    "start": "Início"
+  },
+  "common": {
+    "champion": "Campeão",
+    "games": "Jogos",
+    "vs": "vs",
+    "noGames": "Nenhum jogo neste período",
+    "rateOf": "{{taken}} de {{games}}",
+    "role": {
+      "top": "Topo",
+      "jungle": "Selva",
+      "mid": "Meio",
+      "bot": "Atirador",
+      "support": "Suporte"
+    },
+    "roleInline": {
+      "top": "top",
+      "jungle": "caçador",
+      "mid": "mid",
+      "bot": "atirador",
+      "support": "suporte"
+    },
+    "errors": {
+      "title": "Não foi possível carregar os dados",
+      "unreachable": "A API não está acessível. Inicie-a com `uv run planner serve` em backend/.",
+      "databaseMissing": "O banco de dados não existe. Rode `uv run planner setup` em backend/.",
+      "status": "A API respondeu {{status}}: {{message}}"
+    }
+  },
+  "scout": {
+    "title": "Scout",
+    "subtitle": "O pool de campeões de cada time por rota, e o que é banido contra eles.",
+    "asOfNote": "Somente jogos antes da data de corte",
+    "ourTeam": "Nosso time",
+    "opponent": "Adversário",
+    "pickOpponentPlaceholder": "Escolha um adversário",
+    "leagues": "Ligas",
+    "allLeagues": "Todas as ligas",
+    "patches": "Patches",
+    "allPatches": "Todos os patches",
+    "since": "Desde",
+    "asOf": "Até",
+    "role": "Rota",
+    "allRoles": "Todas as rotas",
+    "pickOurTeam": "Escolha nosso time",
+    "pickOpponent": "Escolha um adversário para comparar os pools lado a lado.",
+    "unknownLeague": "Liga desconhecida",
+    "gamesInWindow": "{{games}} jogos no período",
+    "mostBanned": "Mais banidos contra eles",
+    "mostBannedList": "Mais banidos contra {{team}}",
+    "noBans": "Nenhum ban neste período",
+    "pool": {
+      "section": "{{team}} {{role}}",
+      "winRate": "Taxa de vitória",
+      "comfort": "Conforto",
+      "comfortMeter": "Conforto {{value}}",
+      "lastPlayed": "Última vez",
+      "rawRecord": "{{wins}}–{{losses}} bruto; puxado para {{prior}} em amostras pequenas",
+      "showFewer": "Mostrar menos",
+      "showAll": "Mostrar todos os {{total}}",
+      "today": "hoje",
+      "daysAgo": "há {{days}} d",
+      "monthsAgo": "há {{months}} mês(es)"
+    },
+    "tempo": {
+      "title": "Ritmo de mapa",
+      "section": "Ritmo de mapa de {{team}}",
+      "firstGrubs": "Primeiras Larvas",
+      "firstDrake": "Primeiro dragão",
+      "riftHerald": "Arauto do Vale",
+      "firstTower": "Primeira torre",
+      "firstTowerAt": "Primeira torre aos",
+      "firstDrakeAt": "Primeiro dragão aos",
+      "blueSide": "Lado azul",
+      "redSide": "Lado vermelho",
+      "byChampion": "Por campeão",
+      "byChampionTable": "Ritmo de mapa de {{team}} por campeão",
+      "noChampion": "Nenhum campeão jogado em {{games}} jogos ou mais"
+    }
+  },
+  "plan": {
+    "title": "Plano",
+    "subtitle": "O que banir, pegar agora ou guardar, avaliado na série inteira.",
+    "format": "Formato",
+    "bestOf": "MD{{n}}",
+    "rules": "Regras",
+    "presets": {
+      "hard": "Fearless rígido",
+      "hardFinalReset": "Rígido, último jogo zera",
+      "soft": "Fearless flexível",
+      "off": "Draft padrão"
+    },
+    "lock": {
+      "none": "Nenhum campeão bloqueado ainda. Os picks lançados no painel da série serão bloqueados aqui.",
+      "standard": "Draft padrão: picks de jogos anteriores continuam disponíveis.",
+      "hard": "{{picks}} campeões escolhidos em jogos encerrados estão bloqueados.",
+      "soft": "{{picks}} campeões escolhidos em jogos encerrados estão bloqueados para o time que os escolheu.",
+      "hardFinalReset": "{{picks}} campeões escolhidos em jogos encerrados estão bloqueados, até o último jogo zerar tudo."
+    },
+    "seriesOver": "A série acabou: não há mais jogos para planejar.",
+    "simulated": "{{playouts}} séries simuladas · {{seconds}} s",
+    "series": {
+      "game": "Jogo {{n}}",
+      "next": "Próximo jogo",
+      "willBePlayed": "Será jogado",
+      "chance": "{{value}}% de chance"
+    },
+    "matrix": {
+      "title": "Conforto restante se a série continuar",
+      "table": "Conforto restante por rota e jogo",
+      "role": "Rota",
+      "ourRole": "Nosso {{role}}",
+      "theirRole": "O {{role}} deles",
+      "noData": "Sem dados",
+      "runningLow": ", acabando",
+      "note": "Conforto médio dos dois melhores campeões ainda livres de cada rota: após os bloqueios do Fearless e os bans do jogo, no momento em que a rota faz seu pick. Vermelho marca uma rota que perdeu mais da metade do conforto desde o próximo jogo."
+    },
+    "recs": {
+      "title": "Recomendado para o jogo {{game}}",
+      "empty": "Nenhum ban, pick antecipado ou campeão guardado supera jogar com os campeões mais confortáveis agora.",
+      "list": "Recomendações",
+      "ban": "Banir",
+      "take": "Pegar agora",
+      "save": "Guardar",
+      "saveFrom": "{{name}} para o jogo {{game}} ou depois",
+      "gainNote": "O ganho é a variação na diferença de conforto esperada, somada nos jogos que faltam, em relação a jogar priorizando conforto; {{unit}} equivale a uma rota ganhando {{points}} pontos de conforto em um jogo certo."
+    },
+    "reason": {
+      "comfortOurs": "Conforto do nosso {{role}} no jogo {{game}}: {{change}}",
+      "comfortTheirs": "Conforto do {{role}} deles no jogo {{game}}: {{change}}",
+      "exhausted": "O {{role}} deles: {{used}} dos seus top-{{of}} campeões já foram usados, banidos ou bloqueados"
+    },
+    "brief": {
+      "section": "Resumo de preparação",
+      "title": "Resumo de preparação",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "write": "Escrever resumo",
+      "writeAgain": "Escrever de novo",
+      "writing": "Escrevendo a partir dos números acima…",
+      "refused": "Nenhum resumo foi exibido: {{message}}.",
+      "credit": "Escrito por {{model}} em {{seconds}} s apenas com os números calculados; todo número nele aparece entre eles.",
+      "copyBlocked": "Este navegador bloqueia a cópia: selecione o texto e copie.",
+      "intro": "Um breve resumo escrito do scout e deste plano, para compartilhar com a comissão técnica.",
+      "englishOnly": "O resumo é escrito em inglês, porque a verificação dos números lê texto em inglês."
+    }
+  },
+  "board": {
+    "title": "Painel da série",
+    "subtitle": "Lance bans e picks conforme acontecem; os bloqueios do Fearless e o plano se atualizam.",
+    "mode": "Modo",
+    "live": "Ao vivo",
+    "replay": "Replay",
+    "restart": "Reiniciar série",
+    "openPlan": "Abrir o plano atualizado",
+    "games": "Jogos",
+    "game": "Jogo {{n}}",
+    "wonBy": "vitória de {{team}}",
+    "liveGame": "ao vivo",
+    "score": "{{ours}} {{oursWins}}–{{theirsWins}} {{theirs}}",
+    "seriesOver": "Série encerrada: {{team}} vence por {{won}}–{{lost}}.",
+    "undoResult": "<kbd>Backspace</kbd> desfaz o resultado.",
+    "winnerPrompt": "Quem venceu o jogo {{n}}?",
+    "blueWinner": "<kbd>B</kbd> {{team}} (azul)",
+    "redWinner": "<kbd>R</kbd> {{team}} (vermelho)",
+    "undoPick": "<kbd>Backspace</kbd> desfaz o último pick.",
+    "step": "Etapa {{n}} · {{action}}",
+    "actionPick": "Pick",
+    "actionBan": "Ban",
+    "actionPending": "…",
+    "picksNext": "{{team}} escolhe agora",
+    "bansNext": "{{team}} bane agora",
+    "keys": "<kbd>Enter</kbd> confirmar · <kbd>Backspace</kbd> desfazer",
+    "swapSides": "Trocar lados",
+    "swapFirst": "Trocar quem escolhe primeiro",
+    "pickFor": "Pick de {{team}}",
+    "banFor": "Ban de {{team}}",
+    "draft": {
+      "section": "Draft de {{team}}",
+      "bans": "Bans",
+      "picks": "Picks",
+      "banSlot": "Ban {{n}}",
+      "pickSlot": "Pick {{n}}",
+      "blue": "Lado azul",
+      "red": "Lado vermelho",
+      "blueFirst": "Azul · começa",
+      "redFirst": "Vermelho · começa"
+    },
+    "likely": {
+      "section": "Prováveis a seguir",
+      "title": "Mais prováveis a seguir para {{team}}",
+      "none": "Sem previsão para esta etapa.",
+      "titleNoTeam": "Mais prováveis a seguir",
+      "loading": "Carregando as previsões…"
+    },
+    "search": {
+      "placeholder": "Digite um campeão",
+      "matches": "Campeões encontrados",
+      "available": "Disponível",
+      "unavailable": "Indisponível"
+    },
+    "reason": {
+      "banned": "Banido neste jogo",
+      "picked": "Escolhido neste jogo",
+      "locked": "Bloqueado: escolhido no jogo {{game}}"
+    },
+    "replayControls": {
+      "teamFilter": "Filtrar time",
+      "anyTeam": "Qualquer time",
+      "series": "Série histórica",
+      "choose": "Escolha uma série para o replay",
+      "none": "Nenhuma série disponível para replay",
+      "intro": "Os replays usam só jogos disputados antes do início da série, então os conselhos são o que o planejador diria naquele momento.",
+      "first": "Primeira etapa",
+      "previous": "Etapa anterior",
+      "next": "Próxima etapa",
+      "last": "Última etapa",
+      "stepOf": "Etapa {{step}} de {{total}}",
+      "nextBan": "A seguir no draft real (jogo {{game}}): {{team}} bane {{champion}}",
+      "nextPick": "A seguir no draft real (jogo {{game}}): {{team}} escolhe {{champion}}",
+      "end": "Fim da série.",
+      "keys": "<kbd>←</kbd> <kbd>→</kbd> etapa · <kbd>Home</kbd> <kbd>End</kbd> pular"
+    }
+  },
+  "method": {
+    "title": "Método",
+    "subtitle": "Como os números são feitos, e como as previsões se saem em jogos que o modelo nunca viu.",
+    "steps": {
+      "comfort": {
+        "tag": "Conforto",
+        "title": "O quanto um jogador está à vontade com um campeão"
+      },
+      "next": {
+        "tag": "Próxima ação",
+        "title": "O que o adversário faz em seguida"
+      },
+      "simulation": {
+        "tag": "Simulação",
+        "title": "Quanto cada escolha custa ao longo da série"
+      }
+    },
+    "result": {
+      "section": "Resultado em dados separados",
+      "title": "Ele prevê drafts reais?",
+      "window": "Ajustado antes de {{cutoff}} · avaliado em {{games}} jogos depois",
+      "noneTitle": "Ainda sem avaliação",
+      "modelTop5": "dos picks e bans reais estavam no top {{n}} do modelo",
+      "baselineTop5": "para uma referência que ordena por popularidade",
+      "table": "Modelo de próxima ação contra a referência por popularidade",
+      "steps": "Etapas",
+      "modelTop1Column": "Modelo top-{{n}}",
+      "modelTop5Column": "Modelo top-{{n}}",
+      "baselineTop1Column": "Referência top-{{n}}",
+      "baselineTop5Column": "Referência top-{{n}}",
+      "picks": "Picks",
+      "bans": "Bans",
+      "all": "Todas as etapas"
+    }
+  },
+  "empty": {
+    "title": "Escolha os dois times primeiro",
+    "body": "O plano e o painel precisam saber quem está jogando. Escolha seu time e o adversário no Scout.",
+    "goScout": "Ir para o Scout",
+    "watchReplay": "Assistir a uma série real"
+  },
+  "banner": {
+    "narrow": "Este app foi feito para navegador de computador, então algumas páginas podem não caber nesta tela.",
+    "dismiss": "Fechar"
+  },
+  "start": {
+    "title": "Início",
+    "subtitle": "Planeje uma série Fearless inteira a partir de jogos profissionais reais.",
+    "question": "O que te traz aqui?",
+    "language": "Idioma",
+    "player": {
+      "title": "Eu jogo LoL ou só estou curioso",
+      "body": "Veja como uma comissão técnica profissional pode se preparar: acompanhe o planejador analisando uma série real de {{team}}, uma etapa do draft por vez. Leva uns dois minutos.",
+      "action": "Assistir a uma série real",
+      "note": "MD{{n}} · {{league}}",
+      "noteNoLeague": "MD{{n}}",
+      "failed": "Não foi possível carregar a série.",
+      "empty": "Ainda não há séries disponíveis."
+    },
+    "coach": {
+      "title": "Eu treino ou analiso um time",
+      "body": "Faça o scout dos dois times, planeje a série e depois use o painel de draft durante a partida. Uma lista curta na barra lateral mostra em que etapa você está.",
+      "action": "Começar pelo Scout",
+      "note": "{{n}} etapas"
+    },
+    "remembered": "Sua escolha fica salva. Mude aqui quando quiser.",
+    "restart": "Reiniciar o guia",
+    "recent": {
+      "title": "Séries recentes",
+      "note": "Abra qualquer uma no replay.",
+      "series": "Série",
+      "league": "Liga",
+      "date": "Data",
+      "score": "Placar",
+      "replay": "Replay",
+      "replayLabel": "Replay de {{blue}} vs {{orange}}",
+      "scoreValue": "{{a}}–{{b}}",
+      "empty": "Ainda não há séries disponíveis."
+    }
+  },
+  "guide": {
+    "heading": "Primeiros passos",
+    "progress": "{{done}} de {{total}}",
+    "items": {
+      "team": "Escolha seu time",
+      "opponent": "Escolha o adversário",
+      "plan": "Leia o plano da série",
+      "record": "Registre um jogo"
+    },
+    "stepDone": "feito",
+    "stepOpen": "pendente",
+    "complete": "Guia concluído",
+    "hide": "Ocultar"
+  },
+  "nextStep": {
+    "scoutText": "Os dois times estão definidos. O plano mostra o que banir, pegar e guardar ao longo da série.",
+    "scoutButton": "Planejar esta série",
+    "planText": "Durante a partida, lance cada ban e pick no painel e este plano se atualiza junto.",
+    "planButton": "Abrir painel da série"
+  },
+  "tour": {
+    "label": "Tour do replay",
+    "progress": "Etapa {{n}} de {{total}}",
+    "back": "Voltar",
+    "next": "Avançar",
+    "skip": "Pular tour",
+    "method": "Como os números são feitos",
+    "1": {
+      "title": "O draft até agora",
+      "body": "Os bans e picks do jogo {{game}}, na ordem em que aconteceram. Use os botões de etapa para avançar por eles."
+    },
+    "2": {
+      "title": "O que vem a seguir",
+      "body": "Os cinco campeões que o modelo acha que o time da vez vai escolher ou banir. A próxima etapa real aparece acima, para você comparar."
+    },
+    "3": {
+      "title": "Bloqueios do Fearless",
+      "body": "Um campeão jogado em um jogo anterior fica bloqueado para os dois times pelo resto da série. Os jogos aqui mostram até onde a série foi e quem venceu cada um."
+    },
+    "4": {
+      "title": "O plano neste momento",
+      "body": "Abra o plano para ver o que o planejador teria recomendado aqui, avaliado sobre o resto da série."
+    }
+  }
+}
