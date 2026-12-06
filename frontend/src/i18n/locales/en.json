@@ -90,6 +90,17 @@
       "byChampion": "By champion",
       "byChampionTable": "{{team}} map tempo by champion",
       "noChampion": "No champion played in {{games}} or more games"
+    },
+    "tendencies": {
+      "title": "Draft tendencies",
+      "section": "{{team}} draft tendencies",
+      "firstPickFirst": "First pick (drafting first)",
+      "firstPickSecond": "First pick (drafting second)",
+      "lastPick": "Last pick",
+      "flexPicks": "Flex picks",
+      "pocketPicks": "Pocket picks",
+      "roleGames": "{{role}} {{games}}",
+      "pocketRecord": "{{wins}} of {{games}} won"
     }
   },
   "plan": {

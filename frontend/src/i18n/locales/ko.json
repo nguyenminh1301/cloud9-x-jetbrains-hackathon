@@ -90,6 +90,17 @@
       "byChampion": "챔피언별",
       "byChampionTable": "{{team}} 챔피언별 운영 템포",
       "noChampion": "{{games}}경기 이상 플레이한 챔피언이 없습니다"
+    },
+    "tendencies": {
+      "title": "밴픽 성향",
+      "section": "{{team}} 밴픽 성향",
+      "firstPickFirst": "첫 픽 (선픽일 때)",
+      "firstPickSecond": "첫 픽 (후픽일 때)",
+      "lastPick": "마지막 픽",
+      "flexPicks": "플렉스 픽",
+      "pocketPicks": "포켓 픽",
+      "roleGames": "{{role}} {{games}}",
+      "pocketRecord": "{{games}}경기 중 {{wins}}승"
     }
   },
   "plan": {

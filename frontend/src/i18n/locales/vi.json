@@ -90,6 +90,17 @@
       "byChampion": "Theo tướng",
       "byChampionTable": "Nhịp độ bản đồ của {{team}} theo tướng",
       "noChampion": "Không có tướng nào được chơi từ {{games}} ván trở lên"
+    },
+    "tendencies": {
+      "title": "Xu hướng cấm chọn",
+      "section": "Xu hướng cấm chọn của {{team}}",
+      "firstPickFirst": "Lượt chọn đầu (khi chọn trước)",
+      "firstPickSecond": "Lượt chọn đầu (khi chọn sau)",
+      "lastPick": "Lượt chọn cuối",
+      "flexPicks": "Tướng đa vị trí",
+      "pocketPicks": "Bài tẩy",
+      "roleGames": "{{role}} {{games}}",
+      "pocketRecord": "thắng {{wins}} trên {{games}} ván"
     }
   },
   "plan": {

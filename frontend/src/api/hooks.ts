@@ -13,6 +13,7 @@ import {
   getSeriesDetail,
   getSeriesList,
   getTeams,
+  getTendencies,
 } from './client'
 import type { DraftNextRequest, PlanRequest, ScoutFilters } from './types'
 
@@ -41,6 +42,13 @@ export const useMacro = (teamId: string | null, filters: ScoutFilters) =>
   useQuery({
     queryKey: ['macro', teamId, filters],
     queryFn: () => getMacro(teamId as string, filters),
+    enabled: teamId !== null,
+  })
+
+export const useTendencies = (teamId: string | null, filters: ScoutFilters) =>
+  useQuery({
+    queryKey: ['tendencies', teamId, filters],
+    queryFn: () => getTendencies(teamId as string, filters),
     enabled: teamId !== null,
   })
 

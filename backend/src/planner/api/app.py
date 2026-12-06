@@ -39,6 +39,7 @@ from planner.api.models import (
     TeamMacroOut,
     TeamOut,
     TeamPoolOut,
+    TeamTendenciesOut,
 )
 from planner.brief import (
     BriefClient,
@@ -58,6 +59,7 @@ from planner.next_action import Priors, TeamContext, load_priors, predict
 from planner.profiles import ProfileQuery, ban_tendencies, patch_key, role_players, team_role_pool
 from planner.rules import PRESETS, GameDraft, IllegalAction, PlayedAction, apply, legal_champions, step_at
 from planner.simulator import SeriesState, plan_for
+from planner.tendencies import team_tendencies
 
 ANTHROPIC_API_URL = "https://api.anthropic.com"
 BRIEF_UNAVAILABLE = "Set ANTHROPIC_API_KEY before starting the server to write a prep brief."
@@ -242,6 +244,15 @@ def create_app(
             con.close()
         return None if macro is None else asdict(macro)
 
+    @lru_cache(maxsize=256)
+    def cached_tendencies(_mtime: int, team_id: str, q: ProfileQuery) -> dict | None:
+        con = connect()
+        try:
+            tendencies = team_tendencies(con, team_id, q)
+        finally:
+            con.close()
+        return None if tendencies is None else asdict(tendencies)
+
     @lru_cache(maxsize=8)
     def cached_priors(_mtime: int, as_of_day: date) -> Priors:
         con = connect()
@@ -333,6 +344,21 @@ def create_app(
         if result is None:
             raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
         return TeamMacroOut(**result)
+
+    @app.get("/api/teams/{team_id}/tendencies")
+    def tendencies(
+        team_id: str,
+        as_of: as_of_param = None,
+        since: since_param = None,
+        league: league_param = None,
+        patch: patch_param = None,
+    ) -> TeamTendenciesOut:
+        if not db_path.is_file():
+            raise HTTPException(status_code=503, detail=DB_MISSING)
+        result = cached_tendencies(mtime(), team_id, build_query(as_of, since, league, patch))
+        if result is None:
+            raise HTTPException(status_code=404, detail=f"unknown team {team_id}")
+        return TeamTendenciesOut(**result)
 
     @app.get("/api/rules/presets")
     def presets() -> list[PresetOut]:

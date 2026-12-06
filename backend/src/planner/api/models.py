@@ -91,6 +91,44 @@ class TeamMacroOut(BaseModel):
     champions: list[ChampionTempoOut]
 
 
+class PickCountOut(BaseModel):
+    champion_id: str
+    champion_name: str
+    games: int
+    of: int
+
+
+class RoleCountOut(BaseModel):
+    role: str
+    games: int
+
+
+class FlexPickOut(BaseModel):
+    champion_id: str
+    champion_name: str
+    roles: list[RoleCountOut]
+
+
+class PocketPickOut(BaseModel):
+    player_id: str
+    player_name: str
+    role: str | None
+    champion_id: str
+    champion_name: str
+    games: int
+    wins: int
+
+
+class TeamTendenciesOut(BaseModel):
+    team_id: str
+    games: int
+    first_picks_drafting_first: list[PickCountOut]
+    first_picks_drafting_second: list[PickCountOut]
+    last_picks: list[PickCountOut]
+    flex_picks: list[FlexPickOut]
+    pocket_picks: list[PocketPickOut]
+
+
 class BanTendencyOut(BaseModel):
     champion_id: str
     champion_name: str

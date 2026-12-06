@@ -90,6 +90,17 @@
       "byChampion": "按英雄",
       "byChampionTable": "{{team}} 按英雄的地图节奏",
       "noChampion": "没有英雄被使用 {{games}} 局或以上"
+    },
+    "tendencies": {
+      "title": "BP倾向",
+      "section": "{{team}} BP倾向",
+      "firstPickFirst": "首选英雄（先手时）",
+      "firstPickSecond": "首选英雄（后手时）",
+      "lastPick": "最后选用的英雄",
+      "flexPicks": "多位置英雄",
+      "pocketPicks": "秘密武器",
+      "roleGames": "{{role}} {{games}} 局",
+      "pocketRecord": "{{games}} 局中 {{wins}} 局获胜"
     }
   },
   "plan": {

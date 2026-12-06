@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from objectivefactory import add_champion_games, add_objectives
+from tendencyfactory import write_drafts
 
 from planner.api.app import create_app
 from planner.profiles import ROLES
@@ -78,6 +79,7 @@ def test_missing_database_is_503(tmp_path):
         "/api/teams/alpha/pool",
         "/api/teams/alpha/bans",
         "/api/teams/alpha/macro",
+        "/api/teams/alpha/tendencies",
         "/api/champions",
         "/api/series",
         "/api/series/1001",
@@ -486,3 +488,72 @@ def test_macro_without_games_has_null_rates(client):
 
 def test_macro_unknown_team_is_404(client):
     assert client.get("/api/teams/nobody/macro").status_code == 404
+
+
+def test_tendencies_return_the_four_lists(tiny_db):
+    write_drafts(tiny_db)
+    client = TestClient(create_app(tiny_db))
+    response = client.get("/api/teams/alpha/tendencies", params={"as_of": AFTER_ALL_GAMES})
+    assert response.status_code == 200
+    body = response.json()
+    assert body.keys() == {
+        "team_id", "games", "first_picks_drafting_first", "first_picks_drafting_second", "last_picks",
+        "flex_picks", "pocket_picks",
+    }
+    assert (body["team_id"], body["games"]) == ("alpha", 4)
+    assert body["first_picks_drafting_first"][0] == {
+        "champion_id": "c1", "champion_name": "Champion c1", "games": 2, "of": 3,
+    }
+    assert body["first_picks_drafting_second"] == [
+        {"champion_id": "c3", "champion_name": "Champion c3", "games": 1, "of": 1}
+    ]
+    assert body["last_picks"][0] == {"champion_id": "c5", "champion_name": "Champion c5", "games": 3, "of": 4}
+    assert body["flex_picks"] == [
+        {
+            "champion_id": "c7",
+            "champion_name": "Champion c7",
+            "roles": [{"role": "mid", "games": 2}, {"role": "top", "games": 1}],
+        }
+    ]
+    assert body["pocket_picks"] == [
+        {
+            "player_id": "alpha-bot",
+            "player_name": "Alpha-Bot",
+            "role": "bot",
+            "champion_id": "c9",
+            "champion_name": "Champion c9",
+            "games": 2,
+            "wins": 2,
+        }
+    ]
+
+
+def test_tendencies_apply_the_scout_filters(tiny_db):
+    write_drafts(tiny_db)
+    client = TestClient(create_app(tiny_db))
+    since = client.get(
+        "/api/teams/alpha/tendencies", params={"as_of": AFTER_ALL_GAMES, "since": "2025-04-01T00:00:00Z"}
+    )
+    assert since.json()["games"] == 2
+    patch = client.get("/api/teams/alpha/tendencies", params={"as_of": AFTER_ALL_GAMES, "patch": "15.6"})
+    assert patch.json()["games"] == 2
+    league = client.get("/api/teams/alpha/tendencies", params={"as_of": AFTER_ALL_GAMES, "league": ["LEC"]})
+    assert league.json()["games"] == 0
+
+
+def test_tendencies_without_games_are_empty_lists(client):
+    response = client.get("/api/teams/alpha/tendencies", params={"as_of": BEFORE_ALL_GAMES})
+    assert response.status_code == 200
+    assert response.json() == {
+        "team_id": "alpha",
+        "games": 0,
+        "first_picks_drafting_first": [],
+        "first_picks_drafting_second": [],
+        "last_picks": [],
+        "flex_picks": [],
+        "pocket_picks": [],
+    }
+
+
+def test_tendencies_unknown_team_is_404(client):
+    assert client.get("/api/teams/nobody/tendencies").status_code == 404

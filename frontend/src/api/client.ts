@@ -15,6 +15,7 @@ import type {
   TeamMacroOut,
   TeamOut,
   TeamPoolOut,
+  TeamTendenciesOut,
 } from './types'
 
 /** An API failure with a hint that tells a coach or judge what to run next. */
@@ -71,6 +72,9 @@ export const getBans = (teamId: string, f: ScoutFilters) =>
   request<BanTendencyOut[]>(`/api/teams/${encodeURIComponent(teamId)}/bans?${filterQuery(f)}`)
 export const getMacro = (teamId: string, f: ScoutFilters) =>
   request<TeamMacroOut>(`/api/teams/${encodeURIComponent(teamId)}/macro?${filterQuery(f)}`)
+
+export const getTendencies = (teamId: string, f: ScoutFilters) =>
+  request<TeamTendenciesOut>(`/api/teams/${encodeURIComponent(teamId)}/tendencies?${filterQuery(f)}`)
 
 export async function getEvaluation(): Promise<EvaluationOut | null> {
   try {

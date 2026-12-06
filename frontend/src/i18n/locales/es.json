@@ -90,6 +90,17 @@
       "byChampion": "Por campeón",
       "byChampionTable": "Ritmo de mapa de {{team}} por campeón",
       "noChampion": "Ningún campeón jugado en {{games}} partidas o más"
+    },
+    "tendencies": {
+      "title": "Tendencias de draft",
+      "section": "Tendencias de draft de {{team}}",
+      "firstPickFirst": "Primer pick (elige primero)",
+      "firstPickSecond": "Primer pick (elige segundo)",
+      "lastPick": "Último pick",
+      "flexPicks": "Picks flex",
+      "pocketPicks": "Pocket picks",
+      "roleGames": "{{role}} {{games}}",
+      "pocketRecord": "{{wins}} de {{games}} ganadas"
     }
   },
   "plan": {
