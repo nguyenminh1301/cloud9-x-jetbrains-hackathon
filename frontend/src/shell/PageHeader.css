@@ -1,0 +1,8 @@
+.page-heading {
+  outline: none;
+}
+
+.page-heading:focus-visible {
+  outline: 2px solid #4493f8;
+  outline-offset: 2px;
+}

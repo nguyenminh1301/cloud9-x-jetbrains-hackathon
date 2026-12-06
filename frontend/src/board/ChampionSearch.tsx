@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { useTranslation } from 'react-i18next'
 import type { ChampionOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
-import { normaliseName } from '../champions/ddragon'
+import { searchKey, useChampionName } from '../champions/localNames'
 
 export interface ChampionSearchProps {
   champions: ChampionOut[]
@@ -22,29 +22,31 @@ const MAX_MATCHES = 8
 const DIMMED = '#5c5c63'
 const HIGHLIGHT = '#122338'
 
-function findMatches(champions: ChampionOut[], query: string): ChampionOut[] {
-  const q = normaliseName(query)
+/** Champions whose English or localized name starts with or contains the query, prefix matches first. */
+function findMatches(champions: ChampionOut[], query: string, championName: (englishName: string) => string, language: string): ChampionOut[] {
+  const q = searchKey(query)
   if (!q) return []
   const prefix: ChampionOut[] = []
   const contains: ChampionOut[] = []
   for (const champion of champions) {
-    const name = normaliseName(champion.name)
-    if (name.startsWith(q)) prefix.push(champion)
-    else if (name.includes(q)) contains.push(champion)
+    const keys = [searchKey(champion.name), searchKey(championName(champion.name))]
+    if (keys.some((key) => key.startsWith(q))) prefix.push(champion)
+    else if (keys.some((key) => key.includes(q))) contains.push(champion)
   }
-  const byName = (a: ChampionOut, b: ChampionOut) => a.name.localeCompare(b.name)
+  const byName = (a: ChampionOut, b: ChampionOut) => championName(a.name).localeCompare(championName(b.name), language)
   return [...prefix.sort(byName), ...contains.sort(byName)].slice(0, MAX_MATCHES)
 }
 
 /** Keyboard-first champion entry: type, arrow between legal matches, Enter to choose, Backspace on empty to undo. */
 export function ChampionSearch({ champions, legal, reason, disabled, label, onChoose, onUndo }: ChampionSearchProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const championName = useChampionName()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
 
-  const matches = useMemo(() => findMatches(champions, query), [champions, query])
+  const matches = useMemo(() => findMatches(champions, query, championName, i18n.language), [champions, query, championName, i18n.language])
   const isLegal = (id: string) => legal?.has(id) ?? false
   const legalMatches = matches.filter((m) => isLegal(m.champion_id))
   // A stale pick (query changed, champion no longer a legal match) falls back to the first legal match.
@@ -143,7 +145,7 @@ export function ChampionSearch({ champions, legal, reason, disabled, label, onCh
               }}
             >
               <ChampionIcon name={champion.name} size={22} />
-              <span style={{ flex: 1 }}>{champion.name}</span>
+              <span style={{ flex: 1 }}>{championName(champion.name)}</span>
               <span style={{ fontSize: 12, color: ok ? '#a1a1a8' : DIMMED }}>
                 {ok ? t('board.search.available') : (reason(champion.champion_id) ?? t('board.search.unavailable'))}
               </span>

@@ -1,4 +1,4 @@
-import { loadChampionIndex, normaliseName } from './ddragon'
+import { loadChampionIndex, loadDdragonVersion, normaliseName } from './ddragon'
 
 const CDN = 'https://ddragon.leagueoflegends.com'
 
@@ -32,4 +32,10 @@ test('ddragon lookup matches display names', async () => {
 test('a failing cdn gives an empty index', async () => {
   const failing = vi.fn().mockRejectedValue(new TypeError('offline')) as unknown as typeof fetch
   await expect(loadChampionIndex(failing, { cache: false })).resolves.toEqual(new Map())
+})
+
+test('the version lookup returns the newest version and rejects when the cdn is unreachable', async () => {
+  await expect(loadDdragonVersion(fakeFetcher(), { cache: false })).resolves.toBe('99.1.1')
+  const failing = vi.fn().mockRejectedValue(new TypeError('offline')) as unknown as typeof fetch
+  await expect(loadDdragonVersion(failing, { cache: false })).rejects.toThrow('offline')
 })

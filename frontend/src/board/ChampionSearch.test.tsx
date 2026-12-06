@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ChampionOut } from '../api/types'
 import * as ddragon from '../champions/ddragon'
+import { resetLocalNamesCache } from '../champions/localNames'
+import i18n from '../i18n'
 import { renderWithProviders } from '../test/render'
 import { ChampionSearch, type ChampionSearchProps } from './ChampionSearch'
 
@@ -35,7 +37,14 @@ beforeEach(() => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
 })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(async () => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  resetLocalNamesCache()
+  await act(async () => {
+    await i18n.changeLanguage('en')
+  })
+})
 
 test('lists prefix matches before partial matches with their notes', async () => {
   const user = userEvent.setup()
@@ -106,4 +115,33 @@ test('matching ignores apostrophes and case', async () => {
   await user.type(input, 'kais')
   expect(options()).toHaveLength(1)
   expect(options()[0]).toHaveTextContent('Kai\'Sa')
+})
+
+test('finds a champion by its localized name and by its English name', async () => {
+  const CDN = 'https://ddragon.leagueoflegends.com'
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: RequestInfo | URL) => {
+      const href = String(url)
+      if (href.endsWith('/api/versions.json')) return new Response(JSON.stringify(['99.1.1']))
+      if (href === `${CDN}/cdn/99.1.1/data/en_US/champion.json`) {
+        return new Response(JSON.stringify({ data: { Kaisa: { id: 'Kaisa', name: "Kai'Sa", image: { full: 'Kaisa.png' } } } }))
+      }
+      if (href === `${CDN}/cdn/99.1.1/data/ko_KR/champion.json`) {
+        return new Response(JSON.stringify({ data: { Kaisa: { id: 'Kaisa', name: '카이사', image: { full: 'Kaisa.png' } } } }))
+      }
+      return new Response('', { status: 404 })
+    }),
+  )
+  const user = userEvent.setup()
+  const { input } = setup()
+  await act(async () => {
+    await i18n.changeLanguage('ko')
+  })
+  await user.type(input, '카이')
+  expect(await screen.findByRole('option', { name: /카이사/ })).toBeInTheDocument()
+  await user.clear(input)
+  await user.type(input, 'kais')
+  expect(options()).toHaveLength(1)
+  expect(options()[0]).toHaveTextContent('카이사')
 })

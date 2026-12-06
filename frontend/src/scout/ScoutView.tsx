@@ -81,7 +81,7 @@ export function ScoutView() {
         <>
           <Group align="flex-end" gap="sm" wrap="wrap">
             <Select label={t('scout.ourTeam')} data={options.filter((o) => o.value !== opponent)} value={ours} onChange={setOurs} searchable w={200} />
-            <Select label={t('scout.opponent')} placeholder={t('scout.pickOpponentPlaceholder')} data={options.filter((o) => o.value !== ours && o.value !== liveOurs)} value={opponent} onChange={setOpponent} searchable clearable w={200} />
+            <Select label={t('scout.opponent')} placeholder={t('scout.pickOpponentPlaceholder')} data={options.filter((o) => o.value === opponent || (o.value !== ours && o.value !== liveOurs))} value={opponent} onChange={setOpponent} searchable clearable w={200} />
             <MultiSelect label={t('scout.leagues')} placeholder={t('scout.allLeagues')} data={meta.data?.leagues ?? []} value={leagues} onChange={setLeagues} clearable w={170} />
             <MultiSelect label={t('scout.patches')} placeholder={t('scout.allPatches')} data={meta.data?.patches ?? []} value={patches} onChange={setPatches} searchable clearable w={150} />
             <TextInput label={t('scout.since')} type="date" value={since} onChange={(e) => setSince(e.currentTarget.value)} w={140} />

@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { RecommendationOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
+import { useChampionName } from '../champions/localNames'
 import i18n from '../i18n'
 import { formatNumber, reasonText } from '../i18n/format'
 import { tokens } from '../theme'
@@ -28,6 +29,7 @@ function reasonLines(item: RecommendationOut, t: TFunction): string[] {
 /** Ranked ban, take-now and save advice, each with the numbers behind it (spec F-6, §7.3.1). */
 export function Recommendations({ items, nextGame }: { items: RecommendationOut[]; nextGame: number }) {
   const { t } = useTranslation()
+  const championName = useChampionName()
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden', flex: '1 1 340px', minWidth: 0 }}>
       <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
@@ -55,7 +57,7 @@ export function Recommendations({ items, nextGame }: { items: RecommendationOut[
                   </Box>
                   <ChampionIcon name={item.name} size={22} />
                   <Text fw={600}>
-                    {item.kind === 'save' && item.from_game ? t('plan.recs.saveFrom', { name: item.name, game: item.from_game }) : item.name}
+                    {item.kind === 'save' && item.from_game ? t('plan.recs.saveFrom', { name: championName(item.name), game: item.from_game }) : championName(item.name)}
                   </Text>
                   <Text ml="auto" fw={600} c={item.gain >= 0 ? tokens.success : tokens.danger} style={{ fontVariantNumeric: 'tabular-nums' }}>
                     {signedGain(item.gain)}

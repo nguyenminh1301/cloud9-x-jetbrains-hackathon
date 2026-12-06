@@ -1,0 +1,363 @@
+{
+  "nav": {
+    "appName": "Fearless Series Planner",
+    "main": "主菜单",
+    "groupPrepare": "赛前准备",
+    "groupDuring": "系列赛进行中",
+    "groupAbout": "关于",
+    "scout": "侦察",
+    "plan": "规划",
+    "board": "系列赛面板",
+    "method": "方法",
+    "dataNote": "数据：你本地克隆的 GRID 比赛数据",
+    "language": "语言",
+    "riotNotice": "Fearless Series Planner 依据 Riot Games 的“Legal Jibber Jabber”政策制作，使用了 Riot Games 拥有的素材。Riot Games 不认可也不赞助本项目。",
+    "start": "开始"
+  },
+  "common": {
+    "champion": "英雄",
+    "games": "局数",
+    "vs": "vs",
+    "noGames": "该时间段内没有比赛",
+    "rateOf": "{{games}} 局中 {{taken}} 局",
+    "role": {
+      "top": "上单",
+      "jungle": "打野",
+      "mid": "中单",
+      "bot": "下路",
+      "support": "辅助"
+    },
+    "roleInline": {
+      "top": "上单",
+      "jungle": "打野",
+      "mid": "中单",
+      "bot": "下路",
+      "support": "辅助"
+    },
+    "errors": {
+      "title": "无法加载数据",
+      "unreachable": "无法连接 API。请在 backend/ 中运行 `uv run planner serve` 启动它。",
+      "databaseMissing": "数据库不存在。请在 backend/ 中运行 `uv run planner setup`。",
+      "status": "API 返回 {{status}}：{{message}}"
+    }
+  },
+  "scout": {
+    "title": "侦察",
+    "subtitle": "两队按位置划分的英雄池，以及对手针对他们禁用的英雄。",
+    "asOfNote": "仅统计截止日期之前的比赛",
+    "ourTeam": "我方",
+    "opponent": "对手",
+    "pickOpponentPlaceholder": "选择对手",
+    "leagues": "赛区",
+    "allLeagues": "全部赛区",
+    "patches": "版本",
+    "allPatches": "全部版本",
+    "since": "起始日期",
+    "asOf": "截止日期",
+    "role": "位置",
+    "allRoles": "全部位置",
+    "pickOurTeam": "选择我方队伍",
+    "pickOpponent": "选择对手，即可并排比较英雄池。",
+    "unknownLeague": "未知赛区",
+    "gamesInWindow": "时间段内 {{games}} 局",
+    "mostBanned": "被针对禁用最多",
+    "mostBannedList": "针对 {{team}} 禁用最多",
+    "noBans": "该时间段内没有禁用",
+    "pool": {
+      "section": "{{team}} {{role}}",
+      "winRate": "胜率",
+      "comfort": "熟练度",
+      "comfortMeter": "熟练度 {{value}}",
+      "lastPlayed": "最近使用",
+      "rawRecord": "原始战绩 {{wins}}–{{losses}}；样本少时向 {{prior}} 收拢",
+      "showFewer": "收起",
+      "showAll": "显示全部 {{total}} 个",
+      "today": "今天",
+      "daysAgo": "{{days}} 天前",
+      "monthsAgo": "{{months}} 个月前"
+    },
+    "tempo": {
+      "title": "地图节奏",
+      "section": "{{team}} 地图节奏",
+      "firstGrubs": "首组虚空巢虫",
+      "firstDrake": "首条小龙",
+      "riftHerald": "峡谷先锋",
+      "firstTower": "一塔",
+      "firstTowerAt": "一塔时间",
+      "firstDrakeAt": "首龙时间",
+      "blueSide": "蓝色方",
+      "redSide": "红色方",
+      "byChampion": "按英雄",
+      "byChampionTable": "{{team}} 按英雄的地图节奏",
+      "noChampion": "没有英雄被使用 {{games}} 局或以上"
+    }
+  },
+  "plan": {
+    "title": "规划",
+    "subtitle": "禁什么、现在拿什么、留什么，着眼整个系列赛来判断。",
+    "format": "赛制",
+    "bestOf": "BO{{n}}",
+    "rules": "规则",
+    "presets": {
+      "hard": "硬性全局BP",
+      "hardFinalReset": "硬性全局BP，决胜局重置",
+      "soft": "软性全局BP",
+      "off": "常规BP"
+    },
+    "lock": {
+      "none": "还没有锁定的英雄。在系列赛面板中录入的选用会在这里锁定。",
+      "standard": "常规BP：之前对局选过的英雄仍可使用。",
+      "hard": "已结束对局中选用的 {{picks}} 个英雄已被锁定。",
+      "soft": "已结束对局中选用的 {{picks}} 个英雄已对选用它们的队伍锁定。",
+      "hardFinalReset": "已结束对局中选用的 {{picks}} 个英雄已被锁定，直到决胜局重置。"
+    },
+    "seriesOver": "系列赛已结束，没有剩余对局可以规划。",
+    "simulated": "模拟 {{playouts}} 次系列赛 · {{seconds}} 秒",
+    "series": {
+      "game": "第 {{n}} 局",
+      "next": "下一局",
+      "willBePlayed": "必定进行",
+      "chance": "{{value}}% 概率"
+    },
+    "matrix": {
+      "title": "系列赛继续时剩余的熟练度",
+      "table": "按位置和局数的剩余熟练度",
+      "role": "位置",
+      "ourRole": "我方{{role}}",
+      "theirRole": "对方{{role}}",
+      "noData": "无数据",
+      "runningLow": "，即将见底",
+      "note": "每个位置仍可用的两个最佳英雄的平均熟练度：计入全局BP锁定和该局禁用，以该位置被选时为准。红色表示该位置的熟练度比下一局下降了一半以上。"
+    },
+    "recs": {
+      "title": "第 {{game}} 局推荐",
+      "empty": "目前没有任何禁用、抢选或保留比直接使用最熟练的英雄更好。",
+      "list": "推荐",
+      "ban": "禁用",
+      "take": "现在抢",
+      "save": "保留",
+      "saveFrom": "{{name}} 留到第 {{game}} 局或之后",
+      "gainNote": "收益是与熟练度优先的打法相比，预期熟练度差在剩余各局中的变化之和；{{unit}} 相当于某个位置在一局必定进行的比赛中提升 {{points}} 点熟练度。"
+    },
+    "reason": {
+      "comfortOurs": "第 {{game}} 局我方{{role}}熟练度：{{change}}",
+      "comfortTheirs": "第 {{game}} 局对方{{role}}熟练度：{{change}}",
+      "exhausted": "对方{{role}}：其前 {{of}} 名英雄中已有 {{used}} 个被使用、禁用或锁定"
+    },
+    "brief": {
+      "section": "赛前简报",
+      "title": "赛前简报",
+      "copy": "复制",
+      "copied": "已复制",
+      "write": "生成赛前简报",
+      "writeAgain": "重新生成",
+      "writing": "正在根据以上数据撰写…",
+      "refused": "未显示简报：{{message}}。",
+      "credit": "由 {{model}} 仅根据计算出的数据在 {{seconds}} 秒内写成；其中每个数字都出自这些数据。",
+      "copyBlocked": "此浏览器禁止复制：请选中文字后手动复制。",
+      "intro": "对侦察和本次规划的简短书面总结，便于分享给教练组。",
+      "englishOnly": "简报以英文撰写，因为其数字校验读取的是英文文本。"
+    }
+  },
+  "board": {
+    "title": "系列赛面板",
+    "subtitle": "实时录入禁用和选用；全局BP锁定和规划随之更新。",
+    "mode": "模式",
+    "live": "实时",
+    "replay": "回放",
+    "restart": "重新开始系列赛",
+    "openPlan": "打开更新后的规划",
+    "games": "对局",
+    "game": "第 {{n}} 局",
+    "wonBy": "{{team}} 获胜",
+    "liveGame": "进行中",
+    "score": "{{ours}} {{oursWins}}–{{theirsWins}} {{theirs}}",
+    "seriesOver": "系列赛结束：{{team}} 以 {{won}}–{{lost}} 获胜。",
+    "undoResult": "<kbd>Backspace</kbd> 撤销结果。",
+    "winnerPrompt": "第 {{n}} 局谁赢了？",
+    "blueWinner": "<kbd>B</kbd> {{team}}（蓝色方）",
+    "redWinner": "<kbd>R</kbd> {{team}}（红色方）",
+    "undoPick": "<kbd>Backspace</kbd> 撤销上一次选用。",
+    "step": "第 {{n}} 步 · {{action}}",
+    "actionPick": "选用",
+    "actionBan": "禁用",
+    "actionPending": "…",
+    "picksNext": "下一步由 {{team}} 选用",
+    "bansNext": "下一步由 {{team}} 禁用",
+    "keys": "<kbd>Enter</kbd> 锁定 · <kbd>Backspace</kbd> 撤销",
+    "swapSides": "交换阵营",
+    "swapFirst": "交换先手方",
+    "pickFor": "为 {{team}} 选用",
+    "banFor": "为 {{team}} 禁用",
+    "draft": {
+      "section": "{{team}} BP",
+      "bans": "禁用",
+      "picks": "选用",
+      "banSlot": "禁用 {{n}}",
+      "pickSlot": "选用 {{n}}",
+      "blue": "蓝色方",
+      "red": "红色方",
+      "blueFirst": "蓝色方 · 先手",
+      "redFirst": "红色方 · 先手"
+    },
+    "likely": {
+      "section": "下一步预测",
+      "title": "{{team}} 最可能的下一步",
+      "none": "这一步没有预测。",
+      "titleNoTeam": "最可能的下一步",
+      "loading": "正在加载预测…"
+    },
+    "search": {
+      "placeholder": "输入英雄名",
+      "matches": "匹配的英雄",
+      "available": "可用",
+      "unavailable": "不可用"
+    },
+    "reason": {
+      "banned": "本局已禁用",
+      "picked": "本局已选用",
+      "locked": "已锁定：第 {{game}} 局已选用"
+    },
+    "replayControls": {
+      "teamFilter": "队伍筛选",
+      "anyTeam": "任意队伍",
+      "series": "历史系列赛",
+      "choose": "选择要回放的系列赛",
+      "none": "没有可回放的系列赛",
+      "intro": "回放只使用该系列赛开始之前的比赛，因此建议就是规划器在当时会给出的建议。",
+      "first": "第一步",
+      "previous": "上一步",
+      "next": "下一步",
+      "last": "最后一步",
+      "stepOf": "第 {{step}} 步，共 {{total}} 步",
+      "nextBan": "真实BP的下一步（第 {{game}} 局）：{{team}} 禁用 {{champion}}",
+      "nextPick": "真实BP的下一步（第 {{game}} 局）：{{team}} 选用 {{champion}}",
+      "end": "系列赛结束。",
+      "keys": "<kbd>←</kbd> <kbd>→</kbd> 单步 · <kbd>Home</kbd> <kbd>End</kbd> 跳转"
+    }
+  },
+  "method": {
+    "title": "方法",
+    "subtitle": "数字是如何得出的，以及预测在模型从未见过的比赛上表现如何。",
+    "steps": {
+      "comfort": {
+        "tag": "熟练度",
+        "title": "选手对一个英雄有多得心应手"
+      },
+      "next": {
+        "tag": "下一步",
+        "title": "对手下一步会做什么"
+      },
+      "simulation": {
+        "tag": "模拟",
+        "title": "每个选择在整个系列赛中的代价"
+      }
+    },
+    "result": {
+      "section": "留出集结果",
+      "title": "能预测真实的BP吗？",
+      "window": "在 {{cutoff}} 之前调参 · 用之后的 {{games}} 局评分",
+      "noneTitle": "尚无评估",
+      "modelTop5": "真实选用和禁用落在模型前 {{n}} 名之内的比例",
+      "baselineTop5": "按热度排序的基线",
+      "table": "下一步模型与热度基线对比",
+      "steps": "步数",
+      "modelTop1Column": "模型前 {{n}}",
+      "modelTop5Column": "模型前 {{n}}",
+      "baselineTop1Column": "基线前 {{n}}",
+      "baselineTop5Column": "基线前 {{n}}",
+      "picks": "选用",
+      "bans": "禁用",
+      "all": "全部步骤"
+    }
+  },
+  "empty": {
+    "title": "请先选择两支队伍",
+    "body": "规划和面板需要知道谁在比赛。请在侦察页选择你的队伍和对手。",
+    "goScout": "前往侦察",
+    "watchReplay": "改为观看一个真实系列赛"
+  },
+  "banner": {
+    "narrow": "本应用为桌面浏览器设计，部分页面可能无法完整显示在此屏幕上。",
+    "dismiss": "关闭"
+  },
+  "start": {
+    "title": "开始",
+    "subtitle": "用真实职业比赛规划一整个全局BP系列赛。",
+    "question": "你来这里想做什么？",
+    "language": "语言",
+    "player": {
+      "title": "我玩英雄联盟，或者只是好奇",
+      "body": "看看职业教练组可以如何备战：规划器会逐步拆解一个真实的 {{team}} 系列赛，一次一步BP。大约只需两分钟。",
+      "action": "观看一个真实系列赛",
+      "note": "BO{{n}} · {{league}}",
+      "noteNoLeague": "BO{{n}}",
+      "failed": "无法加载该系列赛。",
+      "empty": "暂时没有可用的系列赛。"
+    },
+    "coach": {
+      "title": "我是教练或分析师",
+      "body": "侦察两支队伍，规划系列赛，然后在比赛中使用BP面板。侧边栏的简短清单会告诉你进行到了哪一步。",
+      "action": "从侦察开始",
+      "note": "{{n}} 个步骤"
+    },
+    "remembered": "你的选择会被记住，可随时在这里更改。",
+    "restart": "重新开始引导",
+    "recent": {
+      "title": "近期系列赛",
+      "note": "任选一个以回放模式打开。",
+      "series": "系列赛",
+      "league": "赛区",
+      "date": "日期",
+      "score": "比分",
+      "replay": "回放",
+      "replayLabel": "回放 {{blue}} vs {{orange}}",
+      "scoreValue": "{{a}}–{{b}}",
+      "empty": "暂时没有可用的系列赛。"
+    }
+  },
+  "guide": {
+    "heading": "快速上手",
+    "progress": "{{done}}/{{total}}",
+    "items": {
+      "team": "选择你的队伍",
+      "opponent": "选择对手",
+      "plan": "阅读系列赛规划",
+      "record": "录入一局比赛"
+    },
+    "stepDone": "已完成",
+    "stepOpen": "未完成",
+    "complete": "引导已完成",
+    "hide": "隐藏"
+  },
+  "nextStep": {
+    "scoutText": "两支队伍已确定。规划会展示整个系列赛中该禁什么、拿什么、留什么。",
+    "scoutButton": "规划这个系列赛",
+    "planText": "比赛中，在面板上录入每次禁用和选用，本规划会随之更新。",
+    "planButton": "打开系列赛面板"
+  },
+  "tour": {
+    "label": "回放导览",
+    "progress": "第 {{n}} 步，共 {{total}} 步",
+    "back": "上一步",
+    "next": "下一步",
+    "skip": "跳过导览",
+    "method": "数字是如何得出的",
+    "1": {
+      "title": "目前为止的BP",
+      "body": "第 {{game}} 局的禁用和选用，按发生顺序排列。用步进按钮逐个查看。"
+    },
+    "2": {
+      "title": "接下来会发生什么",
+      "body": "模型认为当前行动的队伍接下来最可能选用或禁用的五个英雄。真实的下一步显示在上方，方便对比。"
+    },
+    "3": {
+      "title": "全局BP锁定",
+      "body": "在之前对局中使用过的英雄，在系列赛剩余时间内对两队都被锁定。这里的对局显示系列赛进行到哪里以及每局的胜者。"
+    },
+    "4": {
+      "title": "此刻的规划",
+      "body": "打开规划，看看规划器在这一刻会推荐什么，着眼于系列赛的剩余部分。"
+    }
+  }
+}

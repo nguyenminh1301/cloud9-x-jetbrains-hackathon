@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 import { useBans, useMacro, usePool } from '../api/hooks'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
+import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
 import { tokens } from '../theme'
 import { MapTempo } from './MapTempo'
@@ -37,6 +38,7 @@ interface TeamColumnProps {
 /** Everything the scout view shows about one team: role pools, main players and bans aimed at them. */
 export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
   const { t } = useTranslation()
+  const championName = useChampionName()
   const pool = usePool(team.team_id, filters)
   const bans = useBans(team.team_id, filters)
   const macro = useMacro(team.team_id, filters)
@@ -100,7 +102,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
                 fz="xs"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 9999, border: `1px solid ${tokens.border}` }}
               >
-                {b.champion_name}
+                {championName(b.champion_name)}
                 <Text span c="dimmed" fz="xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
                   {formatPercent(b.ban_rate_against_team)}
                 </Text>

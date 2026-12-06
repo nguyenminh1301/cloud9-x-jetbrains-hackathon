@@ -30,6 +30,8 @@ uv run planner serve
 
 Then open http://127.0.0.1:8000. Building the web UI needs Node 24 or newer, once.
 
+Languages: the interface is available in English, Korean, Simplified Chinese, Vietnamese, Brazilian Portuguese and Spanish; choose one from the sidebar or the Start page.
+
 `planner setup` reads the data from `--data <path>`, from `STL_DATA_DIR`, or from `../stl-hackathon-2026-grid-starter` next to this repository.
 It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
 Player roles are not in the data, so they are inferred during the build; see [docs/decisions/0001-infer-player-roles.md](docs/decisions/0001-infer-player-roles.md).

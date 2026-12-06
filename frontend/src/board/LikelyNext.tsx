@@ -2,6 +2,7 @@ import { Box, Group, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type { DraftNextOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
+import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
 import { tokens } from '../theme'
 
@@ -23,6 +24,7 @@ export function LikelyNext({
   loading?: boolean
 }) {
   const { t } = useTranslation()
+  const championName = useChampionName()
   const top = Math.max(...predictions.map((p) => p.probability), 0.0001)
   return (
     <Box component="section" aria-label={t('board.likely.section')} data-tour="likely" style={{ flex: '1 1 260px', border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
@@ -34,7 +36,7 @@ export function LikelyNext({
           <Group component="li" key={p.champion_id} gap={8} wrap="nowrap">
             <ChampionIcon name={p.name} size={24} />
             <Text fz="sm" w={110} truncate>
-              {p.name}
+              {championName(p.name)}
             </Text>
             <Box style={{ flex: 1, height: 6, borderRadius: 3, background: tokens.track }}>
               <Box style={{ width: `${(p.probability / top) * 100}%`, height: '100%', borderRadius: 3, background: color }} />
