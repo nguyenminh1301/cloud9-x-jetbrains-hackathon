@@ -5,7 +5,7 @@
 | Status | Approved (2026-12-05) |
 | Date | 2026-12-05 |
 | Owner | Project owner (solo entrant) |
-| Related | Main spec `docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md` (§2 audience, §3 goals G-5, §7.1 product flow, F-3, F-7, F-8, F-10); UI design canvas "Fearless Series Planner — UI design" |
+| Related | Main spec `docs/superpowers/specs/2026-12-03-fearless-series-planner-design.md` (§2 audience, §3 goals G-5, §7.1 product flow, F-3, F-7, F-8, F-10); UI design canvas "Fearless Series Planner — UI design"; decision `docs/decisions/0003-translate-the-method-page.md` |
 
 ## 1. Intent
 
@@ -43,9 +43,6 @@ with English as the default.
 - Accounts or server-side storage of preferences. Choices are kept in the browser.
 - Translating the prep brief (F-10). Its number check is written for English text, so the brief
   stays English and says so in the other languages.
-- Translating the Method page's long explanation beyond its headings and short labels in the first
-  version *(builder's call: it is long technical prose that nobody can review in four of the six
-  languages)*.
 - A mobile layout (main spec §3 non-goal). Narrow screens get a short notice instead.
 
 ### Anti-goals
@@ -204,7 +201,7 @@ built for a desktop browser. It does not block the app *(builder's call; the mai
 - Reloading keeps the role, language and progress; the guide does not reappear once finished or
   dismissed.
 - Switching to each of the five other languages leaves no English interface string on Start, Scout,
-  Plan and the series board (the Method body and the prep brief excepted, as stated above), and
+  Plan, the series board and Method (the prep brief excepted, as stated above), and
   champion names are shown in that language.
 - The catalogue test passes: every locale has every English key.
 - Frontend and backend checks pass.

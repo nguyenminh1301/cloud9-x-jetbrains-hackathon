@@ -34,3 +34,16 @@ test('method without evaluation shows command', async () => {
   renderWithProviders(<MethodView />)
   expect(await screen.findByText(/uv run planner evaluate/)).toBeInTheDocument()
 })
+
+test('method explains comfort with the model settings and the run counts', async () => {
+  vi.spyOn(client, 'getEvaluation').mockResolvedValue({ ...report, skipped_games: 1000 })
+  renderWithProviders(<MethodView />)
+  expect(
+    await screen.findByText(/half weight every 90 days, 15% less per newer patch\. Win rate is pulled toward 50% so/),
+  ).toBeInTheDocument()
+  expect(
+    await screen.findByText(
+      'Tuned on 1,425 earlier games. 1000 games were skipped because their draft order was not recorded correctly.',
+    ),
+  ).toBeInTheDocument()
+})

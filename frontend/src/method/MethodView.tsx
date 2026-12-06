@@ -1,5 +1,5 @@
 import { Alert, Box, Code, Group, SimpleGrid, Skeleton, Table, Text, Title } from '@mantine/core'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useEvaluation } from '../api/hooks'
 import type { MetricsOut } from '../api/types'
 import { formatNumber, formatPercent } from '../i18n/format'
@@ -18,23 +18,8 @@ const boxHeader = { borderBottom: `1px solid ${tokens.border}` } as const
 
 const STEPS = ['comfort', 'next', 'simulation'] as const
 
-// The explanations below the headings stay in English in every language: they describe the English-language model,
-// and a translation could drift from what the code does.
-const STEP_BODIES: Record<(typeof STEPS)[number], string> = {
-  comfort:
-    'Grows with games played. Recent games and recent patches count more: half weight every 90 days, 15% less per newer ' +
-    'patch. Win rate is pulled toward 50% so a few games never look decisive. Only games before the chosen date count, ' +
-    'so a replay never sees the future.',
-  next:
-    "For every legal champion: the team's comfort in the roles it still has to fill (for bans, its habits and the other " +
-    "team's comfort), plus how often the league and everyone pick or ban it.",
-  simulation:
-    'Simulated series under Fearless locks show how a ban, an early pick or a save changes the comfort both teams keep ' +
-    'in later games. Each later game counts by the chance it is played.',
-}
-
-const tunedNote = (games: string) => `Tuned on ${games} earlier games.`
-const skippedNote = (games: number) => `${games} games were skipped because their draft order was not recorded correctly.`
+// The settings the comfort explanation quotes; they match `ComfortParams` in backend/src/planner/profiles.py.
+const COMFORT_SETTINGS = { days: 90, patchDiscount: 0.15, prior: 0.5 }
 
 function Row({ label, model, baseline }: { label: string; model: MetricsOut; baseline: MetricsOut }) {
   return (
@@ -64,7 +49,13 @@ export function MethodView() {
           <Box key={step} p={16} style={box}>
             <Text c="dimmed" fz="xs">{t(`method.steps.${step}.tag`)}</Text>
             <Title order={2} fz={16} lh="24px" mt={4} mb={8}>{t(`method.steps.${step}.title`)}</Title>
-            <Text c="dimmed" lang="en">{STEP_BODIES[step]}</Text>
+            <Text c="dimmed">
+              {t(`method.steps.${step}.body`, {
+                days: COMFORT_SETTINGS.days,
+                patchDiscount: formatPercent(COMFORT_SETTINGS.patchDiscount),
+                prior: formatPercent(COMFORT_SETTINGS.prior),
+              })}
+            </Text>
           </Box>
         ))}
       </SimpleGrid>
@@ -82,9 +73,7 @@ export function MethodView() {
           {evaluation.isError && <ErrorHint error={evaluation.error} />}
           {report === null && (
             <Alert color="yellow" variant="outline" title={t('method.result.noneTitle')}>
-              <span lang="en">
-                Run <Code>uv run planner evaluate</Code> in backend/.
-              </span>
+              <Trans i18nKey="method.result.noneHint" components={{ code: <Code /> }} />
             </Alert>
           )}
           {report && (
@@ -119,10 +108,8 @@ export function MethodView() {
                 </Table>
               </Table.ScrollContainer>
               <Text c="dimmed" fz="xs" mt={8}>
-                <span lang="en">
-                  {tunedNote(formatNumber(report.train_games))}
-                  {report.skipped_games > 0 && ` ${skippedNote(report.skipped_games)}`}
-                </span>
+                {t('method.result.tuned', { games: formatNumber(report.train_games) })}
+                {report.skipped_games > 0 && ` ${t('method.result.skipped', { games: report.skipped_games })}`}
               </Text>
             </>
           )}

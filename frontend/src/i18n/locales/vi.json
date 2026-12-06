@@ -242,15 +242,18 @@
     "steps": {
       "comfort": {
         "tag": "Độ thuần thục",
-        "title": "Tuyển thủ quen tay với một tướng đến mức nào"
+        "title": "Tuyển thủ quen tay với một tướng đến mức nào",
+        "body": "Tăng dần theo số ván đã chơi. Các ván và phiên bản gần đây được tính nặng hơn: trọng số giảm một nửa sau mỗi {{days}} ngày và giảm {{patchDiscount}} với mỗi phiên bản mới hơn. Tỉ lệ thắng được kéo về gần {{prior}} để vài ván lẻ không bao giờ trông như bằng chứng quyết định. Chỉ những ván trước ngày đã chọn mới được tính, nên khi xem lại, mô hình không bao giờ biết trước tương lai."
       },
       "next": {
         "tag": "Hành động tiếp theo",
-        "title": "Đối thủ sẽ làm gì tiếp theo"
+        "title": "Đối thủ sẽ làm gì tiếp theo",
+        "body": "Với mỗi tướng còn được phép chọn: độ thuần thục của đội ở những vị trí họ còn phải chọn (với lượt cấm thì là thói quen cấm của đội và độ thuần thục của đội kia), cộng với tần suất giải đấu đó và tất cả các đội chọn hoặc cấm tướng này."
       },
       "simulation": {
         "tag": "Mô phỏng",
-        "title": "Mỗi lựa chọn tốn gì trên cả series"
+        "title": "Mỗi lựa chọn tốn gì trên cả series",
+        "body": "Các series mô phỏng dưới khóa Fearless cho thấy một lượt cấm, một lượt chọn sớm hay một tướng để dành thay đổi độ thuần thục mà cả hai đội còn giữ ở các ván sau ra sao. Mỗi ván sau được tính theo khả năng ván đó diễn ra."
       }
     },
     "result": {
@@ -258,6 +261,7 @@
       "title": "Có dự đoán được cấm chọn thật không?",
       "window": "Tinh chỉnh trước {{cutoff}} · chấm điểm trên {{games}} ván sau đó",
       "noneTitle": "Chưa có đánh giá",
+      "noneHint": "Chạy <code>uv run planner evaluate</code> trong <code>backend/</code>.",
       "modelTop5": "lượt chọn và cấm thật nằm trong top {{n}} của mô hình",
       "baselineTop5": "với mô hình cơ sở xếp hạng theo độ phổ biến",
       "table": "Mô hình hành động tiếp theo so với mô hình cơ sở theo độ phổ biến",
@@ -268,7 +272,9 @@
       "baselineTop5Column": "Cơ sở top-{{n}}",
       "picks": "Chọn",
       "bans": "Cấm",
-      "all": "Tất cả các bước"
+      "all": "Tất cả các bước",
+      "tuned": "Tinh chỉnh trên {{games}} ván trước đó.",
+      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác."
     }
   },
   "empty": {
