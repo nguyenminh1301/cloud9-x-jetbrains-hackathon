@@ -47,6 +47,8 @@ class RolePlayerOut(BaseModel):
     player_id: str
     name: str
     games: int
+    # This player's own champions in the role, most comfortable first.
+    champions: list[ChampionComfortOut]
 
 
 class TeamPoolOut(BaseModel):

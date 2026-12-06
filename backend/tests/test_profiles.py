@@ -13,6 +13,7 @@ from planner.profiles import (
     game_weight,
     patch_key,
     player_pool,
+    role_player_champions,
     role_players,
     team_role_pool,
 )
@@ -85,6 +86,30 @@ def test_player_pool_and_role_players(con):
     assert {c.champion_id for c in player_pool(con, "alpha-jungle", LATER)} == {"c10", "c30", "c49"}
     players = role_players(con, "alpha", LATER)
     assert players["jungle"] == [("alpha-jungle", "Alpha-Jungle", 4)]
+
+
+def test_role_player_champions_are_scoped_to_the_player_in_that_role(con):
+    champions = role_player_champions(con, "alpha", LATER)
+    assert list(champions) == list(ROLES)
+    jungle = champions["jungle"]["alpha-jungle"]
+    pooled = {c.champion_id: c for c in team_role_pool(con, "alpha", LATER)["jungle"]}
+    # With one player in the role, the player's own list equals the role-wide list.
+    assert [(c.champion_id, c.games, c.wins) for c in jungle] == [
+        (c.champion_id, c.games, c.wins) for c in pooled.values()
+    ]
+    assert [c.comfort for c in jungle] == sorted((c.comfort for c in jungle), reverse=True)
+
+
+def test_role_player_champions_keep_a_substitute_apart(tiny_db, tmp_path):
+    copy = tmp_path / "copy.duckdb"
+    shutil.copy(tiny_db, copy)
+    writable = duckdb.connect(str(copy))
+    writable.execute("INSERT INTO players VALUES ('alpha-sub', 'Alpha-Sub')")
+    writable.execute("UPDATE roster SET player_id = 'alpha-sub' WHERE game_id = 'g4' AND player_id = 'alpha-jungle'")
+    by_player = role_player_champions(writable, "alpha", LATER)["jungle"]
+    writable.close()
+    assert {c.champion_id for c in by_player["alpha-sub"]} == {"c49"}
+    assert {c.champion_id for c in by_player["alpha-jungle"]} == {"c10", "c30"}
 
 
 def test_ban_tendencies_split_by_and_against_team(con):

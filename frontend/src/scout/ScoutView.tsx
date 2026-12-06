@@ -1,20 +1,22 @@
-import { Box, Group, MultiSelect, SegmentedControl, Select, SimpleGrid, Skeleton, Text, TextInput } from '@mantine/core'
+import { Box, Button, Group, MultiSelect, SegmentedControl, Select, SimpleGrid, Skeleton, Text, TextInput } from '@mantine/core'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMeta, useTeams } from '../api/hooks'
 import { ROLES } from '../api/types'
-import type { Role, ScoutFilters, TeamOut } from '../api/types'
+import type { Role, TeamOut } from '../api/types'
 import { NextStep } from '../guide/NextStep'
 import { useSeries } from '../series/SeriesContext'
 import { DEFAULT_TEAM } from '../start/featured'
+import { focusNextPageHeading } from '../shell/arrival'
 import { PageHeader } from '../shell/PageHeader'
 import { ShieldIcon } from '../shell/icons'
+import { useRoute } from '../shell/router'
 import { tokens } from '../theme'
 import { roleTitle } from './format'
+import { useScoutFilters } from './ScoutFiltersContext'
 import { ErrorHint, TeamColumn } from './TeamColumn'
 
 const ALL_ROLES = 'all'
-const today = () => new Date().toISOString().slice(0, 10)
 
 function defaultTeam(teams: TeamOut[]): string | null {
   const preferred = teams.find((t) => t.name === DEFAULT_TEAM)
@@ -46,20 +48,19 @@ export function ScoutView() {
   const teams = useTeams()
   const meta = useMeta()
   const { ours, setOurs, opponent, setOpponent, restored, liveOurs } = useSeries()
-  const [leagues, setLeagues] = useState<string[]>([])
-  const [patches, setPatches] = useState<string[]>([])
-  const [since, setSince] = useState('')
-  const [asOf, setAsOf] = useState(today())
+  const { leagues, setLeagues, patches, setPatches, since, setSince, asOf, setAsOf, filters } = useScoutFilters()
+  const [, setPage] = useRoute()
+  // The button disappears with this page, so the dossier takes keyboard focus on its heading.
+  const openDossier = () => {
+    focusNextPageHeading()
+    setPage('dossier')
+  }
   const [roleFilter, setRoleFilter] = useState<string>(ALL_ROLES)
 
   useEffect(() => {
     if (ours === null && teams.data && !restored) setOurs(defaultTeam(teams.data))
   }, [ours, setOurs, teams.data, restored])
 
-  const filters: ScoutFilters = useMemo(
-    () => ({ asOf: asOf || today(), since: since || null, leagues, patches }),
-    [asOf, since, leagues, patches],
-  )
   const options = useMemo(
     () =>
       [...(teams.data ?? [])]
@@ -74,7 +75,18 @@ export function ScoutView() {
 
   return (
     <>
-      <PageHeader title={t('scout.title')} subtitle={t('scout.subtitle')} right={<AsOfLabel />} />
+      <PageHeader
+        title={t('scout.title')}
+        subtitle={t('scout.subtitle')}
+        right={
+          <>
+            <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
+              {t('dossier.open')}
+            </Button>
+            <AsOfLabel />
+          </>
+        }
+      />
       {teams.isError ? (
         <ErrorHint error={teams.error} />
       ) : (

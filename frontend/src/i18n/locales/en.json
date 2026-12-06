@@ -170,6 +170,35 @@
       "englishOnly": "The brief is written in English, because its number check reads English text."
     }
   },
+  "dossier": {
+    "open": "Opponent dossier",
+    "print": "Print or save as PDF",
+    "printWithout": "Print without it",
+    "omitted": "Left out of this printout: {{sections}}",
+    "title": "Opponent dossier · {{opponent}}",
+    "versus": "vs {{ours}}",
+    "generated": "Generated {{date}}",
+    "waiting": "Waiting for: {{sections}}",
+    "window": {
+      "asOf": "Games before {{date}}",
+      "since": "Since {{date}}",
+      "plan": "Plan: games before {{date}}, all leagues and patches"
+    },
+    "players": {
+      "section": "Their players",
+      "title": "Their players",
+      "player": "Player",
+      "topChampions": "Top comfort champions",
+      "figures": "Games: {{games}} · win rate {{winRate}} · comfort {{comfort}}"
+    },
+    "bans": {
+      "section": "Banned against them",
+      "title": "Banned against them"
+    },
+    "plan": {
+      "section": "Series plan"
+    }
+  },
   "board": {
     "title": "Series board",
     "subtitle": "Enter bans and picks as they happen; Fearless locks and the plan update.",

@@ -86,6 +86,18 @@ describe('MapTempo', () => {
     expect(cells(rows[1]).slice(1)).toEqual(['3', '–', '33%', '67%'])
   })
 
+  test('compact mode is marked for the dossier and keeps the same figures', () => {
+    renderWithProviders(<MapTempo teamName="Cloud9 Kia" macro={macro()} compact />)
+    const box = screen.getByRole('region', { name: 'Cloud9 Kia map tempo' })
+    expect(box).toHaveAttribute('data-compact', 'true')
+    expect(rowOf(box, 'First grubs')).toHaveTextContent('62%13 of 21')
+  })
+
+  test('is not marked compact by default', () => {
+    const box = renderBox(macro())
+    expect(box).not.toHaveAttribute('data-compact')
+  })
+
   test('says so when the window has no games or no champion qualifies', () => {
     const { unmount } = renderWithProviders(<MapTempo teamName="Cloud9 Kia" macro={macro({ games: 0 })} />)
     expect(screen.getByText('No games in this window')).toBeInTheDocument()

@@ -170,6 +170,35 @@
       "englishOnly": "Bản tóm tắt được viết bằng tiếng Anh, vì bước kiểm tra số liệu đọc văn bản tiếng Anh."
     }
   },
+  "dossier": {
+    "open": "Hồ sơ đối thủ",
+    "print": "In hoặc lưu thành PDF",
+    "printWithout": "In mà không có nó",
+    "omitted": "Không có trong bản in này: {{sections}}",
+    "title": "Hồ sơ đối thủ · {{opponent}}",
+    "versus": "gặp {{ours}}",
+    "generated": "Tạo ngày {{date}}",
+    "waiting": "Đang chờ: {{sections}}",
+    "window": {
+      "asOf": "Các ván trước {{date}}",
+      "since": "Từ {{date}}",
+      "plan": "Kế hoạch: các ván trước {{date}}, tất cả giải và phiên bản"
+    },
+    "players": {
+      "section": "Tuyển thủ của họ",
+      "title": "Tuyển thủ của họ",
+      "player": "Tuyển thủ",
+      "topChampions": "Tướng thuần thục nhất",
+      "figures": "Số ván {{games}} · tỉ lệ thắng {{winRate}} · độ thuần thục {{comfort}}"
+    },
+    "bans": {
+      "section": "Tướng bị cấm khi gặp họ",
+      "title": "Tướng bị cấm khi gặp họ"
+    },
+    "plan": {
+      "section": "Kế hoạch series"
+    }
+  },
   "board": {
     "title": "Bảng series",
     "subtitle": "Nhập cấm và chọn ngay khi chúng diễn ra; khóa Fearless và kế hoạch tự cập nhật.",
