@@ -3,11 +3,8 @@ import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SeriesSummaryOut } from '../api/types'
 import { formatDate } from '../i18n/format'
+import { TeamAvatar } from '../shell/TeamAvatar'
 import { tokens } from '../theme'
-
-const Square = ({ color }: { color: string }) => (
-  <Box component="span" aria-hidden="true" w={8} h={8} style={{ display: 'inline-block', background: color, borderRadius: 2, flex: 'none' }} />
-)
 
 /** The newest series with a Replay button on each row; clicking anywhere on the row does the same for pointer users. */
 export function RecentSeries({ series, onReplay }: { series: SeriesSummaryOut[]; onReplay: (seriesId: string) => void }) {
@@ -40,14 +37,14 @@ export function RecentSeries({ series, onReplay }: { series: SeriesSummaryOut[];
               <Table.Tr key={s.series_id} data-clickable className="recent-series-row" onClick={() => onReplay(s.series_id)}>
                 <Table.Td>
                   <Group gap={6} wrap="nowrap">
-                    <Square color={tokens.ours} />
+                    <TeamAvatar name={s.team_a_name} league={s.league} size={20} ring={tokens.ours} decorative />
                     <Text span fz="sm">
                       {s.team_a_name}
                     </Text>
                     <Text span c="dimmed" fz="sm">
                       {t('common.vs')}
                     </Text>
-                    <Square color={tokens.theirs} />
+                    <TeamAvatar name={s.team_b_name} league={s.league} size={20} ring={tokens.theirs} decorative />
                     <Text span fz="sm">
                       {s.team_b_name}
                     </Text>

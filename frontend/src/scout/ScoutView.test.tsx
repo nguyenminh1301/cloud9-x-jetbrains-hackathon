@@ -101,6 +101,7 @@ test('changing league refetches with filter', async () => {
   const user = userEvent.setup()
   renderWithProviders(<ScoutView />)
   await screen.findByRole('heading', { name: 'Cloud9 Kia' })
+  await user.click(screen.getByRole('button', { name: 'Filters' }))
   const leagueInput = screen
     .getAllByLabelText('Leagues')
     .find((element) => element.tagName === 'INPUT' && element.getAttribute('type') !== 'hidden')
@@ -173,7 +174,7 @@ test('opponent picker shows the replay opponent even when it is the live team', 
   expect(screen.queryByRole('option', { name: /Team Alpha/ })).not.toBeInTheDocument()
   await user.keyboard('{Escape}')
   await user.click(screen.getByRole('button', { name: 'show replay' }))
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Opponent' })).toHaveValue('Team Alpha · LCS'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Opponent' })).toHaveValue('Team Alpha'))
 })
 
 test('scout offers the plan once both teams are chosen', async () => {
@@ -186,4 +187,26 @@ test('scout offers the plan once both teams are chosen', async () => {
   await user.click(await screen.findByRole('option', { name: /Team Alpha/ }))
   await user.click(await screen.findByRole('button', { name: 'Plan this series' }))
   await waitFor(() => expect(window.location.hash).toBe('#/plan'))
+})
+
+test('the filters popover sets the date window and chips show and remove active filters', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await screen.findByRole('heading', { name: 'Cloud9 Kia' })
+  await user.click(screen.getByRole('button', { name: 'Filters' }))
+  const leagueInput = screen.getAllByLabelText('Leagues').find((el) => el.tagName === 'INPUT' && el.getAttribute('type') !== 'hidden')
+  await user.click(leagueInput as HTMLElement)
+  await user.click(await screen.findByRole('option', { name: 'LEC' }))
+  const patchInput = screen.getAllByLabelText('Patches').find((el) => el.tagName === 'INPUT' && el.getAttribute('type') !== 'hidden')
+  await user.click(patchInput as HTMLElement)
+  await user.click(await screen.findByRole('option', { name: '16.9' }))
+  await user.click(await screen.findByRole('option', { name: '16.8' }))
+  const group = screen.getByRole('group', { name: 'Active filters' })
+  expect(within(group).getByText('LEC')).toBeInTheDocument()
+  expect(within(group).getByText('Patch 16.9 +1')).toBeInTheDocument()
+  await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'], patches: ['16.9', '16.8'] })))
+  await user.click(within(group).getByRole('button', { name: 'Remove filter LEC' }))
+  await waitFor(() => expect(client.getPool).toHaveBeenLastCalledWith('c9', expect.objectContaining({ leagues: [], patches: ['16.9', '16.8'] })))
+  await user.click(screen.getByRole('button', { name: 'Reset filters' }))
+  expect(screen.queryByRole('group', { name: 'Active filters' })).not.toBeInTheDocument()
 })

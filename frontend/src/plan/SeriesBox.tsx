@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { GameOutlookOut, TeamOut } from '../api/types'
 import { formatNumber } from '../i18n/format'
+import { TeamAvatar } from '../shell/TeamAvatar'
 import { tokens } from '../theme'
 
 function note(game: GameOutlookOut, first: number, t: TFunction): string {
@@ -19,10 +20,10 @@ export function SeriesBox({ ours, theirs, games, lockNote }: { ours: TeamOut; th
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
       <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
-        <Box aria-hidden w={10} h={10} style={{ borderRadius: 2, background: tokens.ours }} />
+        <TeamAvatar name={ours.name} league={ours.league} ring={tokens.ours} decorative />
         <Text fw={600}>{ours.name}</Text>
         <Text c="dimmed">{t('common.vs')}</Text>
-        <Box aria-hidden w={10} h={10} style={{ borderRadius: 2, background: tokens.theirs }} />
+        <TeamAvatar name={theirs.name} league={theirs.league} ring={tokens.theirs} decorative />
         <Text fw={600}>{theirs.name}</Text>
       </Group>
       <Box
