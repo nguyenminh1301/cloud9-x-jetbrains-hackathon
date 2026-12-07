@@ -12,7 +12,8 @@
     "dataNote": "Dữ liệu: dữ liệu trận đấu GRID từ bản sao của bạn",
     "language": "Ngôn ngữ",
     "riotNotice": "Fearless Series Planner được tạo theo chính sách \"Legal Jibber Jabber\" của Riot Games, sử dụng tài sản thuộc sở hữu của Riot Games. Riot Games không bảo trợ hay tài trợ cho dự án này.",
-    "start": "Bắt đầu"
+    "start": "Bắt đầu",
+    "skipToContent": "Bỏ qua đến nội dung chính"
   },
   "common": {
     "champion": "Tướng",
@@ -224,7 +225,8 @@
     },
     "plan": {
       "section": "Kế hoạch series"
-    }
+    },
+    "needTeams": "Hãy chọn cả hai đội để mở hồ sơ."
   },
   "board": {
     "title": "Bảng series",
@@ -341,7 +343,8 @@
       "bans": "Cấm",
       "all": "Tất cả các bước",
       "tuned": "Tinh chỉnh trên {{games}} ván trước đó.",
-      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác."
+      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác.",
+      "kind": "Loại"
     }
   },
   "empty": {
@@ -386,7 +389,8 @@
       "replay": "Xem lại",
       "replayLabel": "Xem lại {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Chưa có series nào."
+      "empty": "Chưa có series nào.",
+      "actions": "Thao tác"
     }
   },
   "guide": {

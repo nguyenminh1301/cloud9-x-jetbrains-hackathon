@@ -12,7 +12,8 @@
     "dataNote": "Data: GRID match data from your own clone",
     "language": "Language",
     "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
-    "start": "Start"
+    "start": "Start",
+    "skipToContent": "Skip to the main content"
   },
   "common": {
     "champion": "Champion",
@@ -228,7 +229,8 @@
     },
     "plan": {
       "section": "Series plan"
-    }
+    },
+    "needTeams": "Choose both teams to open the dossier."
   },
   "board": {
     "title": "Series board",
@@ -345,7 +347,8 @@
       "bans": "Bans",
       "all": "All steps",
       "tuned": "Tuned on {{games}} earlier games.",
-      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly."
+      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly.",
+      "kind": "Kind"
     }
   },
   "empty": {
@@ -390,7 +393,8 @@
       "replay": "Replay",
       "replayLabel": "Replay {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "No series are available yet."
+      "empty": "No series are available yet.",
+      "actions": "Actions"
     }
   },
   "guide": {

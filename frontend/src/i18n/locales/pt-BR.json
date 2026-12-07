@@ -12,7 +12,8 @@
     "dataNote": "Dados: dados de partidas da GRID do seu próprio clone",
     "language": "Idioma",
     "riotNotice": "Fearless Series Planner foi criado sob a política \"Legal Jibber Jabber\" da Riot Games, usando recursos de propriedade da Riot Games. A Riot Games não endossa nem patrocina este projeto.",
-    "start": "Início"
+    "start": "Início",
+    "skipToContent": "Ir para o conteúdo principal"
   },
   "common": {
     "champion": "Campeão",
@@ -228,7 +229,8 @@
     },
     "plan": {
       "section": "Plano da série"
-    }
+    },
+    "needTeams": "Escolha os dois times para abrir o dossiê."
   },
   "board": {
     "title": "Painel da série",
@@ -345,7 +347,8 @@
       "bans": "Bans",
       "all": "Todas as etapas",
       "tuned": "Jogos anteriores usados no ajuste: {{games}}.",
-      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}."
+      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}.",
+      "kind": "Tipo"
     }
   },
   "empty": {
@@ -390,7 +393,8 @@
       "replay": "Replay",
       "replayLabel": "Replay de {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Ainda não há séries disponíveis."
+      "empty": "Ainda não há séries disponíveis.",
+      "actions": "Ações"
     }
   },
   "guide": {
