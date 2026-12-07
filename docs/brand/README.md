@@ -64,4 +64,4 @@ On the `#0a0a0a` canvas the bright colours measure 6.4:1 and 7.8:1.
 ## Status
 
 - A trademark search has not been made; check before using the logo outside the hackathon.
-- The web icons are not yet wired into `frontend/`; `web-icons/head-snippet.html` holds the tags to add.
+- The web app uses these files from `frontend/public/` (favicon, web icons, manifest and the horizontal dark lockup in the sidebar); copy them there again after changing the masters.
