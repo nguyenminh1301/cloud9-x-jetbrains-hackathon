@@ -312,6 +312,7 @@ describe('EarlyGame in the scout view', () => {
     const user = userEvent.setup()
     renderWithProviders(<ScoutView />)
     await screen.findByRole('region', { name: 'Cloud9 Kia early game' })
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
     const leagueInput = screen
       .getAllByLabelText('Leagues')
       .find((element) => element.tagName === 'INPUT' && element.getAttribute('type') !== 'hidden')
