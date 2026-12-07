@@ -4,6 +4,7 @@ import { ROLES } from '../api/types'
 import type { GameOutlookOut } from '../api/types'
 import { formatPercent } from '../i18n/format'
 import { roleInline } from '../scout/format'
+import { Explainer } from '../shell/Explainer'
 import { tokens } from '../theme'
 
 // A role is running dry once it has lost more than half the comfort it has in the next game.
@@ -79,9 +80,7 @@ export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
-        <Text c="dimmed" fz="xs" mt={8}>
-          {t('plan.matrix.note')}
-        </Text>
+        <Explainer title={t('plan.matrix.noteTitle')}>{t('plan.matrix.note')}</Explainer>
       </Box>
     </Box>
   )

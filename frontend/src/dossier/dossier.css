@@ -53,6 +53,17 @@
     break-inside: avoid;
   }
 
+  /*
+   * Collapsed notes and reason lists print open. Mantine hides them with inline height, overflow and display styles,
+   * which only an important rule overrides; their toggle buttons are hidden with every other button.
+   */
+  body:has(.dossier-page) .dossier-page .print-expanded {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+  }
+
   /* A section grows to its content on paper; the screen style clips it to rounded corners. */
   body:has(.dossier-page) .dossier-page .dossier-section {
     overflow: visible !important;

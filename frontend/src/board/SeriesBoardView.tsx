@@ -1,4 +1,4 @@
-import { Box, Button, Group, Kbd, SegmentedControl, Skeleton, Text, UnstyledButton } from '@mantine/core'
+import { Box, Button, Group, Kbd, SegmentedControl, Text, UnstyledButton } from '@mantine/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useChampions, useDraftNext, usePlan, useSeriesDetail, useTeams } from '../api/hooks'
@@ -12,6 +12,7 @@ import { useSeries } from '../series/SeriesContext'
 import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
 import { TeamAvatar } from '../shell/TeamAvatar'
+import { RecommendationsSkeleton, SearchFieldSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { ChampionSearch } from './ChampionSearch'
 import { DraftColumns } from './DraftColumns'
@@ -209,7 +210,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
 
       {teams.isError || champions.isError || next.isError ? <ErrorHint error={teams.error ?? champions.error ?? next.error} /> : null}
 
-      <DraftColumns game={game} ours={side(ours)} theirs={side(opponent)} step={fresh?.step ?? null} names={names} />
+      <DraftColumns game={game} ours={side(ours)} theirs={side(opponent)} step={fresh?.step ?? null} names={names} loading={champions.isPending} />
 
       {replay ? (
         <Group align="flex-start" gap="md" wrap="wrap">
@@ -225,7 +226,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
           ) : plan.data && planRequest ? (
             <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? gameNumber} />
           ) : planRequest ? (
-            <Skeleton height={160} style={{ flex: '1 1 340px' }} />
+            <RecommendationsSkeleton />
           ) : null}
         </Group>
       ) : decided ? (
@@ -301,13 +302,13 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
                   onUndo={() => record({ type: 'undo' })}
                 />
               ) : (
-                <Skeleton height={32} />
+                <SearchFieldSkeleton />
               )}
             </Box>
             {fresh?.step ? (
               <LikelyNext teamName={name(fresh.step.team_id)} color={fresh.step.team_id === ours ? tokens.ours : tokens.theirs} predictions={fresh.predictions} />
             ) : (
-              <Skeleton height={160} style={{ flex: '1 1 260px' }} />
+              <LikelyNext teamName={null} color={tokens.theirs} predictions={[]} loading />
             )}
           </Group>
         </>

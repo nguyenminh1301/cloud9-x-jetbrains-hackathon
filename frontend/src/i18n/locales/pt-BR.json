@@ -20,6 +20,7 @@
     "games": "Jogos",
     "vs": "vs",
     "noGames": "Nenhum jogo neste período",
+    "loading": "Carregando…",
     "rateOf": "{{taken}} de {{games}}",
     "role": {
       "top": "Topo",
@@ -183,7 +184,8 @@
       "theirRole": "O {{role}} deles",
       "noData": "Sem dados",
       "runningLow": ", acabando",
-      "note": "Conforto médio dos dois melhores campeões ainda livres de cada rota: após os bloqueios do Fearless e os bans do jogo, no momento em que a rota faz seu pick. Vermelho marca uma rota que perdeu mais da metade do conforto desde o próximo jogo."
+      "note": "Conforto médio dos dois melhores campeões ainda livres de cada rota: após os bloqueios do Fearless e os bans do jogo, no momento em que a rota faz seu pick. Vermelho marca uma rota que perdeu mais da metade do conforto desde o próximo jogo.",
+      "noteTitle": "Sobre estes números"
     },
     "recs": {
       "title": "Recomendado para o jogo {{game}}",
@@ -193,7 +195,10 @@
       "take": "Pegar agora",
       "save": "Guardar",
       "saveFrom": "{{name}} para o jogo {{game}} ou depois",
-      "gainNote": "O ganho é a variação na diferença de conforto esperada, somada nos jogos que faltam, em relação a jogar priorizando conforto; {{unit}} equivale a uma rota ganhando {{points}} pontos de conforto em um jogo certo."
+      "gainNote": "O ganho é a variação na diferença de conforto esperada, somada nos jogos que faltam, em relação a jogar priorizando conforto; {{unit}} equivale a uma rota ganhando {{points}} pontos de conforto em um jogo certo.",
+      "gainNoteTitle": "Como o ganho é medido",
+      "moreReasons": "Mais motivos ({{n}})",
+      "fewerReasons": "Menos motivos"
     },
     "reason": {
       "comfortOurs": "Conforto do nosso {{role}} no jogo {{game}}: {{change}}",

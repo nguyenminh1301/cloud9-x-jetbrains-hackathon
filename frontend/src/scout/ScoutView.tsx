@@ -1,4 +1,4 @@
-import { Box, Button, Group, SegmentedControl, SimpleGrid, Skeleton, Text } from '@mantine/core'
+import { Box, Button, Group, SegmentedControl, SimpleGrid, Text } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTeams } from '../api/hooks'
@@ -12,6 +12,7 @@ import { PageHeader } from '../shell/PageHeader'
 import { ShieldIcon } from '../shell/icons'
 import { useRoute } from '../shell/router'
 import { TeamPicker } from '../shell/TeamPicker'
+import { TeamColumnSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { roleTitle } from './format'
 import { ActiveFilters, FiltersButton } from './FilterBar'
@@ -114,7 +115,10 @@ export function ScoutView() {
           </Group>
           <ActiveFilters />
           {teams.isPending ? (
-            <Skeleton height={400} />
+            <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
+              <TeamColumnSkeleton roles={roles.length} />
+              <TeamColumnSkeleton roles={roles.length} />
+            </SimpleGrid>
           ) : (
             <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
               {ourTeam ? <TeamColumn team={ourTeam} filters={filters} roles={roles} color={tokens.ours} /> : <Text c="dimmed">{t('scout.pickOurTeam')}</Text>}
