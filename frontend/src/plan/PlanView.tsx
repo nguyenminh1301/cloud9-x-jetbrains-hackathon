@@ -49,9 +49,11 @@ export function PlanView() {
   const theirTeam = byId(opponent)
   const controls = (
     <>
-      <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
-        {t('dossier.open')}
-      </Button>
+      <span title={!ours || !opponent ? t('dossier.needTeams') : undefined}>
+        <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
+          {t('dossier.open')}
+        </Button>
+      </span>
       <SegmentedControl
         aria-label={t('plan.format')}
         value={String(bestOf)}
