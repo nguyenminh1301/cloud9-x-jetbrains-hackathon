@@ -262,6 +262,10 @@ def test_built_ui_is_served_with_spa_fallback(tiny_db, tmp_path):
     assert "planner ui" in client.get("/").text
     assert "planner ui" in client.get("/scout").text
     assert client.get("/assets/app.js").text == "console.log('ui');"
+    (tmp_path / "favicon.svg").write_text("<svg>icon</svg>", encoding="utf-8")
+    assert client.get("/favicon.svg").text == "<svg>icon</svg>"
+    assert "planner ui" in client.get("/assets/../index.html").text
+    assert "planner ui" in client.get("/missing.png").text
     assert client.get("/api/health").json() == {"status": "ok", "database": True}
     unknown = client.get("/api/does-not-exist")
     assert unknown.status_code == 404
