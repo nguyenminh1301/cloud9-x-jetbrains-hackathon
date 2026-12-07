@@ -1,8 +1,9 @@
-import { Box, Group, Skeleton, Text } from '@mantine/core'
+import { Box, Group, Text } from '@mantine/core'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RegionCountOut, TeamEarlyGameOut } from '../api/types'
 import { formatPercent } from '../i18n/format'
+import { EarlyGameSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { clock } from './format'
 
@@ -213,11 +214,7 @@ export function EarlyGame({ teamName, earlyGame, compact = false }: EarlyGamePro
 }
 
 /** The named box a screen reader finds while a team's early game loads, marked busy until it arrives. */
-export function EarlyGameLoading({ teamName }: { teamName: string }) {
+export function EarlyGameLoading({ teamName, compact = false }: { teamName: string; compact?: boolean }) {
   const { t } = useTranslation()
-  return (
-    <Box component="section" aria-label={t('scout.earlyGame.section', { team: teamName })} aria-busy="true">
-      <Skeleton height={320} radius={0} />
-    </Box>
-  )
+  return <EarlyGameSkeleton compact={compact} label={t('scout.earlyGame.section', { team: teamName })} />
 }

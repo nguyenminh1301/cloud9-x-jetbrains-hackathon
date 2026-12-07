@@ -1,9 +1,10 @@
-import { Box, Skeleton, Text } from '@mantine/core'
+import { Box, Text } from '@mantine/core'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FlexPickOut, PickCountOut, PocketPickOut, TeamTendenciesOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
 import { useChampionName } from '../champions/localNames'
+import { TendenciesSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 
 const MISSING = '–'
@@ -171,11 +172,7 @@ export function DraftTendencies({ teamName, tendencies, compact = false }: Draft
 }
 
 /** The named box a screen reader finds while a team's tendencies load, marked busy until they arrive. */
-export function DraftTendenciesLoading({ teamName }: { teamName: string }) {
+export function DraftTendenciesLoading({ teamName, compact = false }: { teamName: string; compact?: boolean }) {
   const { t } = useTranslation()
-  return (
-    <Box component="section" aria-label={t('scout.tendencies.section', { team: teamName })} aria-busy="true">
-      <Skeleton height={320} radius={0} />
-    </Box>
-  )
+  return <TendenciesSkeleton compact={compact} label={t('scout.tendencies.section', { team: teamName })} />
 }

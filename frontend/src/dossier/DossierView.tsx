@@ -1,4 +1,4 @@
-import { Box, Button, Group, Skeleton, Table, Text, Title } from '@mantine/core'
+import { Box, Button, Group, Table, Text, Title } from '@mantine/core'
 import { useMemo, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,7 @@ import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
 import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
+import { ChipsSkeleton, DossierSkeleton, MapTempoSkeleton, TableRowsSkeleton } from '../shell/skeletons'
 import { TeamAvatar } from '../shell/TeamAvatar'
 import { focusNextPageHeading } from '../shell/arrival'
 import { getDossierOrigin, useRoute } from '../shell/router'
@@ -174,7 +175,7 @@ export function DossierView() {
   const ourTeam = byId(ours)
   const theirTeam = byId(opponent)
   if (teams.isError) return <ErrorHint error={teams.error} />
-  if (!ourTeam || !theirTeam) return <Skeleton height={420} />
+  if (!ourTeam || !theirTeam) return <DossierSkeleton />
 
   const presetKey = presetLabelKey(preset)
   const details = [
@@ -255,13 +256,13 @@ export function DossierView() {
 
       <Section label={t('dossier.players.section')} title={t('dossier.players.title')}>
         {pool.isError && <ErrorHint error={pool.error} />}
-        {pool.isPending && <Skeleton height={240} />}
+        {pool.isPending && <TableRowsSkeleton rows={ROLES.length} rowHeight={41} />}
         {pool.data && <PlayersTable pool={pool.data} />}
       </Section>
 
       <Section label={t('dossier.bans.section')} title={t('dossier.bans.title')}>
         {bans.isError && <ErrorHint error={bans.error} />}
-        {bans.isPending && <Skeleton height={24} />}
+        {bans.isPending && <ChipsSkeleton count={BANS_SHOWN} />}
         {bans.data && against.length === 0 && (
           <Text c="dimmed" fz="sm">
             {t('scout.noBans')}
@@ -291,12 +292,12 @@ export function DossierView() {
       <Box className="dossier-columns">
         <Box className="dossier-section" p={16} style={boxStyle}>
           {tendencies.isError && <ErrorHint error={tendencies.error} />}
-          {tendencies.isPending && <DraftTendenciesLoading teamName={theirTeam.name} />}
+          {tendencies.isPending && <DraftTendenciesLoading teamName={theirTeam.name} compact />}
           {tendencies.data && <DraftTendencies teamName={theirTeam.name} tendencies={tendencies.data} compact />}
         </Box>
         <Box className="dossier-section" p={16} style={boxStyle}>
           {macro.isError && <ErrorHint error={macro.error} />}
-          {macro.isPending && <Skeleton height={240} />}
+          {macro.isPending && <MapTempoSkeleton compact label={t('scout.tempo.section', { team: theirTeam.name })} />}
           {macro.data && <MapTempo teamName={theirTeam.name} macro={macro.data} compact />}
         </Box>
       </Box>
@@ -310,7 +311,7 @@ export function DossierView() {
             <ErrorHint error={earlyGame.error} />
           </>
         )}
-        {earlyGame.isPending && <EarlyGameLoading teamName={theirTeam.name} />}
+        {earlyGame.isPending && <EarlyGameLoading teamName={theirTeam.name} compact />}
         {earlyGame.data && <EarlyGame teamName={theirTeam.name} earlyGame={earlyGame.data} compact />}
       </Box>
 

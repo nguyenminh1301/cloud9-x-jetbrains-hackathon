@@ -1,9 +1,10 @@
-import { Box, Group, Text } from '@mantine/core'
+import { Box, Group, Text, VisuallyHidden } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type { DraftNextOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
 import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
+import { LikelyNextRowsSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 
 const SHOWN = 5
@@ -46,9 +47,17 @@ export function LikelyNext({
             </Text>
           </Group>
         ))}
-        {predictions.length === 0 && (
+        {predictions.length === 0 && loading && (
+          <>
+            <VisuallyHidden aria-live="polite">{t('board.likely.loading')}</VisuallyHidden>
+            <Box aria-hidden aria-busy="true" style={{ display: 'grid', gap: 8 }}>
+              <LikelyNextRowsSkeleton />
+            </Box>
+          </>
+        )}
+        {predictions.length === 0 && !loading && (
           <Text c="dimmed" fz="sm" aria-live="polite">
-            {loading ? t('board.likely.loading') : t('board.likely.none')}
+            {t('board.likely.none')}
           </Text>
         )}
       </Box>

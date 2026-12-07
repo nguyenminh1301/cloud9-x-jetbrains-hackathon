@@ -1,4 +1,4 @@
-import { Box, Button, Group, SegmentedControl, Select, Skeleton, Text } from '@mantine/core'
+import { Box, Button, Group, SegmentedControl, Select, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { usePlan, useTeams } from '../api/hooks'
 import { NextStep } from '../guide/NextStep'
@@ -10,6 +10,7 @@ import { EmptyTeams } from '../shell/EmptyTeams'
 import { focusNextPageHeading } from '../shell/arrival'
 import { PageHeader } from '../shell/PageHeader'
 import { useRoute } from '../shell/router'
+import { ComfortMatrixSkeleton, RecommendationsSkeleton, SeriesBoxSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { ComfortMatrix } from './ComfortMatrix'
 import { PRESETS } from './presets'
@@ -86,7 +87,13 @@ export function PlanView() {
       ) : teams.isError || plan.isError ? (
         <ErrorHint error={teams.error ?? plan.error} />
       ) : plan.isPending || !ourTeam || !theirTeam ? (
-        <Skeleton height={420} />
+        <>
+          <SeriesBoxSkeleton games={bestOf} />
+          <Group align="flex-start" gap="md" wrap="wrap">
+            <ComfortMatrixSkeleton games={bestOf} />
+            <RecommendationsSkeleton />
+          </Group>
+        </>
       ) : (
         <>
           <SeriesBox ours={ourTeam} theirs={theirTeam} games={plan.data.games} lockNote={lockNote} />
