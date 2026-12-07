@@ -180,7 +180,8 @@
       "game": "第 {{n}} 局",
       "next": "下一局",
       "willBePlayed": "必定进行",
-      "chance": "{{value}}% 概率"
+      "chance": "{{value}}% 概率",
+      "hint": "选择一局,在舒适度表中高亮显示"
     },
     "matrix": {
       "title": "系列赛继续时剩余的熟练度",

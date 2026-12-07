@@ -184,7 +184,8 @@
       "game": "Game {{n}}",
       "next": "Next game",
       "willBePlayed": "Will be played",
-      "chance": "{{value}}% chance"
+      "chance": "{{value}}% chance",
+      "hint": "Select a game to highlight it in the comfort table"
     },
     "matrix": {
       "title": "Comfort left if the series goes on",

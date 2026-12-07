@@ -184,7 +184,8 @@
       "game": "Jogo {{n}}",
       "next": "Próximo jogo",
       "willBePlayed": "Será jogado",
-      "chance": "{{value}}% de chance"
+      "chance": "{{value}}% de chance",
+      "hint": "Escolha um jogo para destacá-lo na tabela de conforto"
     },
     "matrix": {
       "title": "Conforto restante se a série continuar",
