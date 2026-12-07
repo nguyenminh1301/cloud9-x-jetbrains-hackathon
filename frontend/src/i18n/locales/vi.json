@@ -180,7 +180,8 @@
       "theirRole": "Đối thủ: {{role}}",
       "noData": "Không có dữ liệu",
       "runningLow": ", sắp cạn",
-      "note": "Độ thuần thục trung bình của hai tướng tốt nhất còn mở ở mỗi vị trí: sau khóa Fearless và các lượt cấm của ván đó, tính tại lúc vị trí được chọn. Màu đỏ đánh dấu vị trí đã mất hơn một nửa độ thuần thục so với ván tới."
+      "note": "Độ thuần thục trung bình của hai tướng tốt nhất còn mở ở mỗi vị trí: sau khóa Fearless và các lượt cấm của ván đó, tính tại lúc vị trí được chọn. Màu đỏ đánh dấu vị trí đã mất hơn một nửa độ thuần thục so với ván tới.",
+      "noteTitle": "Về các con số này"
     },
     "recs": {
       "title": "Đề xuất cho ván {{game}}",
@@ -190,7 +191,10 @@
       "take": "Lấy ngay",
       "save": "Để dành",
       "saveFrom": "{{name}} cho ván {{game}} trở đi",
-      "gainNote": "Lợi ích là mức thay đổi của chênh lệch độ thuần thục kỳ vọng, cộng dồn qua các ván còn lại, so với chơi ưu tiên độ thuần thục; {{unit}} tương đương một vị trí được thêm {{points}} điểm độ thuần thục trong một ván chắc chắn diễn ra."
+      "gainNote": "Lợi ích là mức thay đổi của chênh lệch độ thuần thục kỳ vọng, cộng dồn qua các ván còn lại, so với chơi ưu tiên độ thuần thục; {{unit}} tương đương một vị trí được thêm {{points}} điểm độ thuần thục trong một ván chắc chắn diễn ra.",
+      "gainNoteTitle": "Cách tính lợi ích",
+      "moreReasons": "Thêm lý do ({{n}})",
+      "fewerReasons": "Ít lý do hơn"
     },
     "reason": {
       "comfortOurs": "Độ thuần thục {{role}} của ta ở ván {{game}}: {{change}}",

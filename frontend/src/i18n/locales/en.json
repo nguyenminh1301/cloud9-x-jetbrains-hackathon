@@ -184,7 +184,8 @@
       "theirRole": "Their {{role}}",
       "noData": "No data",
       "runningLow": ", running low",
-      "note": "Mean comfort of each role's two best champions still open: after Fearless locks and the game's bans, taken when the role is picked. Red marks a role that has lost more than half its comfort since the next game."
+      "note": "Mean comfort of each role's two best champions still open: after Fearless locks and the game's bans, taken when the role is picked. Red marks a role that has lost more than half its comfort since the next game.",
+      "noteTitle": "About these figures"
     },
     "recs": {
       "title": "Recommended for game {{game}}",
@@ -194,7 +195,10 @@
       "take": "Take now",
       "save": "Save",
       "saveFrom": "{{name}} for game {{game}} or later",
-      "gainNote": "Gain is the change in the expected comfort difference, summed over the games still to come, against playing comfort-first; {{unit}} equals one role gaining {{points}} comfort points in one certain game."
+      "gainNote": "Gain is the change in the expected comfort difference, summed over the games still to come, against playing comfort-first; {{unit}} equals one role gaining {{points}} comfort points in one certain game.",
+      "gainNoteTitle": "How the gain is measured",
+      "moreReasons": "More reasons ({{n}})",
+      "fewerReasons": "Fewer reasons"
     },
     "reason": {
       "comfortOurs": "Our {{role}} comfort in game {{game}}: {{change}}",

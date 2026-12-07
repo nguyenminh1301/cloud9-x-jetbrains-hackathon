@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { RecommendationOut } from '../api/types'
 import { renderWithProviders } from '../test/render'
 import { Recommendations } from './Recommendations'
@@ -54,4 +55,15 @@ test('shows the gain and the save advice in English', () => {
   renderWithProviders(<Recommendations nextGame={2} items={[item({ kind: 'save', from_game: 3, name: 'Gnar', gain: 0.021 })]} />)
   expect(screen.getByText('Gnar for game 3 or later')).toBeInTheDocument()
   expect(screen.getByText('+0.021')).toBeInTheDocument()
+})
+
+test('shows the first two reasons and folds the rest behind a toggle', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Recommendations nextGame={2} items={[item({ reasons: ['reason a', 'reason b', 'reason c', 'reason d'] })]} />)
+  expect(screen.getByText('reason b')).toBeVisible()
+  expect(screen.getByText('reason c')).not.toBeVisible()
+  const toggle = screen.getByRole('button', { name: 'More reasons (2)' })
+  await user.click(toggle)
+  await waitFor(() => expect(screen.getByText('reason d')).toBeVisible())
+  expect(screen.getByRole('button', { name: 'Fewer reasons' })).toHaveAttribute('aria-expanded', 'true')
 })

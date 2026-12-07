@@ -184,7 +184,8 @@
       "theirRole": "El {{role}} rival",
       "noData": "Sin datos",
       "runningLow": ", por agotarse",
-      "note": "Confort medio de los dos mejores campeones aún libres de cada rol: después de los bloqueos de Fearless y los bans de la partida, en el momento en que ese rol hace su pick. El rojo marca un rol que perdió más de la mitad de su confort desde la próxima partida."
+      "note": "Confort medio de los dos mejores campeones aún libres de cada rol: después de los bloqueos de Fearless y los bans de la partida, en el momento en que ese rol hace su pick. El rojo marca un rol que perdió más de la mitad de su confort desde la próxima partida.",
+      "noteTitle": "Sobre estas cifras"
     },
     "recs": {
       "title": "Recomendado para la partida {{game}}",
@@ -194,7 +195,10 @@
       "take": "Tomar ya",
       "save": "Guardar",
       "saveFrom": "{{name}} para la partida {{game}} o después",
-      "gainNote": "La ganancia es el cambio en la diferencia de confort esperada, sumada en las partidas que faltan, frente a jugar priorizando el confort; {{unit}} equivale a que un rol gane {{points}} puntos de confort en una partida segura."
+      "gainNote": "La ganancia es el cambio en la diferencia de confort esperada, sumada en las partidas que faltan, frente a jugar priorizando el confort; {{unit}} equivale a que un rol gane {{points}} puntos de confort en una partida segura.",
+      "gainNoteTitle": "Cómo se mide la ganancia",
+      "moreReasons": "Más motivos ({{n}})",
+      "fewerReasons": "Menos motivos"
     },
     "reason": {
       "comfortOurs": "Confort de nuestro {{role}} en la partida {{game}}: {{change}}",
