@@ -6,6 +6,7 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Added
 
+- Team badges show the team's logo on a white disc when `frontend/public/teams/` has one (44 teams, downsized from Leaguepedia, credited in the README), and keep the league-coloured monogram for any other team or when the image fails to load (`frontend/src/shell/TeamAvatar.tsx`, `frontend/src/shell/teamLogos.ts`).
 - Short fades (150 to 200 ms, opacity and a few pixels of movement only, off under reduced motion via `motion`) when the page content changes, when the series board switches mode, and when a pick or ban fills a draft slot.
 - Pages show loading placeholders shaped like the content they replace (Scout team columns, draft tendencies, map tempo, early game, Plan series box, comfort matrix and recommendations, Start's recent series, the dossier sections, the board's draft slots, likely-next box and champion search), so nothing moves when the data arrives; each is marked busy with a hidden "Loading…" label (`frontend/src/shell/skeletons.tsx`).
 - Long secondary text is folded away: the comfort matrix note and the recommendation gain note open from a one-line toggle (`frontend/src/shell/Explainer.tsx`), and a recommendation shows its first two reasons with the rest behind a "More reasons" button; the printed dossier shows all of it open.

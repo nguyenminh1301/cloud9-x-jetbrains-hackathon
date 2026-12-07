@@ -67,8 +67,8 @@ test('monograms come from the team name and the avatar carries the full name', (
   expect(monogram('T1')).toBe('T1')
   expect(monogram('100 Thieves')).toBe('100')
   expect(monogram('Dplus KIA')).toBe('DK')
-  renderShell(<TeamAvatar name="Cloud9 Kia" league="LCS" />)
-  expect(screen.getByRole('img', { name: 'Cloud9 Kia' })).toHaveTextContent('CK')
+  renderShell(<TeamAvatar name="Free Agents" league="LCS" />)
+  expect(screen.getByRole('img', { name: 'Free Agents' })).toHaveTextContent('FA')
 })
 
 test('options are grouped by league, sorted, with teams without a league last', async () => {
@@ -89,4 +89,15 @@ test('a league query shows that whole group', async () => {
   await user.keyboard('{Control>}a{/Control}lta')
   expect(screen.getAllByRole('option')).toHaveLength(1)
   expect(screen.getByRole('option', { name: /100 Thieves/ })).toBeInTheDocument()
+})
+
+test('a team with a bundled logo shows it instead of the monogram', () => {
+  const { container } = renderShell(<TeamAvatar name="T1" league="LCK" />)
+  expect(container.querySelector('img')?.getAttribute('src')).toMatch(/teams\/t1\.png$/)
+  expect(screen.getByRole('img', { name: 'T1' }).textContent).toBe('')
+})
+
+test('a team without a bundled logo keeps its monogram', () => {
+  const { container } = renderShell(<TeamAvatar name="Free Agents" league={null} />)
+  expect(container.querySelector('img')).toBeNull()
 })
