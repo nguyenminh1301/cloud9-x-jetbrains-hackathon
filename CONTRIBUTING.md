@@ -1,18 +1,28 @@
 # Contributing
 
+Be kind: this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 Keep changes focused on a concrete outcome for coaching staff.
 This repository is public; never include credentials or GRID data in contributions.
 Write code identifiers, documentation, comments, commits, issues and PRs in English.
-Chat with the owner in Vietnamese.
 
 ## Development
 
-The design spec and implementation plans live in the private `.workspace/` folder; and so are decision records; documentation conventions are in [docs/README.md](docs/README.md).
-Read AGENTS.md or CLAUDE.md and the applicable rules before working.
-Use `.workspace/` for private working output; follow `.workspace/README.md`.
-A reusable project script must live in tracked root `scripts/`, not the ignored workspace.
+You need [uv](https://docs.astral.sh/uv/) and Node 24 or newer (see `frontend/.nvmrc`).
+The backend reads the hackathon GRID data from your own clone; set `STL_DATA_DIR` as described in the [README](README.md).
+The data is licensed for the hackathon only, so it must never be committed, pasted into issues or pull requests, or uploaded anywhere.
+Tests use small hand-written fixtures and need no data.
+
+```bash
+cd backend && uv sync --frozen && uv run pytest
+cd frontend && npm ci && npm run typecheck && npm run lint && npm run test && npm run build
+```
+
+Run the app with `uv run planner serve` in `backend/` and, for the web UI with hot reload, `npm run dev` in `frontend/`.
+Documentation conventions are in [docs/README.md](docs/README.md).
+Coding agents also read [AGENTS.md](AGENTS.md) and the rules in `.agents/rules/`.
 Keep secrets, GRID data, DuckDB files, trained model files and scratch material out of Git.
-Development setup commands are added here as the backend and frontend are built.
+Private working notes belong in the ignored `.workspace/` folder; follow `.workspace/README.md`, and put any reusable script in the tracked `scripts/` directory.
 
 ## Branches and commits
 

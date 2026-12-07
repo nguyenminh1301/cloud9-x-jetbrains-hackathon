@@ -9,7 +9,6 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 ## Status
 
 The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. An optional prep brief needs an `ANTHROPIC_API_KEY`. The interface is available in six languages.
-The design and implementation plans are kept in each developer's private workspace; and so are the decision records.
 
 ## Data
 
@@ -33,7 +32,7 @@ Then open http://127.0.0.1:8000. Building the web UI needs Node 24 or newer, onc
 Languages: the interface is available in English, Korean, Simplified Chinese, Vietnamese, Brazilian Portuguese and Spanish; choose one from the sidebar or the Start page.
 
 `planner setup` reads the data from `--data <path>`, from `STL_DATA_DIR`, or from `../stl-hackathon-2026-grid-starter` next to this repository.
-It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
+It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; it takes about four minutes on a 16-thread laptop.
 Player roles are not in the data, so they are inferred during the build: each player's most common detected role for a team, from jungle-monster and lane-minion kills and early positions.
 
 `planner setup` ends by measuring the next-action model on games after 2026-04-01, which it never trains on, against a popularity baseline; run `uv run planner evaluate` to repeat that measurement.
@@ -77,7 +76,7 @@ The backend was built in PyCharm, using its test run configurations, inspections
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
