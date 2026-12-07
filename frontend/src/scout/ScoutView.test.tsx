@@ -117,6 +117,14 @@ test('changing league refetches with filter', async () => {
   )
 })
 
+test('the Since field shows an Any date placeholder', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await screen.findByRole('heading', { name: 'Cloud9 Kia' })
+  await user.click(screen.getByRole('button', { name: 'Filters' }))
+  expect(screen.getByRole('button', { name: 'Since' })).toHaveTextContent('Any date')
+})
+
 test('api error renders hint', async () => {
   vi.spyOn(client, 'getPool').mockRejectedValue(new client.ApiError(503, 'database not found'))
   renderWithProviders(<ScoutView />)

@@ -1,15 +1,19 @@
 import { Badge, Box, Button, Chip, Combobox, Group, Pill, PillsInput, Popover, ScrollArea, Stack, Text, UnstyledButton, useCombobox } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
-import { SlidersHorizontal } from 'lucide-react'
+import { CalendarDays, SlidersHorizontal } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMeta } from '../api/hooks'
 import { formatDate } from '../i18n/format'
+import { tokens } from '../theme'
 import { today, useScoutFilters } from './ScoutFiltersContext'
 
 const DATE_FORMAT = 'll'
 
 const SHOWN_PATCHES = 3
+
+/** The popover is as dark as an input, so its fields get the page's panel colour and border to stay visible. */
+const FIELD_STYLES = { input: { background: tokens.panel, borderColor: tokens.border, borderRadius: 6, minHeight: 32 } }
 
 /** A searchable multi-select for patches that shows its first few picks as pills and the rest as "+n", and never opens by itself. */
 function PatchSelect({ options, value, onChange, onOpenChange }: { options: string[]; value: string[]; onChange: (patches: string[]) => void; onOpenChange: (open: boolean) => void }) {
@@ -31,7 +35,7 @@ function PatchSelect({ options, value, onChange, onOpenChange }: { options: stri
   return (
     <Combobox store={combobox} withinPortal={false} onOptionSubmit={toggle}>
       <Combobox.DropdownTarget>
-        <PillsInput label={t('scout.patches')} onClick={() => combobox.openDropdown()}>
+        <PillsInput label={t('scout.patches')} styles={FIELD_STYLES} onClick={() => combobox.openDropdown()}>
           <Pill.Group>
             {value.slice(0, SHOWN_PATCHES).map((patch) => (
               <Pill key={patch} withRemoveButton onRemove={() => toggle(patch)} removeButtonProps={{ 'aria-hidden': false, tabIndex: 0, 'aria-label': t('scout.removeFilter', { filter: patch }) }}>
@@ -123,9 +127,12 @@ export function FiltersButton() {
           <PatchSelect onOpenChange={track('patches')} options={meta.data?.patches ?? []} value={patches} onChange={setPatches} />
           <DatePickerInput
             label={t('scout.since')}
+            placeholder={t('scout.anyDate')}
             value={since || null}
             onChange={(value) => setSince(value ?? '')}
             valueFormat={DATE_FORMAT}
+            styles={FIELD_STYLES}
+            leftSection={<CalendarDays size={16} aria-hidden="true" />}
             clearable
             maxDate={asOf || undefined}
             popoverProps={{ withinPortal: false, onChange: track('since') }}
@@ -135,6 +142,8 @@ export function FiltersButton() {
             value={asOf || null}
             onChange={(value) => setAsOf(value ?? today())}
             valueFormat={DATE_FORMAT}
+            styles={FIELD_STYLES}
+            leftSection={<CalendarDays size={16} aria-hidden="true" />}
             minDate={since || undefined}
             popoverProps={{ withinPortal: false, onChange: track('asOf') }}
           />

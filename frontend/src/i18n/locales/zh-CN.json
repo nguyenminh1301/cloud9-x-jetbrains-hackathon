@@ -62,6 +62,7 @@
     "noPatches": "未找到版本",
     "dataWindow": "数据范围",
     "resetWindow": "重置",
+    "anyDate": "不限日期",
     "since": "起始日期",
     "asOf": "截止日期",
     "role": "位置",
