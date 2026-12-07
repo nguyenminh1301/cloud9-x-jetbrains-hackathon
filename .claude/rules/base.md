@@ -73,6 +73,7 @@ Update both copies in the same change; do not maintain divergent policies.
 - Never credit AI assistants, AI coding tools or their vendors as authors, co-authors or reviewers in code, comments, tests, commit messages, branch names, PR titles and descriptions, issues, review replies or release notes. This forbids "Generated with" lines and co-author trailers.
 - **Hackathon exception.** The hackathon judges the use of JetBrains tools and offers a bonus prize for the AI-powered workflow story. Describing that workflow is therefore project content:
   - the README's tools section;
+  - `AI_SHOWCASE.md`, the bonus-prize write-up of the build workflow;
   - the spec's JetBrains tool plan (§9);
   - the dated log in `.workspace/reports/docs/ai-workflow/` (private);
   - the committed `.idea/`, `.junie/` and `.air/` folders.
