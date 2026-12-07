@@ -180,7 +180,8 @@
       "game": "Ván {{n}}",
       "next": "Ván tới",
       "willBePlayed": "Chắc chắn diễn ra",
-      "chance": "Khả năng {{value}}%"
+      "chance": "Khả năng {{value}}%",
+      "hint": "Chọn một ván để làm nổi bật nó trong bảng độ thuần thục còn lại"
     },
     "matrix": {
       "title": "Độ thuần thục còn lại nếu series tiếp diễn",

@@ -6,6 +6,7 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Added
 
+- On Plan, each game card in the series box is a button: selecting one highlights that game's column in the "Comfort left if the series goes on" table; it starts on the next game and returns there when the format, rules, teams or games change (`frontend/src/plan/SeriesBox.tsx`, `ComfortMatrix.tsx`, `PlanView.tsx`).
 - Team badges show the team's logo on a white disc when `frontend/public/teams/` has one (44 teams, downsized from Leaguepedia, credited in the README), and keep the league-coloured monogram for any other team or when the image fails to load (`frontend/src/shell/TeamAvatar.tsx`, `frontend/src/shell/teamLogos.ts`).
 - Short fades (150 to 200 ms, opacity and a few pixels of movement only, off under reduced motion via `motion`) when the page content changes, when the series board switches mode, and when a pick or ban fills a draft slot.
 - Pages show loading placeholders shaped like the content they replace (Scout team columns, draft tendencies, map tempo, early game, Plan series box, comfort matrix and recommendations, Start's recent series, the dossier sections, the board's draft slots, likely-next box and champion search), so nothing moves when the data arrives; each is marked busy with a hidden "Loading…" label (`frontend/src/shell/skeletons.tsx`).

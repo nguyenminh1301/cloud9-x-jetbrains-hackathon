@@ -147,3 +147,53 @@ test('plan ends with a bar that opens the series board', async () => {
   await user.click(await screen.findByRole('button', { name: 'Open series board' }))
   await vi.waitFor(() => expect(window.location.hash).toBe('#/board'))
 })
+
+test('clicking a game card moves the highlight in the comfort table', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<WithOpponent id="opp" />)
+  const matrix = await screen.findByRole('table', { name: 'Comfort left by role and game' })
+  const marked = () => within(matrix).getAllByRole('columnheader').filter((h) => h.hasAttribute('data-selected'))
+  expect(marked().map((h) => h.textContent)).toEqual(['Game 1'])
+  await user.click(screen.getByRole('button', { name: /Game 4/ }))
+  expect(marked().map((h) => h.textContent)).toEqual(['Game 4'])
+  expect(screen.getByRole('button', { name: /Game 4/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+async function selectGame4() {
+  const user = userEvent.setup()
+  renderWithProviders(<WithOpponent id="opp" />)
+  const matrix = await screen.findByRole('table', { name: 'Comfort left by role and game' })
+  await user.click(screen.getByRole('button', { name: /Game 4/ }))
+  return { user, matrix }
+}
+const markedHeaders = (matrix: HTMLElement) =>
+  within(matrix).getAllByRole('columnheader').filter((h) => h.hasAttribute('data-selected')).map((h) => h.textContent)
+
+test('the selected game card and its table column cells carry the selection mark', async () => {
+  const { matrix } = await selectGame4()
+  expect(screen.getByRole('button', { name: /Game 4/ })).toHaveAttribute('data-selected')
+  expect(screen.getByRole('button', { name: /Game 1/ })).not.toHaveAttribute('data-selected')
+  const cells = within(matrix).getAllByRole('cell').filter((c) => c.hasAttribute('data-selected'))
+  expect(cells.length).toBeGreaterThan(0)
+})
+
+test('changing the format returns the selection to the next game', async () => {
+  const { user, matrix } = await selectGame4()
+  expect(markedHeaders(matrix)).toEqual(['Game 4'])
+  await user.click(screen.getByRole('radio', { name: 'Best of 3' }))
+  await vi.waitFor(() => expect(markedHeaders(matrix)).toEqual(['Game 1']))
+  expect(screen.getByRole('button', { name: /Game 1/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('changing the rules preset returns the selection to the next game', async () => {
+  const { user, matrix } = await selectGame4()
+  await user.click(screen.getByRole('combobox', { name: 'Rules' }))
+  await user.click(await screen.findByRole('option', { name: 'Soft Fearless' }))
+  await vi.waitFor(() => expect(markedHeaders(matrix)).toEqual(['Game 1']))
+})
+
+test('the selection hint is described by the game buttons', async () => {
+  renderWithProviders(<WithOpponent id="opp" />)
+  const button = await screen.findByRole('button', { name: /Game 1/ })
+  expect(button).toHaveAccessibleDescription('Select a game to highlight it in the comfort table')
+})

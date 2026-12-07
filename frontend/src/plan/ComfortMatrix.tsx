@@ -11,7 +11,7 @@ import { tokens } from '../theme'
 const DRY_SHARE = 0.5
 
 /** Comfort each role keeps in each game if the series goes on: the core of the series plan (spec F-7). */
-export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
+export function ComfortMatrix({ games, selected }: { games: GameOutlookOut[]; selected: number }) {
   const { t } = useTranslation()
   const value = (game: GameOutlookOut, side: 'us' | 'them', role: string) =>
     game.rows.find((r) => r.side === side && r.role === role)?.avail ?? null
@@ -28,7 +28,13 @@ export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
               <Table.Tr c="dimmed" fz="xs">
                 <Table.Th fw={500} px={0}>{t('plan.matrix.role')}</Table.Th>
                 {games.map((g) => (
-                  <Table.Th key={g.game_number} fw={500}>{t('plan.series.game', { n: g.game_number })}</Table.Th>
+                  <Table.Th
+                    key={g.game_number}
+                    fw={g.game_number === selected ? 700 : 500}
+                    bg={g.game_number === selected ? tokens.selected : undefined}
+                    data-selected={g.game_number === selected ? 'true' : undefined}
+                    style={g.game_number === selected ? { borderTop: `2px solid ${tokens.borderEmphasis}` } : undefined}
+                  >{t('plan.series.game', { n: g.game_number })}</Table.Th>
                 ))}
               </Table.Tr>
             </Table.Thead>
@@ -54,7 +60,12 @@ export function ComfortMatrix({ games }: { games: GameOutlookOut[] }) {
                       }
                       const low = start !== null && start > 0 && v < start * DRY_SHARE
                       return (
-                        <Table.Td key={g.game_number} miw={110}>
+                        <Table.Td
+                          key={g.game_number}
+                          miw={110}
+                          bg={g.game_number === selected ? tokens.selected : undefined}
+                          data-selected={g.game_number === selected ? 'true' : undefined}
+                        >
                           <Group gap={8} wrap="nowrap">
                             <Box style={{ flex: 1, height: 6, borderRadius: 3, background: tokens.track }}>
                               <Box style={{ width: `${Math.round(v * 100)}%`, height: 6, borderRadius: 3, background: color }} />
