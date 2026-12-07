@@ -40,6 +40,10 @@
       "unreachable": "No se puede acceder a la API. Iníciala con `uv run planner serve` en backend/.",
       "databaseMissing": "Falta la base de datos. Ejecuta `uv run planner setup` en backend/.",
       "status": "La API respondió {{status}}: {{message}}"
+    },
+    "clear": "Borrar",
+    "teamPicker": {
+      "nothingFound": "No se encontró ningún equipo"
     }
   },
   "scout": {
@@ -131,6 +135,17 @@
         "jungle": "Jungla y río",
         "base": "Base"
       }
+    },
+    "filters": "Filtros",
+    "activeFilters": "{{count}} filtros activos",
+    "activeFiltersLabel": "Filtros activos",
+    "resetFilters": "Restablecer filtros",
+    "removeFilter": "Quitar el filtro {{filter}}",
+    "chip": {
+      "patch": "Parche {{patch}}",
+      "patches": "Parche {{patch}} +{{more}}",
+      "since": "Desde {{date}}",
+      "asOf": "Hasta {{date}}"
     }
   },
   "plan": {

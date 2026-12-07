@@ -6,6 +6,7 @@ import type { SeriesDetailOut } from '../api/types'
 import { useChampionName } from '../champions/localNames'
 import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
+import { TeamPicker } from '../shell/TeamPicker'
 import { tokens } from '../theme'
 import { actionAt, gamesAt, seriesLabel, totalSteps } from './replay'
 
@@ -50,13 +51,13 @@ export function ReplayControls({
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
       <Group gap="sm" px={16} py={10} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }} wrap="wrap">
-        <Select
-          aria-label={t('board.replayControls.teamFilter')}
+        {/* A team is chosen here, so it gets the team picker; the series list below picks a series, not a team. */}
+        <TeamPicker
+          ariaLabel={t('board.replayControls.teamFilter')}
           placeholder={t('board.replayControls.anyTeam')}
-          searchable
           clearable
           w={220}
-          data={(teams.data ?? []).map((t) => ({ value: t.team_id, label: t.name }))}
+          teams={teams.data ?? []}
           value={teamFilter}
           onChange={(value) => {
             setTeamFilter(value)

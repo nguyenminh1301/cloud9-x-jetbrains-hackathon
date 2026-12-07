@@ -13,8 +13,8 @@ export interface PageParent {
   onBack: () => void
 }
 
-/** A page title with its one-line purpose, optional parent breadcrumb, and optional labels or actions on the right. */
-export function PageHeader({ title, subtitle, right, parent }: { title: string; subtitle: string; right?: ReactNode; parent?: PageParent }) {
+/** A page title with its one-line purpose, optional parent breadcrumb, an optional marker before the title, and optional labels or actions on the right. */
+export function PageHeader({ title, subtitle, right, parent, leading }: { title: string; subtitle: string; right?: ReactNode; parent?: PageParent; leading?: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (takeHeadingFocus()) heading.current?.focus()
@@ -36,9 +36,12 @@ export function PageHeader({ title, subtitle, right, parent }: { title: string; 
             </Text>
           </nav>
         )}
-        <Title ref={heading} order={1} fz={20} lh="32px" tabIndex={-1} className="page-heading">
-          {title}
-        </Title>
+        <Group gap={8} wrap="nowrap">
+          {leading}
+          <Title ref={heading} order={1} fz={20} lh="32px" tabIndex={-1} className="page-heading">
+            {title}
+          </Title>
+        </Group>
         <Text c="dimmed">{subtitle}</Text>
       </div>
       {right && <Group ml="auto" gap="xs">{right}</Group>}
