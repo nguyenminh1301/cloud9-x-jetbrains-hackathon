@@ -1,4 +1,4 @@
-import { Box, Button, Group, Table, Text } from '@mantine/core'
+import { Box, Button, Group, Table, Text, VisuallyHidden } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type { SeriesSummaryOut } from '../api/types'
 import { formatDate } from '../i18n/format'
@@ -29,7 +29,9 @@ export function RecentSeries({ series, onReplay }: { series: SeriesSummaryOut[];
               <Table.Th>{t('start.recent.league')}</Table.Th>
               <Table.Th>{t('start.recent.date')}</Table.Th>
               <Table.Th>{t('start.recent.score')}</Table.Th>
-              <Table.Th />
+              <Table.Th>
+                <VisuallyHidden>{t('start.recent.actions')}</VisuallyHidden>
+              </Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
