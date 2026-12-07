@@ -584,9 +584,10 @@ def create_app(
         def ui(path: str) -> FileResponse:
             if path == "api" or path.startswith("api/"):
                 raise HTTPException(status_code=404, detail="Not Found")
-            # Files at the top of the build (favicon, web manifest) are served as they are; every other path is a page.
+            # Files inside the build (favicon, web manifest, team logos under teams/) are served as they are; every other
+            # path is a page. Resolving first keeps a path with ".." from reaching anything outside the build.
             candidate = (ui_root / path).resolve()
-            if path and candidate.is_file() and candidate.parent == ui_root:
+            if path and candidate.is_file() and candidate.is_relative_to(ui_root):
                 return FileResponse(candidate)
             return FileResponse(index_file)
 
