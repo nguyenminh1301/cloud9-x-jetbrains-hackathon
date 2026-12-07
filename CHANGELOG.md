@@ -76,6 +76,7 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Changed
 
+- The README links the hosted live demo at the top and in "Run it", so judges can try the app without installing it.
 - The README leads with the logo, a one-line pitch, badges, links to the demo video and the build write-up, and screenshots and a replay GIF taken from the demo video's capture (`docs/screenshots/`); it adds the problem, a feature tour, a table of how the app meets the Category 2 brief, an architecture diagram with the measured hold-out result, a JetBrains tools table and the tech stack, and moves the API routes into a collapsed reference table.
 - The sidebar stays pinned to the viewport so the language menu is always reachable on long pages, the "Data: GRID match data from your clone" line is gone, and the Riot notice is a compact muted footer.
 - Every clickable element shows a pointer cursor and disabled controls show `not-allowed`, Start page series rows highlight on hover and end in a chevron, and every input label sits 6px above its control.
