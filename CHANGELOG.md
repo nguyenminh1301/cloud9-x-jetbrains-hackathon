@@ -82,6 +82,7 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Fixed
 
+- The team picker's list is wider than its field and grouped by league (teams without a league last under "Other"), so full team names and leagues are readable, and a team named with a number such as "100 Thieves" gets the monogram "100" (`frontend/src/shell/TeamPicker.tsx`).
 - API hardening: plan and draft requests reject more earlier games, winners or draft steps than a series can have and a team planned against itself; at most two plans run at once and a request that waits more than 20 seconds answers 503 with `Retry-After`; every response carries `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and, outside the interactive docs, a Content-Security-Policy; the built web app's top-level files (favicon, web manifest) are served instead of the page.
 - Web accessibility and first-run fixes: filled buttons keep a contrast of at least 4.5:1, champion icons no longer repeat the name for screen readers, the game list on the board and the table headers on Start and Method are valid, every page sets the browser tab title, a skip link jumps to the main content, animations stop under reduced motion, Plan and the board explain a missing database instead of asking for teams, Enter in the opponent search picks the first match, the board no longer scrolls sideways on a phone, and the disabled \"Opponent dossier\" button says why.
 - The web app no longer loads fonts from Google: Inter is bundled, and the logo's favicon and web icons are served.

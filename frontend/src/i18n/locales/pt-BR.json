@@ -44,7 +44,8 @@
     },
     "clear": "Limpar",
     "teamPicker": {
-      "nothingFound": "Nenhum time encontrado"
+      "nothingFound": "Nenhum time encontrado",
+      "otherLeague": "Outros"
     }
   },
   "scout": {

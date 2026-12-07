@@ -8,7 +8,7 @@ import { monogram } from './teamAvatarText'
 import { TeamPicker } from './TeamPicker'
 
 const team = (team_id: string, name: string, league: string | null): TeamOut => ({ team_id, name, league, games: 10, last_played: '2026-05-01T00:00:00Z' })
-const teams = [team('a', 'Cloud9 Kia', 'LCS'), team('b', 'BNK FearX', 'LCK'), team('c', 'T1', 'LCK')]
+const teams = [team('a', 'Cloud9 Kia', 'LCS'), team('b', 'BNK FearX', 'LCK'), team('c', 'T1', 'LCK'), team('d', '100 Thieves', 'LTA Cross-Conference'), team('e', 'Free Agents', null)]
 
 function Harness({ clearable = false }: { clearable?: boolean }) {
   const [value, setValue] = useState<string | null>('a')
@@ -45,6 +45,7 @@ test('filters by league and selects with the keyboard', async () => {
   await user.keyboard('{Control>}a{/Control}lck')
   expect(screen.queryByRole('option', { name: /Cloud9 Kia/ })).not.toBeInTheDocument()
   expect(screen.getAllByRole('option')).toHaveLength(2)
+  expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label') ?? group.textContent)).toHaveLength(1)
   await user.keyboard('{ArrowDown}{Enter}')
   expect(input).toHaveValue('T1')
 })
@@ -64,6 +65,28 @@ test('monograms come from the team name and the avatar carries the full name', (
   expect(monogram('BNK FearX')).toBe('BF')
   expect(monogram('FearX')).toBe('FX')
   expect(monogram('T1')).toBe('T1')
+  expect(monogram('100 Thieves')).toBe('100')
+  expect(monogram('Dplus KIA')).toBe('DK')
   renderShell(<TeamAvatar name="Cloud9 Kia" league="LCS" />)
   expect(screen.getByRole('img', { name: 'Cloud9 Kia' })).toHaveTextContent('CK')
+})
+
+test('options are grouped by league, sorted, with teams without a league last', async () => {
+  const user = userEvent.setup()
+  renderShell(<Harness />)
+  await user.click(screen.getByRole('combobox', { name: 'Team' }))
+  const headers = ['LCK', 'LCS', 'LTA Cross-Conference', 'Other']
+  const positions = headers.map((header) => screen.getByText(header))
+  positions.slice(1).forEach((node, index) => expect(positions[index].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy())
+  const names = screen.getAllByRole('option').map((option) => option.getAttribute('aria-label'))
+  expect(names).toEqual(['BNK FearX · LCK', 'T1 · LCK', 'Cloud9 Kia · LCS', '100 Thieves · LTA Cross-Conference', 'Free Agents'])
+})
+
+test('a league query shows that whole group', async () => {
+  const user = userEvent.setup()
+  renderShell(<Harness />)
+  await user.click(screen.getByRole('combobox', { name: 'Team' }))
+  await user.keyboard('{Control>}a{/Control}lta')
+  expect(screen.getAllByRole('option')).toHaveLength(1)
+  expect(screen.getByRole('option', { name: /100 Thieves/ })).toBeInTheDocument()
 })

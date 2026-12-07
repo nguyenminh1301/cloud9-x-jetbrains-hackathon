@@ -44,7 +44,8 @@
     },
     "clear": "Xóa",
     "teamPicker": {
-      "nothingFound": "Không tìm thấy đội nào"
+      "nothingFound": "Không tìm thấy đội nào",
+      "otherLeague": "Khác"
     }
   },
   "scout": {

@@ -44,7 +44,8 @@
     },
     "clear": "清除",
     "teamPicker": {
-      "nothingFound": "未找到队伍"
+      "nothingFound": "未找到队伍",
+      "otherLeague": "其他"
     }
   },
   "scout": {
