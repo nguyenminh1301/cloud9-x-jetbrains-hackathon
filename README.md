@@ -21,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="https://cloud9-x-jetbrains-hackathon.vercel.app"><b>🌐 Live demo</b></a> ·
   <a href="https://youtu.be/VsLbGuKVm1I"><b>▶ Demo video (2:44)</b></a> ·
   <a href="#run-it">Run it locally</a> ·
   <a href="AI_SHOWCASE.md">How it was built with AI agents</a> ·
@@ -120,6 +121,10 @@ The real pick or ban was in its top five **45%** of the time, against **33%** fo
 `planner setup` repeats this measurement on your machine, and the Method page shows the result.
 
 ## Run it
+
+**Try it without installing anything:** the [live demo](https://cloud9-x-jetbrains-hackathon.vercel.app) runs the same app on the hackathon data, no login needed. The first request after a quiet period can take a few seconds while the server starts.
+
+To run it on your own machine:
 
 Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 when needed), Node 24 or newer to build the web UI once, and a clone of the hackathon data repository.
 CI tests it on Linux and Windows.
