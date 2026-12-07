@@ -89,6 +89,7 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Fixed
 
+- The README and `AI_SHOWCASE.md` no longer list WebStorm among the tools used; the frontend was written in PyCharm.
 - `planner serve` now serves every file inside the built web UI, including the team logos under `teams/`, instead of only the files at its top level; before, a logo request got the app page back, so every team avatar fell back to its monogram. Paths that resolve outside the build still get the app page.
 
 - Scout's Filters popover opens readable: leagues are toggle chips instead of a dropdown that opened over the other fields, patches stay a searchable list that opens only when used and shows its first three picks plus a count, a "Data window" header offers Reset, and Escape closes the popover when no inner list is open (`frontend/src/scout/FilterBar.tsx`).

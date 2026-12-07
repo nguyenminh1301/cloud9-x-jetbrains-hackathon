@@ -185,8 +185,7 @@ When `frontend/dist/index.html` exists, `planner serve` also serves the web UI a
 
 | Tool | What it did in this project |
 |---|---|
-| **PyCharm** | The main IDE. Shared run configurations for the backend tests, `planner setup` and `planner serve` ([.idea/runConfigurations](.idea/runConfigurations)), inspections, the profiler that found a repeated sort in the simulator, and its MCP server, which let the coding agents run the same tests and inspections. |
-| **WebStorm** | The React and TypeScript frontend, with the "frontend dev" and "frontend test" run configurations. |
+| **PyCharm** | The IDE for both the Python backend and the React and TypeScript frontend. Shared run configurations for the backend tests, `planner setup`, `planner serve` and the frontend dev server and tests ([.idea/runConfigurations](.idea/runConfigurations)), inspections, the profiler that found a repeated sort in the simulator, and its MCP server, which let the coding agents run the same tests and inspections. |
 | **DataGrip** | Opening the app's DuckDB file read-only to check the tables the planner reads and the named SQL in `backend/src/planner/sql/`. |
 | **Junie** | Implemented tasks such as map tempo and the translation catalogue, and ran second-opinion reviews with a model from a different family. Its guidelines are in [.junie/](.junie/guidelines.md). |
 | **JetBrains Air** | In the later part of the build, each task ran as its own Air session inside PyCharm, so the agent's diff could be reviewed next to the code. |
