@@ -6,6 +6,7 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Added
 
+- The opponent dossier shows a breadcrumb with a back button above its title that returns to Scout or Plan, whichever opened it (Scout when opened from an address), and the printed dossier hides it (`frontend/src/shell/PageHeader.tsx`).
 - `CODE_OF_CONDUCT.md`, bug and feature issue templates, and a Dependabot configuration for pip, npm and GitHub Actions.
 - Lint steps in CI: `ruff` for the backend (configured in `backend/pyproject.toml`) and `oxlint` for the frontend.
 - The MIT licence in the backend and frontend package metadata.
@@ -66,6 +67,9 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Changed
 
+- The sidebar stays pinned to the viewport so the language menu is always reachable on long pages, the "Data: GRID match data from your clone" line is gone, and the Riot notice is a compact muted footer.
+- Every clickable element shows a pointer cursor and disabled controls show `not-allowed`, Start page series rows highlight on hover and end in a chevron, and every input label sits 6px above its control.
+- Navigation icons come from Lucide (`lucide-react`) instead of hand-drawn SVG paths; the brand logo is unchanged.
 - `CONTRIBUTING.md` now describes setup, checks and the data rule for outside contributors; the repository check compares tracked files, so an untracked local directory such as `.claude/worktrees/` no longer fails it.
 - Design specs and implementation plans now live only in each developer's private `.workspace/plans/` folder instead of `docs/`; decision records, the AI workflow log, the translation glossary and the demo script moved to the private workspace too, and `docs/` keeps only the logo.
 
