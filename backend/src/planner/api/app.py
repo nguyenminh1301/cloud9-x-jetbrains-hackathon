@@ -1,10 +1,11 @@
 """FastAPI application that serves as-of profiles, draft rules and next-action predictions from the DuckDB file."""
 
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Callable
+from typing import Annotated
 
 import anthropic
 import duckdb

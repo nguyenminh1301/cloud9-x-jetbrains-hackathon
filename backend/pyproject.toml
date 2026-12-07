@@ -1,7 +1,8 @@
 [project]
 name = "planner"
 version = "0.1.0"
-description = "Data foundation and API for the Fearless Series Planner"
+description = "Backend, planning engine and API for the Fearless Series Planner"
+license = "MIT"
 authors = [
     { name = "Nguyen Quang Minh", email = "nguyenminh1301.dev@gmail.com" }
 ]
@@ -27,8 +28,17 @@ build-backend = "uv_build"
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "ruff>=0.15.0",
 ]
 
 [tool.pytest.ini_options]
 markers = ["real_data: needs STL_DATA_DIR"]
 addopts = "-m 'not real_data'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
