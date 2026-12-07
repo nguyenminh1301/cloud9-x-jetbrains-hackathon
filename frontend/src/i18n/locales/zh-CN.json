@@ -241,6 +241,7 @@
     "live": "实时",
     "replay": "回放",
     "restart": "重新开始系列赛",
+    "restartInReplay": "回放中无法重新开始系列赛；请先切换到实时。",
     "openPlan": "打开更新后的规划",
     "games": "对局",
     "game": "第 {{n}} 局",

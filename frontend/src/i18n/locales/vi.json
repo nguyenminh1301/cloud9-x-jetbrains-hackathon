@@ -241,6 +241,7 @@
     "live": "Trực tiếp",
     "replay": "Xem lại",
     "restart": "Bắt đầu lại series",
+    "restartInReplay": "Không thể bắt đầu lại khi đang xem lại; hãy chuyển sang Trực tiếp trước.",
     "openPlan": "Mở kế hoạch đã cập nhật",
     "games": "Các ván",
     "game": "Ván {{n}}",

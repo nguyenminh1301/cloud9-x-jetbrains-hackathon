@@ -1,4 +1,5 @@
 import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTeams } from './api/hooks'
@@ -127,19 +128,31 @@ export default function App() {
                 mih="calc(100vh - 16px)"
                 style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
               >
-                {page === 'start' ? (
-                  <StartView />
-                ) : page === 'scout' ? (
-                  <ScoutView />
-                ) : page === 'plan' ? (
-                  <PlanView />
-                ) : page === 'board' ? (
-                  <SeriesBoardView onOpenPlan={() => setPage('plan')} />
-                ) : page === 'dossier' ? (
-                  <DossierView />
-                ) : (
-                  <MethodView />
-                )}
+                {/* Pages swap with a short fade; the wrapper keeps the page's own vertical rhythm and fills the panel. */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={page}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.15, ease: 'easeOut' }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 24, flex: '1 0 auto' }}
+                  >
+                    {page === 'start' ? (
+                      <StartView />
+                    ) : page === 'scout' ? (
+                      <ScoutView />
+                    ) : page === 'plan' ? (
+                      <PlanView />
+                    ) : page === 'board' ? (
+                      <SeriesBoardView onOpenPlan={() => setPage('plan')} />
+                    ) : page === 'dossier' ? (
+                      <DossierView />
+                    ) : (
+                      <MethodView />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
                 <Text c="dimmed" fz="xs" lh="xs" mt="auto">
                   {t('nav.riotNotice')}
                 </Text>

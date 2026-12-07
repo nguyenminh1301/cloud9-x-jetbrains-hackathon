@@ -166,7 +166,22 @@ test('board without teams shows the empty state in live mode only', async () => 
   renderWithProviders(<SeriesBoardView onOpenPlan={() => {}} />)
   expect(await screen.findByText('Choose both teams first')).toBeInTheDocument()
   await user.click(screen.getByRole('radio', { name: 'Replay' }))
-  expect(screen.queryByText('Choose both teams first')).not.toBeInTheDocument()
+  // The empty state fades out before the replay picker takes its place.
+  await waitFor(() => expect(screen.queryByText('Choose both teams first')).not.toBeInTheDocument())
+  expect(await screen.findByRole('combobox', { name: 'Historical series' })).toBeInTheDocument()
+})
+
+test('Restart series stays in the header in replay mode, disabled', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Harness />)
+  await screen.findByRole('region', { name: 'Opponent draft' })
+  expect(screen.getByRole('button', { name: 'Restart series' })).toBeDisabled()
+  await user.click(screen.getByRole('radio', { name: 'Replay' }))
+  expect(screen.getByRole('button', { name: 'Restart series' })).toBeDisabled()
+  expect(await screen.findByRole('combobox', { name: 'Historical series' })).toBeInTheDocument()
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  await waitFor(() => expect(screen.queryByRole('combobox', { name: 'Historical series' })).not.toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'Restart series' })).toBeInTheDocument()
 })
 
 interface HandoffOptions {

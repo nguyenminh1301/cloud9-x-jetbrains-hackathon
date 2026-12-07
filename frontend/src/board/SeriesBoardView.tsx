@@ -1,4 +1,5 @@
-import { Box, Button, Group, Kbd, SegmentedControl, Text, UnstyledButton } from '@mantine/core'
+import { Box, Button, Group, Kbd, SegmentedControl, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useChampions, useDraftNext, usePlan, useSeriesDetail, useTeams } from '../api/hooks'
@@ -18,6 +19,18 @@ import { ChampionSearch } from './ChampionSearch'
 import { DraftColumns } from './DraftColumns'
 import { LikelyNext } from './LikelyNext'
 import { ReplayControls } from './ReplayControls'
+
+/** Heights reserved for the replay picker (a series chosen or not) and for the empty state that takes its place. */
+const PICKER_SLOT_HEIGHT = 108
+const EMPTY_SLOT_HEIGHT = 176
+
+/** The short fade and slide used when the board changes mode; only opacity and transform move. */
+const fade = {
+  initial: { opacity: 0, y: 4 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -4 },
+  transition: { duration: 0.15, ease: 'easeOut' as const },
+}
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
@@ -132,11 +145,14 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
               { value: 'replay', label: t('board.replay') },
             ]}
           />
-          {!replay && (
-            <Button variant="subtle" color="gray" size="sm" onClick={restart} disabled={!hasRecording(board)}>
-              {t('board.restart')}
-            </Button>
-          )}
+          {/* Always rendered, so the mode switch and the actions beside it never move; a replay cannot be restarted. */}
+          <Tooltip label={t('board.restartInReplay')} disabled={!replay}>
+            <span style={{ display: 'inline-flex' }}>
+              <Button variant="subtle" color="gray" size="sm" onClick={restart} disabled={replay || !hasRecording(board)}>
+                {t('board.restart')}
+              </Button>
+            </span>
+          </Tooltip>
           <Button variant="default" size="sm" onClick={onOpenPlan} disabled={!game} data-tour="plan">
             {t('board.openPlan')}
           </Button>
@@ -146,21 +162,34 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   )
   // The tour opens only once the board shows the series it was asked for: the player may pick another one first.
   const tourOpen = tourSeries !== null && tourDetail.isSuccess && asOf !== null && replayView?.seriesId === tourSeries
-  const replayControls = replay && (
-    <ReplayControls
-      names={names}
-      initialSeriesId={seed.current.seriesId}
-      initialStep={seed.current.step}
-      openAtSecondGame={seed.current.secondGame}
-      shortcuts={!tourOpen}
-    />
+  const teamsChosen = Boolean(ours && opponent && game)
+  // The replay picker and the empty state share one slot that keeps its height, so switching modes moves nothing below it.
+  const replaySlot = (
+    <Box mih={teamsChosen ? PICKER_SLOT_HEIGHT : EMPTY_SLOT_HEIGHT}>
+      <AnimatePresence mode="wait" initial={false}>
+        {replay ? (
+          <motion.div key="picker" {...fade}>
+            <ReplayControls
+              names={names}
+              initialSeriesId={seed.current.seriesId}
+              initialStep={seed.current.step}
+              openAtSecondGame={seed.current.secondGame}
+              shortcuts={!tourOpen}
+            />
+          </motion.div>
+        ) : !teamsChosen ? (
+          <motion.div key="empty" {...fade}>
+            <EmptyTeams />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </Box>
   )
   if (!ours || !opponent || !game) {
     return (
       <>
         {header}
-        {replayControls}
-        {!replay && <EmptyTeams />}
+        {replaySlot}
       </>
     )
   }
@@ -173,7 +202,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   return (
     <>
       {header}
-      {replayControls}
+      {replaySlot}
       {guide && (
         <ReplayTour
           run={tourOpen}
@@ -212,107 +241,112 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
 
       <DraftColumns game={game} ours={side(ours)} theirs={side(opponent)} step={fresh?.step ?? null} names={names} loading={champions.isPending} />
 
-      {replay ? (
-        <Group align="flex-start" gap="md" wrap="wrap">
-          {/* Always on screen in replay, loading or empty, so the layout and the tour's second step stay put. */}
-          <LikelyNext
-            teamName={fresh?.step ? name(fresh.step.team_id) : null}
-            color={fresh?.step?.team_id === ours ? tokens.ours : tokens.theirs}
-            predictions={fresh?.predictions ?? []}
-            loading={!fresh && request !== null && !next.isError}
-          />
-          {plan.isError ? (
-            <ErrorHint error={plan.error} />
-          ) : plan.data && planRequest ? (
-            <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? gameNumber} />
-          ) : planRequest ? (
-            <RecommendationsSkeleton />
-          ) : null}
-        </Group>
-      ) : decided ? (
-        <Box p="md" style={{ border: `1px solid ${tokens.border}`, borderRadius: 6 }}>
-          <Text fw={600}>
-            {t('board.seriesOver', {
-              team: name(game.winner as string),
-              won: wins.get(game.winner as string),
-              lost: [...wins.entries()].find(([teamId]) => teamId !== game.winner)?.[1] ?? 0,
-            })}
-          </Text>
-          <Text c="dimmed" fz="sm">
-            <Trans i18nKey="board.undoResult" components={{ kbd: <Kbd /> }} />
-          </Text>
-        </Box>
-      ) : draftDone ? (
-        <Box role="group" aria-labelledby="winner-prompt" p="md" style={{ border: `1px solid ${tokens.attention}`, borderRadius: 6 }}>
-          <Text id="winner-prompt" fw={600} mb={8} aria-live="polite">
-            {t('board.winnerPrompt', { n: gameNumber })}
-          </Text>
-          <Group gap="sm">
-            {/* The search box disappears with the twentieth action, so focus moves here. */}
-            <Button variant="default" autoFocus onClick={() => record({ type: 'win', team: game.blue })}>
-              <Trans i18nKey="board.blueWinner" values={{ team: name(game.blue) }} components={{ kbd: <Kbd mr={8} /> }} />
-            </Button>
-            <Button variant="default" onClick={() => record({ type: 'win', team: game.red })}>
-              <Trans i18nKey="board.redWinner" values={{ team: name(game.red) }} components={{ kbd: <Kbd mr={8} /> }} />
-            </Button>
-            <Text c="dimmed" fz="sm">
-              <Trans i18nKey="board.undoPick" components={{ kbd: <Kbd /> }} />
-            </Text>
-          </Group>
-        </Box>
-      ) : (
-        <>
-          <Group gap="xs" fz="sm">
-            <Text fw={600}>
-              {t('board.step', {
-                n: game.actions.length + 1,
-                action: fresh?.step?.action === 'pick' ? t('board.actionPick') : fresh?.step ? t('board.actionBan') : t('board.actionPending'),
-              })}
-            </Text>
-            {actingTeam && <Text c="dimmed">{t(fresh?.step?.action === 'pick' ? 'board.picksNext' : 'board.bansNext', { team: name(actingTeam) })}</Text>}
-            <Text c="dimmed" ml="auto" fz="xs">
-              <Trans i18nKey="board.keys" components={{ kbd: <Kbd /> }} />
-            </Text>
-          </Group>
-          {game.actions.length === 0 && (
-            <Group gap="xs">
-              <UnstyledButton onClick={() => record({ type: 'swapSides' })} fz="sm" c="dimmed" td="underline">
-                {t('board.swapSides')}
-              </UnstyledButton>
-              <UnstyledButton onClick={() => record({ type: 'swapFirst' })} fz="sm" c="dimmed" td="underline">
-                {t('board.swapFirst')}
-              </UnstyledButton>
+      {/* The part below the draft changes with the mode; it fades while the columns above stay where they are. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={replay ? 'replay' : 'live'} {...fade} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {replay ? (
+            <Group align="flex-start" gap="md" wrap="wrap">
+              {/* Always on screen in replay, loading or empty, so the layout and the tour's second step stay put. */}
+              <LikelyNext
+                teamName={fresh?.step ? name(fresh.step.team_id) : null}
+                color={fresh?.step?.team_id === ours ? tokens.ours : tokens.theirs}
+                predictions={fresh?.predictions ?? []}
+                loading={!fresh && request !== null && !next.isError}
+              />
+              {plan.isError ? (
+                <ErrorHint error={plan.error} />
+              ) : plan.data && planRequest ? (
+                <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? gameNumber} />
+              ) : planRequest ? (
+                <RecommendationsSkeleton />
+              ) : null}
             </Group>
-          )}
-          <Group align="flex-start" gap="md" wrap="wrap">
-            <Box style={{ flex: '1 1 320px' }}>
-              {champions.data ? (
-                <ChampionSearch
-                  champions={champions.data}
-                  legal={legal}
-                  reason={(id) => unavailableReason(board, id, t)}
-                  pending={request !== null && fresh === null && !next.isError}
-                  step={draftStep}
-                  // Typing and undo stay live while the next step loads; only choosing waits for a fresh legal set.
-                  disabled={false}
-                  label={fresh?.step ? t(fresh.step.action === 'pick' ? 'board.pickFor' : 'board.banFor', { team: name(fresh.step.team_id) }) : t('common.champion')}
-                  onChoose={(id) =>
-                    fresh?.step && record({ type: 'act', action: { action: fresh.step.action, team_id: fresh.step.team_id, champion_id: id } })
-                  }
-                  onUndo={() => record({ type: 'undo' })}
-                />
-              ) : (
-                <SearchFieldSkeleton />
-              )}
+          ) : decided ? (
+            <Box p="md" style={{ border: `1px solid ${tokens.border}`, borderRadius: 6 }}>
+              <Text fw={600}>
+                {t('board.seriesOver', {
+                  team: name(game.winner as string),
+                  won: wins.get(game.winner as string),
+                  lost: [...wins.entries()].find(([teamId]) => teamId !== game.winner)?.[1] ?? 0,
+                })}
+              </Text>
+              <Text c="dimmed" fz="sm">
+                <Trans i18nKey="board.undoResult" components={{ kbd: <Kbd /> }} />
+              </Text>
             </Box>
-            {fresh?.step ? (
-              <LikelyNext teamName={name(fresh.step.team_id)} color={fresh.step.team_id === ours ? tokens.ours : tokens.theirs} predictions={fresh.predictions} />
-            ) : (
-              <LikelyNext teamName={null} color={tokens.theirs} predictions={[]} loading />
-            )}
-          </Group>
-        </>
-      )}
+          ) : draftDone ? (
+            <Box role="group" aria-labelledby="winner-prompt" p="md" style={{ border: `1px solid ${tokens.attention}`, borderRadius: 6 }}>
+              <Text id="winner-prompt" fw={600} mb={8} aria-live="polite">
+                {t('board.winnerPrompt', { n: gameNumber })}
+              </Text>
+              <Group gap="sm">
+                {/* The search box disappears with the twentieth action, so focus moves here. */}
+                <Button variant="default" autoFocus onClick={() => record({ type: 'win', team: game.blue })}>
+                  <Trans i18nKey="board.blueWinner" values={{ team: name(game.blue) }} components={{ kbd: <Kbd mr={8} /> }} />
+                </Button>
+                <Button variant="default" onClick={() => record({ type: 'win', team: game.red })}>
+                  <Trans i18nKey="board.redWinner" values={{ team: name(game.red) }} components={{ kbd: <Kbd mr={8} /> }} />
+                </Button>
+                <Text c="dimmed" fz="sm">
+                  <Trans i18nKey="board.undoPick" components={{ kbd: <Kbd /> }} />
+                </Text>
+              </Group>
+            </Box>
+          ) : (
+            <>
+              <Group gap="xs" fz="sm">
+                <Text fw={600}>
+                  {t('board.step', {
+                    n: game.actions.length + 1,
+                    action: fresh?.step?.action === 'pick' ? t('board.actionPick') : fresh?.step ? t('board.actionBan') : t('board.actionPending'),
+                  })}
+                </Text>
+                {actingTeam && <Text c="dimmed">{t(fresh?.step?.action === 'pick' ? 'board.picksNext' : 'board.bansNext', { team: name(actingTeam) })}</Text>}
+                <Text c="dimmed" ml="auto" fz="xs">
+                  <Trans i18nKey="board.keys" components={{ kbd: <Kbd /> }} />
+                </Text>
+              </Group>
+              {game.actions.length === 0 && (
+                <Group gap="xs">
+                  <UnstyledButton onClick={() => record({ type: 'swapSides' })} fz="sm" c="dimmed" td="underline">
+                    {t('board.swapSides')}
+                  </UnstyledButton>
+                  <UnstyledButton onClick={() => record({ type: 'swapFirst' })} fz="sm" c="dimmed" td="underline">
+                    {t('board.swapFirst')}
+                  </UnstyledButton>
+                </Group>
+              )}
+              <Group align="flex-start" gap="md" wrap="wrap">
+                <Box style={{ flex: '1 1 320px' }}>
+                  {champions.data ? (
+                    <ChampionSearch
+                      champions={champions.data}
+                      legal={legal}
+                      reason={(id) => unavailableReason(board, id, t)}
+                      pending={request !== null && fresh === null && !next.isError}
+                      step={draftStep}
+                      // Typing and undo stay live while the next step loads; only choosing waits for a fresh legal set.
+                      disabled={false}
+                      label={fresh?.step ? t(fresh.step.action === 'pick' ? 'board.pickFor' : 'board.banFor', { team: name(fresh.step.team_id) }) : t('common.champion')}
+                      onChoose={(id) =>
+                        fresh?.step && record({ type: 'act', action: { action: fresh.step.action, team_id: fresh.step.team_id, champion_id: id } })
+                      }
+                      onUndo={() => record({ type: 'undo' })}
+                    />
+                  ) : (
+                    <SearchFieldSkeleton />
+                  )}
+                </Box>
+                {fresh?.step ? (
+                  <LikelyNext teamName={name(fresh.step.team_id)} color={fresh.step.team_id === ours ? tokens.ours : tokens.theirs} predictions={fresh.predictions} />
+                ) : (
+                  <LikelyNext teamName={null} color={tokens.theirs} predictions={[]} loading />
+                )}
+              </Group>
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </>
   )
 }

@@ -245,6 +245,7 @@
     "live": "En vivo",
     "replay": "Repetición",
     "restart": "Reiniciar la serie",
+    "restartInReplay": "No se puede reiniciar durante una repetición; cambia primero a En vivo.",
     "openPlan": "Abrir el plan actualizado",
     "games": "Partidas",
     "game": "Partida {{n}}",
