@@ -225,3 +225,28 @@ def test_brief_client_ignores_an_inherited_base_url(monkeypatch):
     client = _anthropic_client()
     assert str(client.base_url).rstrip("/") == ANTHROPIC_API_URL
     assert client.api_key == "test-key"
+
+
+def test_brief_route_answers_a_repeated_request_from_memory(tiny_db, monkeypatch, brief_request):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    fake = FakeClient("Plan around the opponent's thin pool.")
+    client = TestClient(create_app(tiny_db, brief_client=lambda: fake))
+    first = client.post("/api/brief", json=brief_request)
+    second = client.post("/api/brief", json=brief_request)
+    assert first.status_code == second.status_code == 200
+    assert second.json() == first.json()
+    assert len(fake.requests) == 1
+
+
+def test_brief_route_limits_new_briefs_per_minute(tiny_db, monkeypatch, brief_request):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    fake = FakeClient("Plan around the opponent's thin pool.", "Plan around the opponent's thin pool.")
+    client = TestClient(create_app(tiny_db, brief_client=lambda: fake, briefs_per_minute=2))
+    for best_of in (1, 3):
+        assert client.post("/api/brief", json={**brief_request, "best_of": best_of}).status_code == 200
+    limited = client.post("/api/brief", json={**brief_request, "best_of": 5})
+    assert limited.status_code == 429
+    assert limited.headers["retry-after"] == "60"
+    assert len(fake.requests) == 2
+    # A request that is already written is still answered.
+    assert client.post("/api/brief", json={**brief_request, "best_of": 1}).status_code == 200
