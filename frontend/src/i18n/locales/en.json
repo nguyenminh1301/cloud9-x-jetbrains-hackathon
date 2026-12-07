@@ -244,6 +244,8 @@
     "mode": "Mode",
     "live": "Live",
     "replay": "Replay",
+    "liveStatus": "Recording live · Game {{game}}",
+    "liveHint": "Record each ban and pick as it happens; the plan updates after every step.",
     "restart": "Restart series",
     "restartInReplay": "A replay cannot be restarted; switch to Live first.",
     "openPlan": "Open the updated plan",

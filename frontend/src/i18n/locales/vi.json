@@ -240,6 +240,8 @@
     "mode": "Chế độ",
     "live": "Trực tiếp",
     "replay": "Xem lại",
+    "liveStatus": "Đang ghi trực tiếp · Ván {{game}}",
+    "liveHint": "Ghi lại từng lượt cấm và chọn khi diễn ra; kế hoạch cập nhật sau mỗi bước.",
     "restart": "Bắt đầu lại series",
     "restartInReplay": "Không thể bắt đầu lại khi đang xem lại; hãy chuyển sang Trực tiếp trước.",
     "openPlan": "Mở kế hoạch đã cập nhật",

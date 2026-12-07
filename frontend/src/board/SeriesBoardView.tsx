@@ -1,4 +1,4 @@
-import { Box, Button, Group, Kbd, SegmentedControl, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import { Badge, Box, Button, Group, Kbd, SegmentedControl, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -18,11 +18,7 @@ import { tokens } from '../theme'
 import { ChampionSearch } from './ChampionSearch'
 import { DraftColumns } from './DraftColumns'
 import { LikelyNext } from './LikelyNext'
-import { ReplayControls } from './ReplayControls'
-
-/** Heights reserved for the replay picker (a series chosen or not) and for the empty state that takes its place. */
-const PICKER_SLOT_HEIGHT = 108
-const EMPTY_SLOT_HEIGHT = 176
+import { ReplayControls, ROW_HEIGHT } from './ReplayControls'
 
 /** The short fade and slide used when the board changes mode; only opacity and transform move. */
 const fade = {
@@ -163,12 +159,12 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   // The tour opens only once the board shows the series it was asked for: the player may pick another one first.
   const tourOpen = tourSeries !== null && tourDetail.isSuccess && asOf !== null && replayView?.seriesId === tourSeries
   const teamsChosen = Boolean(ours && opponent && game)
-  // The replay picker and the empty state share one slot that keeps its height, so switching modes moves nothing below it.
+  // Live and Replay fill one frame of two fixed-height rows, so switching modes moves nothing below it.
   const replaySlot = (
-    <Box mih={teamsChosen ? PICKER_SLOT_HEIGHT : EMPTY_SLOT_HEIGHT}>
-      <AnimatePresence mode="wait" initial={false}>
-        {replay ? (
-          <motion.div key="picker" {...fade}>
+    <AnimatePresence mode="wait" initial={false}>
+      {replay ? (
+        <motion.div key="picker" {...fade}>
+          <Box data-testid="mode-slot" style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
             <ReplayControls
               names={names}
               initialSeriesId={seed.current.seriesId}
@@ -176,14 +172,32 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
               openAtSecondGame={seed.current.secondGame}
               shortcuts={!tourOpen}
             />
-          </motion.div>
-        ) : !teamsChosen ? (
-          <motion.div key="empty" {...fade}>
-            <EmptyTeams />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </Box>
+          </Box>
+        </motion.div>
+      ) : !teamsChosen ? (
+        <motion.div key="empty" {...fade}>
+          <EmptyTeams />
+        </motion.div>
+      ) : (
+        <motion.div key="live" {...fade}>
+          <Box data-testid="mode-slot" style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
+            <Group gap="sm" px={16} h={ROW_HEIGHT} wrap="nowrap" bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
+              <Badge variant="dot" color="red" size="sm" style={{ flex: '0 0 auto' }}>
+                {t('board.live')}
+              </Badge>
+              <Text fz="sm" truncate>
+                {t('board.liveStatus', { game: board.games.length })}
+              </Text>
+            </Group>
+            <Group px={16} h={ROW_HEIGHT} wrap="nowrap">
+              <Text c="dimmed" fz="sm" truncate>
+                {t('board.liveHint')}
+              </Text>
+            </Group>
+          </Box>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
   if (!ours || !opponent || !game) {
     return (
