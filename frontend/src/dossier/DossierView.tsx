@@ -157,6 +157,8 @@ export function DossierView() {
   const brief = writer.brief
   // What the visitor chose to print without. It only matters while that section is still pending.
   const [omitted, setOmitted] = useState<ReadonlySet<OptionalSection>>(new Set())
+  // The moment the dossier was opened, so a re-render never changes the printed date.
+  const [openedAt] = useState(() => new Date().toISOString())
 
   if (!ours || !opponent) {
     return (
@@ -181,7 +183,7 @@ export function DossierView() {
     `${t('scout.patches')}: ${patches.length > 0 ? patches.join(', ') : t('scout.allPatches')}`,
     // The plan and the brief are computed by the server from the games before one date, without league or patch filters.
     ...(request?.as_of ? [t('dossier.window.plan', { date: formatDate(request.as_of) })] : []),
-    t('dossier.generated', { date: formatDate(new Date().toISOString()) }),
+    t('dossier.generated', { date: formatDate(openedAt) }),
   ]
   // A plan that failed, including a refresh that failed while an older plan is still cached, is left out.
   const planData = plan.isSuccess && !plan.isPlaceholderData ? plan.data : null
