@@ -60,11 +60,6 @@
     "patches": "Phiên bản",
     "allPatches": "Tất cả phiên bản",
     "noPatches": "Không tìm thấy bản vá nào",
-    "dataWindow": "Phạm vi dữ liệu",
-    "resetWindow": "Đặt lại",
-    "anyDate": "Bất kỳ ngày nào",
-    "since": "Từ ngày",
-    "asOf": "Ngày mốc",
     "role": "Vị trí",
     "allRoles": "Tất cả vị trí",
     "pickOurTeam": "Chọn đội ta",
@@ -138,16 +133,26 @@
         "base": "Căn cứ"
       }
     },
-    "filters": "Bộ lọc",
-    "activeFilters": "{{count}} bộ lọc đang bật",
-    "activeFiltersLabel": "Bộ lọc đang bật",
-    "resetFilters": "Đặt lại bộ lọc",
-    "removeFilter": "Bỏ bộ lọc {{filter}}",
-    "chip": {
-      "patch": "Bản {{patch}}",
-      "patches": "Bản {{patch}} +{{more}}",
-      "since": "Từ {{date}}",
-      "asOf": "Ngày mốc {{date}}"
+    "clearFilters": "Xóa bộ lọc",
+    "filtersLabel": "Bộ lọc",
+    "pill": {
+      "league": "Giải đấu",
+      "patch": "Phiên bản",
+      "date": "Khoảng ngày",
+      "clear": "Xóa bộ lọc {{filter}}",
+      "apply": "Áp dụng",
+      "titleLeague": "Lọc theo giải đấu",
+      "titlePatch": "Lọc theo phiên bản",
+      "titleDate": "Lọc theo ngày",
+      "searchPatches": "Tìm phiên bản",
+      "latestPatch": "Phiên bản mới nhất",
+      "lastPatches": "{{count}} phiên bản gần nhất",
+      "allTime": "Toàn bộ thời gian",
+      "custom": "Tùy chọn",
+      "customRange": "Khoảng ngày tùy chọn",
+      "until": "Đến {{date}}",
+      "lastDays": "{{count}} ngày qua",
+      "lastMonths": "{{count}} tháng qua"
     }
   },
   "plan": {

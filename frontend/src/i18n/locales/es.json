@@ -60,11 +60,6 @@
     "patches": "Parches",
     "allPatches": "Todos los parches",
     "noPatches": "No se encontró ningún parche",
-    "dataWindow": "Ventana de datos",
-    "resetWindow": "Restablecer",
-    "anyDate": "Cualquier fecha",
-    "since": "Desde",
-    "asOf": "Hasta",
     "role": "Rol",
     "allRoles": "Todos los roles",
     "pickOurTeam": "Elige nuestro equipo",
@@ -142,16 +137,26 @@
         "base": "Base"
       }
     },
-    "filters": "Filtros",
-    "activeFilters": "{{count}} filtros activos",
-    "activeFiltersLabel": "Filtros activos",
-    "resetFilters": "Restablecer filtros",
-    "removeFilter": "Quitar el filtro {{filter}}",
-    "chip": {
-      "patch": "Parche {{patch}}",
-      "patches": "Parche {{patch}} +{{more}}",
-      "since": "Desde {{date}}",
-      "asOf": "Hasta {{date}}"
+    "clearFilters": "Borrar filtros",
+    "filtersLabel": "Filtros",
+    "pill": {
+      "league": "Liga",
+      "patch": "Parche",
+      "date": "Rango de fechas",
+      "clear": "Borrar filtro de {{filter}}",
+      "apply": "Aplicar",
+      "titleLeague": "Filtrar por liga",
+      "titlePatch": "Filtrar por parche",
+      "titleDate": "Filtrar por fecha",
+      "searchPatches": "Buscar parches",
+      "latestPatch": "Último parche",
+      "lastPatches": "Últimos {{count}} parches",
+      "allTime": "Todo el período",
+      "custom": "Personalizado",
+      "customRange": "Rango de fechas personalizado",
+      "until": "Hasta {{date}}",
+      "lastDays": "Últimos {{count}} días",
+      "lastMonths": "Últimos {{count}} meses"
     }
   },
   "plan": {

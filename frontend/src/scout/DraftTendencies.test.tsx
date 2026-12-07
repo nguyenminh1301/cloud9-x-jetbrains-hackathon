@@ -210,8 +210,9 @@ describe('DraftTendencies in the scout view', () => {
     const user = userEvent.setup()
     renderWithProviders(<ScoutView />)
     await screen.findByRole('region', { name: 'Cloud9 Kia draft tendencies' })
-    await user.click(screen.getByRole('button', { name: 'Filters' }))
+    await user.click(screen.getByRole('button', { name: 'League' }))
     await user.click(screen.getByRole('checkbox', { name: 'LEC' }))
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
     await waitFor(() =>
       expect(client.getTendencies).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'] })),
     )

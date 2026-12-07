@@ -1,4 +1,5 @@
-import { Box, Button, Group, SegmentedControl, SimpleGrid, Text } from '@mantine/core'
+import { Box, Button, Group, SimpleGrid, Tabs, Text, UnstyledButton } from '@mantine/core'
+import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTeams } from '../api/hooks'
@@ -15,7 +16,9 @@ import { TeamPicker } from '../shell/TeamPicker'
 import { TeamColumnSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { roleTitle } from './format'
-import { ActiveFilters, FiltersButton } from './FilterBar'
+import { DateRangeFilter } from './DateRangeFilter'
+import { LeagueFilter } from './LeagueFilter'
+import { PatchFilter } from './PatchFilter'
 import { useScoutFilters } from './ScoutFiltersContext'
 import { ErrorHint, TeamColumn } from './TeamColumn'
 
@@ -50,7 +53,7 @@ export function ScoutView() {
   const { t } = useTranslation()
   const teams = useTeams()
   const { ours, setOurs, opponent, setOpponent, restored, liveOurs } = useSeries()
-  const { filters } = useScoutFilters()
+  const { filters, activeCount, reset } = useScoutFilters()
   const [, setPage] = useRoute()
   // The button disappears with this page, so the dossier takes keyboard focus on its heading.
   const openDossier = () => {
@@ -104,16 +107,27 @@ export function ScoutView() {
               clearable
               w={220}
             />
-            <FiltersButton />
-            <SegmentedControl
-              ml="auto"
-              aria-label={t('scout.role')}
-              value={roleFilter}
-              onChange={setRoleFilter}
-              data={[{ value: ALL_ROLES, label: t('scout.allRoles') }, ...ROLES.map((r) => ({ value: r, label: roleTitle(r, t) }))]}
-            />
           </Group>
-          <ActiveFilters />
+          <Tabs value={roleFilter} onChange={(value) => setRoleFilter(value ?? ALL_ROLES)} activateTabWithKeyboard>
+            <Tabs.List aria-label={t('scout.role')}>
+              {[{ value: ALL_ROLES, label: t('scout.allRoles') }, ...ROLES.map((r) => ({ value: r, label: roleTitle(r, t) }))].map((tab) => (
+                <Tabs.Tab key={tab.value} value={tab.value}>
+                  {tab.label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs>
+          <Group gap="xs" wrap="wrap" role="group" aria-label={t('scout.filtersLabel')}>
+            <LeagueFilter />
+            <PatchFilter />
+            <DateRangeFilter />
+            {activeCount > 0 && (
+              <UnstyledButton ml="auto" fz="sm" c="dimmed" onClick={reset} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <X size={16} strokeWidth={2} aria-hidden="true" />
+                {t('scout.clearFilters')}
+              </UnstyledButton>
+            )}
+          </Group>
           {teams.isPending ? (
             <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
               <TeamColumnSkeleton roles={roles.length} />
