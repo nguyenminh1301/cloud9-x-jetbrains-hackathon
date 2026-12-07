@@ -61,6 +61,10 @@ Open http://localhost:5173; Vite forwards `/api` to the backend on port 8000.
 Checks: `npm run typecheck`, `npm run test` and `npm run build` in `frontend/`.
 The shared IDE run configurations "frontend dev" and "frontend test" run the same scripts.
 
+## Team logos
+
+The team badges in the web app show the logos in `frontend/public/teams/`, downsized copies of the team logo images published on [Leaguepedia](https://lol.fandom.com). The logos are trademarks of their teams, are used here only to identify teams, and are not covered by this repository's MIT licence. A team without a bundled logo shows a monogram.
+
 ## Built with JetBrains tools
 
 The backend was built in PyCharm, using its test run configurations, inspections, profiler and database tools. The shared run configurations are in `.idea/runConfigurations/`.
