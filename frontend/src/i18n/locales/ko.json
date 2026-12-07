@@ -9,10 +9,10 @@
     "plan": "계획",
     "board": "시리즈 보드",
     "method": "방법론",
-    "dataNote": "데이터: 직접 내려받은 GRID 경기 데이터",
     "language": "언어",
     "riotNotice": "Fearless Series Planner는 Riot Games의 \"Legal Jibber Jabber\" 정책에 따라 Riot Games 소유의 에셋을 사용해 제작되었습니다. Riot Games는 이 프로젝트를 보증하거나 후원하지 않습니다.",
     "start": "시작",
+    "backTo": "{{page}}(으)로 돌아가기",
     "skipToContent": "본문으로 건너뛰기"
   },
   "common": {

@@ -9,10 +9,10 @@
     "plan": "Plan",
     "board": "Series board",
     "method": "Method",
-    "dataNote": "Data: GRID match data from your own clone",
     "language": "Language",
     "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
     "start": "Start",
+    "backTo": "Back to {{page}}",
     "skipToContent": "Skip to the main content"
   },
   "common": {
