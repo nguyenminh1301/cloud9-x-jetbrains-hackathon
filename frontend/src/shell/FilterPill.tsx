@@ -1,8 +1,9 @@
-import { Box, Button, Group, Popover, Stack, Text, UnstyledButton, VisuallyHidden } from '@mantine/core'
+import { Box, Button, Popover, Stack, Text, UnstyledButton, VisuallyHidden } from '@mantine/core'
 import { ChevronDown, CirclePlus, CircleX } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tokens } from '../theme'
+import './FilterPill.css'
 
 interface FilterPillProps {
   /** The filter's name, shown on the pill: "League". */
@@ -40,24 +41,12 @@ export function FilterPill({ label, title, value, onClear, onApply, onOpen, widt
   }
   return (
     <Popover opened={opened} onChange={setOpened} width={width} position="bottom-start" trapFocus returnFocus withinPortal shadow="md">
-      <Group
-        gap={0}
-        wrap="nowrap"
-        h={32}
-        style={{
-          border: `1px ${set ? 'solid' : 'dashed'} ${opened ? tokens.borderEmphasis : tokens.border}`,
-          borderRadius: 999,
-          maxWidth: '100%',
-          overflow: 'hidden',
-        }}
-      >
+      <Box className="filter-pill" data-set={set}>
         {set && (
           <UnstyledButton
             onClick={onClear}
             aria-label={t('scout.pill.clear', { filter: label })}
             h="100%"
-            pl={10}
-            pr={6}
             c={tokens.muted}
             style={{ display: 'flex', alignItems: 'center' }}
           >
@@ -69,19 +58,16 @@ export function FilterPill({ label, title, value, onClear, onApply, onOpen, widt
             onClick={toggle}
             aria-haspopup="dialog"
             aria-expanded={opened}
-            h="100%"
-            pl={set ? 0 : 10}
-            pr={10}
+            className="filter-pill-main"
             fz="sm"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}
           >
             {!set && <CirclePlus size={16} strokeWidth={2} aria-hidden="true" color={tokens.muted} />}
-            <Text component="span" fz="sm" c={tokens.muted} style={{ whiteSpace: 'nowrap' }}>
+            <Text component="span" fz="sm" c={set ? tokens.text : tokens.muted} style={{ whiteSpace: 'nowrap' }}>
               {label}
             </Text>
             {set && (
               <>
-                <Box component="span" aria-hidden="true" w={1} h={16} bg={tokens.border} />
+                <Box component="span" aria-hidden="true" w={1} h={16} bg={tokens.borderEmphasis} />
                 <VisuallyHidden>:</VisuallyHidden>
                 <Text component="span" fz="sm" fw={500} c={tokens.ours} truncate="end" maw={180}>
                   {value}
@@ -91,7 +77,7 @@ export function FilterPill({ label, title, value, onClear, onApply, onOpen, widt
             )}
           </UnstyledButton>
         </Popover.Target>
-      </Group>
+      </Box>
       <Popover.Dropdown p="sm" style={{ maxWidth: 'calc(100vw - 32px)' }}>
         <Stack gap="sm" role="dialog" aria-label={title}>
           <Text fw={600} fz="sm">

@@ -108,7 +108,7 @@ export function ScoutView() {
               w={220}
             />
           </Group>
-          <Tabs value={roleFilter} onChange={(value) => setRoleFilter(value ?? ALL_ROLES)} activateTabWithKeyboard>
+          <Tabs className="role-tabs" value={roleFilter} onChange={(value) => setRoleFilter(value ?? ALL_ROLES)} activateTabWithKeyboard>
             <Tabs.List aria-label={t('scout.role')}>
               {[{ value: ALL_ROLES, label: t('scout.allRoles') }, ...ROLES.map((r) => ({ value: r, label: roleTitle(r, t) }))].map((tab) => (
                 <Tabs.Tab key={tab.value} value={tab.value}>
