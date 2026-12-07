@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class HealthOut(BaseModel):
@@ -211,17 +211,25 @@ class GameIn(BaseModel):
     blue_team_id: str
     red_team_id: str
     first_team_id: str
-    actions: list[ActionIn] = []
+    # A draft has 20 steps: five bans and five picks for each team.
+    actions: list[ActionIn] = Field(default=[], max_length=20)
 
 
 class DraftRequestIn(BaseModel):
     as_of: datetime | None = None
     preset: str
-    best_of: int = Field(ge=1)
+    best_of: int = Field(ge=1, le=5)
     team_a: str
     team_b: str
-    previous: list[GameIn] = []
+    # At most four earlier games exist in a best of five.
+    previous: list[GameIn] = Field(default=[], max_length=4)
     current: GameIn
+
+    @model_validator(mode="after")
+    def teams_differ(self) -> "DraftRequestIn":
+        if self.team_a == self.team_b:
+            raise ValueError("team_a and team_b must be different teams")
+        return self
 
 
 class PlanRequestIn(BaseModel):
@@ -230,10 +238,16 @@ class PlanRequestIn(BaseModel):
     best_of: Literal[1, 3, 5]
     us: str
     them: str
-    previous: list[GameIn] = []
-    winners: list[str] = []
+    previous: list[GameIn] = Field(default=[], max_length=4)
+    winners: list[str] = Field(default=[], max_length=4)
     current: GameIn | None = None
     playouts: int = Field(default=96, ge=1, le=256)
+
+    @model_validator(mode="after")
+    def teams_differ(self) -> "PlanRequestIn":
+        if self.us == self.them:
+            raise ValueError("us and them must be different teams")
+        return self
 
 
 class RoleOutlookOut(BaseModel):
@@ -322,8 +336,8 @@ class BriefRequestIn(PlanRequestIn):
     """A plan request plus the scout filters the brief's pools and bans are read with."""
 
     since: datetime | None = None
-    leagues: list[str] = []
-    patches: list[str] = []
+    leagues: list[str] = Field(default=[], max_length=64)
+    patches: list[str] = Field(default=[], max_length=64)
 
 
 class BriefOut(BaseModel):

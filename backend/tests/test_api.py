@@ -637,3 +637,85 @@ def test_tendencies_without_games_are_empty_lists(client):
 
 def test_tendencies_unknown_team_is_404(client):
     assert client.get("/api/teams/nobody/tendencies").status_code == 404
+
+
+def test_plan_rejects_a_team_against_itself(client):
+    response = client.post("/api/plan", json=_plan_request(them="alpha"))
+    assert response.status_code == 422
+    assert "different teams" in response.text
+
+
+def test_plan_rejects_more_earlier_games_than_a_series_has(client):
+    game = {"blue_team_id": "alpha", "red_team_id": "bravo", "first_team_id": "alpha", "actions": []}
+    response = client.post("/api/plan", json=_plan_request(previous=[game] * 5, winners=["alpha"] * 5))
+    assert response.status_code == 422
+
+
+def test_plan_rejects_a_draft_longer_than_twenty_steps(client):
+    actions = [{"action": "ban", "team_id": "alpha", "champion_id": "c1"}] * 21
+    game = {"blue_team_id": "alpha", "red_team_id": "bravo", "first_team_id": "alpha", "actions": actions}
+    assert client.post("/api/plan", json=_plan_request(current=game)).status_code == 422
+
+
+def test_draft_next_rejects_a_team_against_itself(client):
+    game = {"blue_team_id": "alpha", "red_team_id": "alpha", "first_team_id": "alpha", "actions": []}
+    body = {"as_of": AFTER_ALL_GAMES, "preset": "hard", "best_of": 3, "team_a": "alpha", "team_b": "alpha", "current": game}
+    assert client.post("/api/draft/next", json=body).status_code == 422
+
+
+def test_plan_gives_up_with_503_while_every_slot_is_busy(tiny_db, monkeypatch):
+    import threading
+
+    from planner.api import app as api_app
+
+    started, release = threading.Event(), threading.Event()
+    real_plan_for = api_app.plan_for
+
+    def slow_plan_for(*args, **kwargs):
+        started.set()
+        release.wait(timeout=10)
+        return real_plan_for(*args, **kwargs)
+
+    monkeypatch.setattr(api_app, "plan_for", slow_plan_for)
+    busy = TestClient(create_app(tiny_db, max_parallel_plans=1, plan_wait_seconds=0.05))
+    first: dict = {}
+    worker = threading.Thread(target=lambda: first.update(response=busy.post("/api/plan", json=_plan_request())))
+    worker.start()
+    assert started.wait(timeout=10)
+    second = busy.post("/api/plan", json=_plan_request())
+    release.set()
+    worker.join(timeout=10)
+    assert second.status_code == 503
+    assert second.headers["retry-after"] == "1"
+    assert "busy" in second.json()["detail"]
+    assert first["response"].status_code == 200
+    # The slot is free again afterwards.
+    assert busy.post("/api/plan", json=_plan_request()).status_code == 200
+
+
+def test_responses_carry_security_headers_and_docs_keep_their_cdn_assets(client):
+    health = client.get("/api/health")
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert health.headers["referrer-policy"] == "no-referrer"
+    policy = health.headers["content-security-policy"]
+    assert "script-src 'self'" in policy
+    assert "frame-ancestors 'none'" in policy
+    docs = client.get("/docs")
+    assert docs.headers["x-content-type-options"] == "nosniff"
+    assert "content-security-policy" not in docs.headers
+
+
+def test_built_ui_serves_top_level_files_and_nothing_outside_the_build(tiny_db, tmp_path):
+    ui = tmp_path / "ui"
+    ui.mkdir()
+    (ui / "index.html").write_text("<html>planner ui</html>", encoding="utf-8")
+    (ui / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    (ui / "sub").mkdir()
+    (ui / "sub" / "inner.txt").write_text("inner", encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
+    client = TestClient(create_app(tiny_db, ui_dir=ui))
+    assert client.get("/favicon.svg").text == "<svg/>"
+    assert "planner ui" in client.get("/sub/inner.txt").text
+    assert "secret" not in client.get("/../secret.txt").text
+    assert "secret" not in client.get("/%2e%2e/secret.txt").text
