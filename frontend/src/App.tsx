@@ -75,7 +75,12 @@ export default function App() {
           </button>
           <NarrowBanner />
           <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
-            <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {/* Pinned to the viewport so the language menu stays reachable on long pages; only the panel scrolls. */}
+            <Box
+              component="aside"
+              p={12}
+              style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20, position: 'sticky', top: 0, height: '100vh', overflowY: 'auto' }}
+            >
               <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <LogoMark />
                 <Text fw={600}>{t('nav.appName')}</Text>
@@ -110,9 +115,6 @@ export default function App() {
               </Stack>
               <Box mt="auto">
                 <LanguageMenu />
-                <Text c="dimmed" fz="xs" lh="xs" px={8} mt={8}>
-                  {t('nav.dataNote')}
-                </Text>
               </Box>
             </Box>
             <Box component="main" id="main" tabIndex={-1} ref={mainRef} style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>

@@ -26,6 +26,7 @@ import { setRole } from '../prefs/role'
 import { PlanView } from '../plan/PlanView'
 import { ScoutView } from '../scout/ScoutView'
 import { useScoutFilters } from '../scout/ScoutFiltersContext'
+import { useRoute } from '../shell/router'
 import { useSeries } from '../series/SeriesContext'
 import { addTestCatalogue } from '../test/i18n'
 import { renderShell, renderWithProviders } from '../test/render'
@@ -232,6 +233,11 @@ afterEach(() => {
   onlineManager.setOnline(true)
 })
 
+function RouteProbe() {
+  const [, setPage] = useRoute()
+  return <button onClick={() => setPage('dossier')}>open dossier</button>
+}
+
 const renderDossier = (arrangement: Arrangement = {}, queryClient?: QueryClient) =>
   renderWithProviders(
     <WithTeams {...arrangement}>
@@ -246,6 +252,20 @@ const printWithoutButton = () => screen.findByRole('button', { name: 'Print with
 const regionNames = () => screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'))
 
 describe('DossierView', () => {
+  test.each([
+    ['scout', 'Scout'],
+    ['plan', 'Plan'],
+  ])('the back link returns to %s, where the dossier was opened', async (origin, label) => {
+    // Opening from the origin page records it, as the Scout and Plan buttons do.
+    window.location.hash = `#/${origin}`
+    const opener = renderWithProviders(<RouteProbe />)
+    act(() => screen.getByRole('button', { name: 'open dossier' }).click())
+    opener.unmount()
+    renderDossier()
+    await userEvent.click(await screen.findByRole('button', { name: `Back to ${label}` }))
+    expect(window.location.hash).toBe(`#/${origin}`)
+  })
+
   test('shows the sections in order', async () => {
     renderDossier()
     await screen.findByRole('region', { name: 'Series plan' })

@@ -20,6 +20,8 @@ import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
 import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
+import { focusNextPageHeading } from '../shell/arrival'
+import { getDossierOrigin, useRoute } from '../shell/router'
 import { tokens } from '../theme'
 import { usePrintPageMargin } from './usePrintPageMargin'
 import './dossier.css'
@@ -142,6 +144,9 @@ export function DossierView() {
   const { filters: chosen, leagues, patches, since } = useScoutFilters()
   const filters = useMemo(() => ({ ...chosen, asOf: windowEnd(chosen.asOf, replayCutoff) }), [chosen, replayCutoff])
   usePrintPageMargin()
+  const [, setPage] = useRoute()
+  // Read once: the origin is only recorded when the dossier opens.
+  const [origin] = useState(getDossierOrigin)
   const teams = useTeams()
   // Nothing is fetched for the opponent until both teams are chosen.
   const scouted = ours && opponent ? opponent : null
@@ -214,6 +219,10 @@ export function DossierView() {
         <PageHeader
           title={t('dossier.title', { opponent: theirTeam.name })}
           subtitle={t('dossier.versus', { ours: ourTeam.name })}
+          parent={{ label: t(`nav.${origin}`), backLabel: t('nav.backTo', { page: t(`nav.${origin}`) }), onBack: () => {
+              focusNextPageHeading()
+              setPage(origin)
+            } }}
           right={
             <Group gap="xs">
               {corePending.length === 0 && optionalPending.length > 0 && (

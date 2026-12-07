@@ -49,10 +49,18 @@ function subscribe(listener: () => void) {
   }
 }
 
+/** The page the dossier was last opened from. It lives in memory: a reload or a deep link falls back to Scout. */
+let dossierOrigin: Page = 'scout'
+
+/** Where the back link on the dossier leads: Scout or Plan, whichever opened it, else Scout. */
+export const getDossierOrigin = (): Page => dossierOrigin
+
 /** The current page and a setter; the page lives in the address as `#/<page>` and the last page is remembered. */
 export function useRoute(): [Page, (page: Page) => void] {
   const page = useSyncExternalStore(subscribe, currentPage)
   const setPage = useCallback((next: Page) => {
+    const from = currentPage()
+    if (next === 'dossier' && (from === 'scout' || from === 'plan')) dossierOrigin = from
     writeJson(PAGE_KEY, next)
     window.location.hash = `#/${next}`
     notify()
