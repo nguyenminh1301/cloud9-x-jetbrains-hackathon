@@ -8,7 +8,7 @@
 # How Fearless Series Planner was built with AI agents and JetBrains tools
 
 This is the write-up for the **Best AI-Powered Workflow Story** bonus prize.
-It covers how one developer used PyCharm, WebStorm, DataGrip, Junie, JetBrains Air and other coding agents to build the app between 3 and 7 December 2026.
+It covers how one developer used PyCharm, DataGrip, Junie, JetBrains Air and other coding agents to build the app between 3 and 7 December 2026.
 The [demo video](https://youtu.be/VsLbGuKVm1I) shows the same workflow from 1:03; this document gives the detail behind it.
 
 ## At a glance
@@ -19,7 +19,7 @@ The [demo video](https://youtu.be/VsLbGuKVm1I) shows the same workflow from 1:03
 | Merged pull requests | More than 50, each one with CI green on Linux and Windows |
 | Commits | About 180, one line each |
 | Agents | Claude Code (lead), Junie, Kiro, extra Claude Code sessions |
-| IDEs | PyCharm (main), WebStorm (frontend), DataGrip (DuckDB) |
+| IDEs | PyCharm (backend and frontend), DataGrip (DuckDB) |
 | Rule | Every agent's work is reviewed by a *different* agent before it merges |
 
 ## The team
@@ -128,13 +128,10 @@ Reviews by a second agent found real defects in almost every larger task. A few 
 ### PyCharm
 
 - **MCP server.** Enabled on day one, so the agents could call the IDE's own tools. Through it they set the backend's uv virtual environment as the project interpreter, ran inspections (`lint_files` caught an unused import and loose types before review), and created the read-only DuckDB data source.
-- **Shared run configurations** for the backend tests, `planner setup` and `planner serve`, committed in [`.idea/runConfigurations`](.idea/runConfigurations), so a person and an agent run exactly the same commands.
+- **Both halves of the code.** The Python backend and the React and TypeScript frontend were written and tested in PyCharm.
+- **Shared run configurations** for the backend tests, `planner setup`, `planner serve` and the frontend dev server and tests, committed in [`.idea/runConfigurations`](.idea/runConfigurations), so a person and an agent run exactly the same commands.
 - **Profiler.** A cProfile run read in the IDE showed the opponent's ban list being sorted again on every simulator step. Sorting it once per team cut a real best-of-five plan from 1.6 s to 1.0 s.
 - **Inspections** caught mutable default query parameters and shadowed names in the API.
-
-### WebStorm
-
-The React and TypeScript frontend, with the shared "frontend dev" and "frontend test" run configurations.
 
 ### DataGrip
 
