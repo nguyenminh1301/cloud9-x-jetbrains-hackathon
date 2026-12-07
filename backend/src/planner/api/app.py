@@ -1,5 +1,9 @@
 """FastAPI application that serves as-of profiles, draft rules and next-action predictions from the DuckDB file."""
 
+import hashlib
+import threading
+import time
+from collections import OrderedDict, deque
 from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, date, datetime
@@ -9,8 +13,8 @@ from typing import Annotated
 
 import anthropic
 import duckdb
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from planner.api.models import (
@@ -72,6 +76,26 @@ from planner.simulator import SeriesState, plan_for
 from planner.tendencies import team_tendencies
 
 ANTHROPIC_API_URL = "https://api.anthropic.com"
+# A plan keeps a CPU busy for one to three seconds, so only a few run at once; the others wait and then give up.
+MAX_PARALLEL_PLANS = 2
+PLAN_WAIT_SECONDS = 20.0
+# Each prep brief is a paid model request (up to two attempts, each retried at most twice by the client).
+BRIEFS_PER_MINUTE = 5
+BRIEF_CACHE_SIZE = 32
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
+# The web UI loads its scripts and fonts from itself and champion images and names from Riot's Data Dragon.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: https://ddragon.leagueoflegends.com; font-src 'self' data:; "
+    "connect-src 'self' https://ddragon.leagueoflegends.com; object-src 'none'; base-uri 'self'; "
+    "frame-ancestors 'none'"
+)
+# The interactive API docs load their assets from a CDN, so they keep to the headers above without the policy.
+DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
 BRIEF_UNAVAILABLE = "Set ANTHROPIC_API_KEY before starting the server to write a prep brief."
 PRESET_LABELS = {
     "hard": "Hard Fearless",
@@ -202,11 +226,29 @@ def _anthropic_client() -> BriefClient:
 
 
 def create_app(
-    db_path: Path, ui_dir: Path | None = None, brief_client: Callable[[], BriefClient] = _anthropic_client
+    db_path: Path,
+    ui_dir: Path | None = None,
+    brief_client: Callable[[], BriefClient] = _anthropic_client,
+    max_parallel_plans: int = MAX_PARALLEL_PLANS,
+    plan_wait_seconds: float = PLAN_WAIT_SECONDS,
+    briefs_per_minute: int = BRIEFS_PER_MINUTE,
 ) -> FastAPI:
     db_path = Path(db_path)
     ui_dir = Path(ui_dir) if ui_dir is not None else default_ui_dir()
     app = FastAPI(title="Fearless Series Planner API")
+    plan_slots = threading.BoundedSemaphore(max_parallel_plans)
+    brief_times: deque[float] = deque()
+    brief_cache: OrderedDict[str, BriefOut] = OrderedDict()
+    brief_lock = threading.Lock()
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next) -> Response:
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        if not request.url.path.startswith(DOCS_PATHS):
+            response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        return response
 
     def connect() -> duckdb.DuckDBPyConnection:
         if not db_path.is_file():
@@ -476,7 +518,16 @@ def create_app(
                 state = SeriesState(
                     request.best_of, preset, request.us, request.them, previous, tuple(request.winners), current
                 )
-                result = plan_for(con, state, as_of, db_path, request.playouts)
+                if not plan_slots.acquire(timeout=plan_wait_seconds):
+                    raise HTTPException(
+                        status_code=503,
+                        detail="the server is busy planning other series; try again shortly",
+                        headers={"Retry-After": str(max(1, int(plan_wait_seconds)))},
+                    )
+                try:
+                    result = plan_for(con, state, as_of, db_path, request.playouts)
+                finally:
+                    plan_slots.release()
             except ValueError as error:
                 raise HTTPException(status_code=422, detail=str(error)) from error
         finally:
@@ -510,6 +561,22 @@ def create_app(
     def prep_brief(request: BriefRequestIn) -> BriefOut:
         if not brief_available():
             raise HTTPException(status_code=503, detail=BRIEF_UNAVAILABLE)
+        # The same request against the same database answers from memory, so repeated clicks cost nothing.
+        cache_key = hashlib.sha256(f"{mtime()}:{request.model_dump_json()}".encode()).hexdigest()
+        with brief_lock:
+            if cache_key in brief_cache:
+                brief_cache.move_to_end(cache_key)
+                return brief_cache[cache_key]
+            now = time.monotonic()
+            while brief_times and now - brief_times[0] > 60:
+                brief_times.popleft()
+            if len(brief_times) >= briefs_per_minute:
+                raise HTTPException(
+                    status_code=429,
+                    detail="too many prep briefs requested; try again in a minute",
+                    headers={"Retry-After": "60"},
+                )
+            brief_times.append(now)
         plan = series_plan(request)
         as_of = request.as_of or datetime.now(UTC)
         as_of = (as_of.replace(tzinfo=UTC) if as_of.tzinfo is None else as_of).astimezone(UTC)
@@ -557,7 +624,12 @@ def create_app(
             raise HTTPException(status_code=502, detail="the language model service could not be reached") from error
         except anthropic.APIError as error:
             raise HTTPException(status_code=502, detail="the language model service gave an unreadable answer") from error
-        return BriefOut(text=brief.text, model=brief.model, seconds=brief.seconds)
+        written = BriefOut(text=brief.text, model=brief.model, seconds=brief.seconds)
+        with brief_lock:
+            brief_cache[cache_key] = written
+            while len(brief_cache) > BRIEF_CACHE_SIZE:
+                brief_cache.popitem(last=False)
+        return written
 
     @app.get("/api/model/evaluation")
     def evaluation() -> EvaluationOut:
@@ -620,10 +692,16 @@ def create_app(
         if (ui_dir / "assets").is_dir():
             app.mount("/assets", StaticFiles(directory=ui_dir / "assets"), name="assets")
 
+        ui_root = ui_dir.resolve()
+
         @app.get("/{path:path}", include_in_schema=False)
         def ui(path: str) -> FileResponse:
             if path == "api" or path.startswith("api/"):
                 raise HTTPException(status_code=404, detail="Not Found")
+            # Files at the top of the build (favicon, web manifest) are served as they are; every other path is a page.
+            candidate = (ui_root / path).resolve()
+            if path and candidate.is_file() and candidate.parent == ui_root:
+                return FileResponse(candidate)
             return FileResponse(index_file)
 
     else:
