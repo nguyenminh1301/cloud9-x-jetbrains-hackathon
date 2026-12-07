@@ -43,7 +43,7 @@ function WithOpponent({ id }: { id: string }) {
 
 beforeEach(() => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
-  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true, brief: false })
+  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true })
   vi.spyOn(client, 'getTeams').mockResolvedValue([team('c9', 'Cloud9 Kia'), team('opp', 'Opponent')])
   vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: [], patches: [], first_game: null, last_game: null })
   vi.spyOn(client, 'getPlan').mockResolvedValue(plan)

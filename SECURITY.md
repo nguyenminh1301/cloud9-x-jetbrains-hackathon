@@ -12,12 +12,9 @@ The API has no accounts, so anyone who can reach the port can use it.
 
 If you expose it beyond your own machine:
 
-- Do not set `ANTHROPIC_API_KEY` on a public instance. Each prep brief is a paid model request; the server allows five new briefs a minute and answers a repeated request from memory, which limits the cost but does not remove it.
 - Plans are CPU-bound; at most two run at once and further requests wait up to 20 seconds, then receive 503.
 - Responses carry `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a Content-Security-Policy. Put the app behind HTTPS and your own access controls.
 - The browser loads champion names and icons from Riot's Data Dragon (`ddragon.leagueoflegends.com`); no other third-party host is contacted.
-
-An optional Anthropic API key, kept in `.env`, enables the written prep brief; it is never sent anywhere except the model provider and never logged.
 
 ## Data
 

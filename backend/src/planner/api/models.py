@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field, model_validator
 class HealthOut(BaseModel):
     status: str
     database: bool
-    brief: bool = False
 
 
 class ChampionOut(BaseModel):
@@ -332,15 +331,3 @@ class EvaluationOut(BaseModel):
     seconds: float
 
 
-class BriefRequestIn(PlanRequestIn):
-    """A plan request plus the scout filters the brief's pools and bans are read with."""
-
-    since: datetime | None = None
-    leagues: list[str] = Field(default=[], max_length=64)
-    patches: list[str] = Field(default=[], max_length=64)
-
-
-class BriefOut(BaseModel):
-    text: str
-    model: str
-    seconds: float

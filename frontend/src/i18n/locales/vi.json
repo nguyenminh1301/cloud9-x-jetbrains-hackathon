@@ -180,20 +180,6 @@
       "comfortOurs": "Độ thuần thục {{role}} của ta ở ván {{game}}: {{change}}",
       "comfortTheirs": "Độ thuần thục {{role}} của đối thủ ở ván {{game}}: {{change}}",
       "exhausted": "Đối thủ ({{role}}): {{used}} trong top-{{of}} tướng của họ đã được dùng, bị cấm hoặc bị khóa"
-    },
-    "brief": {
-      "section": "Bản tóm tắt chuẩn bị",
-      "title": "Bản tóm tắt chuẩn bị",
-      "copy": "Sao chép",
-      "copied": "Đã sao chép",
-      "write": "Viết bản tóm tắt",
-      "writeAgain": "Viết lại",
-      "writing": "Đang viết từ các con số ở trên…",
-      "refused": "Không hiển thị bản tóm tắt: {{message}}.",
-      "credit": "Do {{model}} viết trong {{seconds}} giây chỉ từ các con số đã tính; mọi con số trong đó đều nằm trong số đó.",
-      "copyBlocked": "Trình duyệt này chặn sao chép: hãy bôi đen văn bản rồi sao chép.",
-      "intro": "Bản tóm tắt ngắn về phần scout và kế hoạch này, để chia sẻ với ban huấn luyện.",
-      "englishOnly": "Bản tóm tắt được viết bằng tiếng Anh, vì bước kiểm tra số liệu đọc văn bản tiếng Anh."
     }
   },
   "dossier": {

@@ -8,7 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 
 ## Status
 
-The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. An optional prep brief needs an `ANTHROPIC_API_KEY`. The interface is available in six languages.
+The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. The interface is available in six languages.
 
 ## Data
 
@@ -42,15 +42,6 @@ Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.
 The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`). `POST /api/plan` plans the rest of a series and returns each remaining game's chance of being played, both teams' comfort per role and ranked ban, take-now and save recommendations with reasons. `GET /api/champions` lists every champion sorted by name, `GET /api/series` lists replayable historical series newest first (with optional `team` and `limit` filters), and `GET /api/series/{series_id}` returns a series' ordered drafts, game winners and pre-series `as_of` timestamp.
 
 `GET /api/teams/{team_id}/macro` returns a team's early-map tempo (first grubs, first drake, Rift Herald and first tower rates as "k of n games", first tower and first drake times, blue and red side records and per-champion first-objective rates) with the same `as_of`, `since`, `league` and `patch` filters as the pool.
-
-### Optional prep brief
-
-Set `ANTHROPIC_API_KEY` before `uv run planner serve` to enable a one-click prep brief (`POST /api/brief`, and `brief: true` in `GET /api/health`).
-The brief is written by Claude (`claude-opus-5-5` by default; set `PLANNER_BRIEF_MODEL` to change it) from numbers the planner already computed: the two teams' top comfort picks, the champions banned against them, their map tempo and the series plan.
-It never receives the match data files, and the request always goes to `https://api.anthropic.com` (an inherited `ANTHROPIC_BASE_URL` is ignored).
-Every number in the text, with its sign and unit, must appear among those computed numbers, and spelled-out numbers above five are refused; otherwise the brief is not shown.
-The check confirms that each number was computed, not which claim it supports, so read the brief next to the plan.
-Without the key the feature is hidden and the rest of the app works the same.
 
 `GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
 

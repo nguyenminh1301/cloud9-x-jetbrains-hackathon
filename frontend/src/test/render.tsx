@@ -1,7 +1,6 @@
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { initI18n } from '../i18n'
-import { BriefProvider } from '../plan/BriefContext'
 import { Providers, makeQueryClient } from '../providers'
 import { ScoutFiltersProvider } from '../scout/ScoutFiltersContext'
 import { SeriesProvider } from '../series/SeriesContext'
@@ -13,7 +12,7 @@ export function renderWithProviders(ui: ReactElement, client = makeQueryClient()
     <Providers client={client} env="test">
       <SeriesProvider>
         <ScoutFiltersProvider>
-          <BriefProvider>{ui}</BriefProvider>
+          {ui}
         </ScoutFiltersProvider>
       </SeriesProvider>
     </Providers>,

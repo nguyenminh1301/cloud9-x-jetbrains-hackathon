@@ -12,11 +12,10 @@ import { PageHeader } from '../shell/PageHeader'
 import { useRoute } from '../shell/router'
 import { tokens } from '../theme'
 import { ComfortMatrix } from './ComfortMatrix'
-import { PrepBrief } from './PrepBrief'
 import { PRESETS } from './presets'
 import { Recommendations } from './Recommendations'
 import { SeriesBox } from './SeriesBox'
-import { useBriefRequest, usePlanRequest } from './usePlanRequest'
+import { usePlanRequest } from './usePlanRequest'
 
 /** Spec F-7: how both pools drain over the series, and what to ban, take now or save. */
 export function PlanView() {
@@ -43,7 +42,6 @@ export function PlanView() {
   // The plan follows the games recorded on the series board, and a replay's point in time.
   const request = usePlanRequest()
   const plan = usePlan(request)
-  const briefRequest = useBriefRequest(request)
   const byId = (id: string | null) => teams.data?.find((t) => t.team_id === id) ?? null
   const ourTeam = byId(ours)
   const theirTeam = byId(opponent)
@@ -96,8 +94,6 @@ export function PlanView() {
             <ComfortMatrix games={plan.data.games} />
             <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? 1} />
           </Group>
-          {/* A new plan request starts a new brief, so a brief never outlives the plan it describes. */}
-          {briefRequest && <PrepBrief key={JSON.stringify(briefRequest)} request={briefRequest} stale={plan.isPlaceholderData} />}
           <Text c="dimmed" fz="xs">
             {t('plan.simulated', { playouts: plan.data.playouts, seconds: formatNumber(plan.data.seconds, 1) })}
           </Text>

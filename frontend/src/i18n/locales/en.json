@@ -184,20 +184,6 @@
       "comfortOurs": "Our {{role}} comfort in game {{game}}: {{change}}",
       "comfortTheirs": "Their {{role}} comfort in game {{game}}: {{change}}",
       "exhausted": "Their {{role}}: {{used}} of their top-{{of}} champions are already used, banned or locked"
-    },
-    "brief": {
-      "section": "Prep brief",
-      "title": "Prep brief",
-      "copy": "Copy",
-      "copied": "Copied",
-      "write": "Write prep brief",
-      "writeAgain": "Write again",
-      "writing": "Writing from the numbers above…",
-      "refused": "No brief was shown: {{message}}.",
-      "credit": "Written by {{model}} in {{seconds}} s from the computed numbers only; every number in it appears among them.",
-      "copyBlocked": "Copying is blocked in this browser: select the text and copy it.",
-      "intro": "A short written summary of the scout and this plan, for sharing with the staff.",
-      "englishOnly": "The brief is written in English, because its number check reads English text."
     }
   },
   "dossier": {
