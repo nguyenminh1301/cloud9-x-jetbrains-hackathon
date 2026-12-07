@@ -85,6 +85,8 @@ First public version, not yet tagged. In short: a local web app and API that pla
 
 ### Fixed
 
+- `planner serve` now serves every file inside the built web UI, including the team logos under `teams/`, instead of only the files at its top level; before, a logo request got the app page back, so every team avatar fell back to its monogram. Paths that resolve outside the build still get the app page.
+
 - Scout's Filters popover opens readable: leagues are toggle chips instead of a dropdown that opened over the other fields, patches stay a searchable list that opens only when used and shows its first three picks plus a count, a "Data window" header offers Reset, and Escape closes the popover when no inner list is open (`frontend/src/scout/FilterBar.tsx`).
 - The Filters popover's patch and date fields have a visible box on its dark background, the Since field reads "Any date" when empty, and both date fields carry a calendar icon (`frontend/src/scout/FilterBar.tsx`).
 - The team picker's list is wider than its field and grouped by league (teams without a league last under "Other"), so full team names and leagues are readable, and a team named with a number such as "100 Thieves" gets the monogram "100" (`frontend/src/shell/TeamPicker.tsx`).

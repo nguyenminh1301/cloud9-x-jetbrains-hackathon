@@ -264,6 +264,13 @@ def test_built_ui_is_served_with_spa_fallback(tiny_db, tmp_path):
     assert client.get("/assets/app.js").text == "console.log('ui');"
     (tmp_path / "favicon.svg").write_text("<svg>icon</svg>", encoding="utf-8")
     assert client.get("/favicon.svg").text == "<svg>icon</svg>"
+    (tmp_path / "teams").mkdir()
+    (tmp_path / "teams" / "t1.png").write_bytes(b"png")
+    logo = client.get("/teams/t1.png")
+    assert logo.content == b"png"
+    assert logo.headers["content-type"] == "image/png"
+    (tmp_path.parent / "outside.txt").write_text("secret", encoding="utf-8")
+    assert "planner ui" in client.get("/teams/..%2F..%2Foutside.txt").text
     assert "planner ui" in client.get("/assets/../index.html").text
     assert "planner ui" in client.get("/missing.png").text
     assert client.get("/api/health").json() == {"status": "ok", "database": True}
@@ -704,7 +711,7 @@ def test_responses_carry_security_headers_and_docs_keep_their_cdn_assets(client)
     assert "content-security-policy" not in docs.headers
 
 
-def test_built_ui_serves_top_level_files_and_nothing_outside_the_build(tiny_db, tmp_path):
+def test_built_ui_serves_files_in_the_build_and_nothing_outside_it(tiny_db, tmp_path):
     ui = tmp_path / "ui"
     ui.mkdir()
     (ui / "index.html").write_text("<html>planner ui</html>", encoding="utf-8")
@@ -714,6 +721,8 @@ def test_built_ui_serves_top_level_files_and_nothing_outside_the_build(tiny_db, 
     (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
     client = TestClient(create_app(tiny_db, ui_dir=ui))
     assert client.get("/favicon.svg").text == "<svg/>"
-    assert "planner ui" in client.get("/sub/inner.txt").text
+    assert client.get("/sub/inner.txt").text == "inner"
+    assert "secret" not in client.get("/sub/../../secret.txt").text
+    assert "secret" not in client.get("/sub/%2e%2e/%2e%2e/secret.txt").text
     assert "secret" not in client.get("/../secret.txt").text
     assert "secret" not in client.get("/%2e%2e/secret.txt").text
