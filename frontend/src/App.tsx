@@ -83,8 +83,8 @@ export default function App() {
               style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20, position: 'sticky', top: 0, height: '100vh', overflowY: 'auto' }}
             >
               <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {/* The horizontal Fearless logo for dark backgrounds (docs/brand/); 40 px is its minimum height. */}
-                <img src="/fearless-horizontal-dark.svg" alt={t('nav.appName')} height={40} style={{ display: 'block' }} />
+                {/* The horizontal Fearless logo for dark backgrounds (docs/brand/), sized to the sidebar; explicit dimensions avoid layout shift. */}
+                <img src="/fearless-horizontal-dark.svg" alt={t('nav.appName')} width={119} height={32} fetchPriority="high" style={{ display: 'block' }} />
               </UnstyledButton>
               <Checklist />
               <Stack component="nav" aria-label={t('nav.main')} gap="md">
