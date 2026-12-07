@@ -1,4 +1,6 @@
 import { Box, Group, Skeleton, Text } from '@mantine/core'
+import { motion } from 'motion/react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DraftNextOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
@@ -16,6 +18,9 @@ interface Side {
 
 function Slot({ label, number, champion, next, compact = false, loading = false }: { label: string; number: number; champion: string | null; next: boolean; compact?: boolean; loading?: boolean }) {
   const championName = useChampionName()
+  // A slot filled after it first appeared fades in; one already filled on arrival (or in a replay jump) is shown at once.
+  const filledOnArrival = useRef(champion)
+  const fadeIn = champion !== null && champion !== filledOnArrival.current
   return (
     <Group
       gap={8}
@@ -29,20 +34,28 @@ function Slot({ label, number, champion, next, compact = false, loading = false 
         borderRadius: 6,
       }}
     >
-      {champion && loading ? (
-        // The champion's name is still being fetched; the slot keeps its size.
-        <Skeleton circle height={24} width={24} style={{ flex: 'none' }} />
-      ) : champion ? (
-        <ChampionIcon name={champion} size={24} />
-      ) : (
-        !compact && <Box w={24} />
-      )}
-      {/* Ban slots are narrow: they show the icon alone, or the ban number while empty. */}
-      {(!compact || !champion) && !(champion && loading) && (
-        <Text fz="sm" c={champion ? undefined : 'dimmed'} truncate aria-label={compact ? label : undefined}>
-          {champion ? championName(champion) : compact ? number : label}
-        </Text>
-      )}
+      <motion.div
+        key={champion ?? 'empty'}
+        initial={fadeIn ? { opacity: 0 } : false}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+        style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}
+      >
+        {champion && loading ? (
+          // The champion's name is still being fetched; the slot keeps its size.
+          <Skeleton circle height={24} width={24} style={{ flex: 'none' }} />
+        ) : champion ? (
+          <ChampionIcon name={champion} size={24} />
+        ) : (
+          !compact && <Box w={24} />
+        )}
+        {/* Ban slots are narrow: they show the icon alone, or the ban number while empty. */}
+        {(!compact || !champion) && !(champion && loading) && (
+          <Text fz="sm" c={champion ? undefined : 'dimmed'} truncate aria-label={compact ? label : undefined}>
+            {champion ? championName(champion) : compact ? number : label}
+          </Text>
+        )}
+      </motion.div>
     </Group>
   )
 }

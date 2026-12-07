@@ -166,7 +166,37 @@ test('board without teams shows the empty state in live mode only', async () => 
   renderWithProviders(<SeriesBoardView onOpenPlan={() => {}} />)
   expect(await screen.findByText('Choose both teams first')).toBeInTheDocument()
   await user.click(screen.getByRole('radio', { name: 'Replay' }))
-  expect(screen.queryByText('Choose both teams first')).not.toBeInTheDocument()
+  // The empty state fades out before the replay picker takes its place.
+  await waitFor(() => expect(screen.queryByText('Choose both teams first')).not.toBeInTheDocument())
+  expect(await screen.findByRole('combobox', { name: 'Historical series' })).toBeInTheDocument()
+})
+
+test('Restart series stays in the header in replay mode, disabled', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Harness />)
+  await screen.findByRole('region', { name: 'Opponent draft' })
+  expect(screen.getByRole('button', { name: 'Restart series' })).toBeDisabled()
+  await user.click(screen.getByRole('radio', { name: 'Replay' }))
+  expect(screen.getByRole('button', { name: 'Restart series' })).toBeDisabled()
+  expect(await screen.findByRole('combobox', { name: 'Historical series' })).toBeInTheDocument()
+  await user.click(screen.getByRole('radio', { name: 'Live' }))
+  await waitFor(() => expect(screen.queryByRole('combobox', { name: 'Historical series' })).not.toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'Restart series' })).toBeInTheDocument()
+})
+
+test('Live shows a status line and Replay the picker in one slot of the same height', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<Harness />)
+  const slot = await screen.findByTestId('mode-slot')
+  expect(within(slot).getByText('Recording live · Game 1')).toBeInTheDocument()
+  expect(within(slot).queryByRole('combobox', { name: 'Historical series' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('radio', { name: 'Replay' }))
+  await waitFor(() => expect(screen.queryByText('Recording live · Game 1')).not.toBeInTheDocument())
+  const replaySlot = await screen.findByTestId('mode-slot')
+  expect(within(replaySlot).getByRole('combobox', { name: 'Historical series' })).toBeInTheDocument()
+  // The explanation sits behind an info button instead of a sentence that wraps.
+  expect(within(replaySlot).getByRole('button', { name: /Replays use only games played before the series started/ })).toBeInTheDocument()
+  expect(within(replaySlot).queryByText(/Replays use only games/)).not.toBeInTheDocument()
 })
 
 interface HandoffOptions {

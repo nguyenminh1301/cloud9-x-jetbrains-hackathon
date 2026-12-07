@@ -3,6 +3,7 @@ import { DatesProvider } from '@mantine/dates'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import localizedFormat from 'dayjs/plugin/localizedFormat.js'
+import { MotionConfig } from 'motion/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { theme } from './theme'
@@ -56,7 +57,10 @@ export function Providers({ children, client, env = 'default' }: ProvidersProps)
   return (
     <MantineProvider theme={theme} defaultColorScheme="dark" env={env}>
       <QueryClientProvider client={client ?? makeQueryClient()}>
-        <LocalizedDates>{children}</LocalizedDates>
+        {/* Motion follows the visitor's reduced-motion setting: transforms are dropped, opacity changes stay. */}
+        <MotionConfig reducedMotion="user">
+          <LocalizedDates>{children}</LocalizedDates>
+        </MotionConfig>
       </QueryClientProvider>
     </MantineProvider>
   )
