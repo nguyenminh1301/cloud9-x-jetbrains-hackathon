@@ -9,10 +9,10 @@
     "plan": "Kế hoạch",
     "board": "Bảng series",
     "method": "Phương pháp",
-    "dataNote": "Dữ liệu: dữ liệu trận đấu GRID từ bản sao của bạn",
     "language": "Ngôn ngữ",
     "riotNotice": "Fearless Series Planner được tạo theo chính sách \"Legal Jibber Jabber\" của Riot Games, sử dụng tài sản thuộc sở hữu của Riot Games. Riot Games không bảo trợ hay tài trợ cho dự án này.",
     "start": "Bắt đầu",
+    "backTo": "Quay lại {{page}}",
     "skipToContent": "Bỏ qua đến nội dung chính"
   },
   "common": {

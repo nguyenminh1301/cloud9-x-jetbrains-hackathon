@@ -9,10 +9,10 @@
     "plan": "规划",
     "board": "系列赛面板",
     "method": "方法",
-    "dataNote": "数据：你本地克隆的 GRID 比赛数据",
     "language": "语言",
     "riotNotice": "Fearless Series Planner 依据 Riot Games 的“Legal Jibber Jabber”政策制作，使用了 Riot Games 拥有的素材。Riot Games 不认可也不赞助本项目。",
     "start": "开始",
+    "backTo": "返回{{page}}",
     "skipToContent": "跳到主要内容"
   },
   "common": {

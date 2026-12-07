@@ -6,3 +6,33 @@
   outline: 2px solid #4493f8;
   outline-offset: 2px;
 }
+
+.page-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.page-breadcrumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+}
+
+.page-breadcrumb-back:hover {
+  color: #f2f2f3;
+}
+
+.page-breadcrumb-back:focus-visible {
+  outline: 2px solid #4493f8;
+  outline-offset: 2px;
+}
+
+/* The printed page has nowhere to navigate back to. */
+@media print {
+  .page-breadcrumb {
+    display: none !important;
+  }
+}

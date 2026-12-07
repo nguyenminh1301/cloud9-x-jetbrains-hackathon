@@ -9,10 +9,10 @@
     "plan": "Plan",
     "board": "Tablero de la serie",
     "method": "Método",
-    "dataNote": "Datos: datos de partidas de GRID de tu propio clon",
     "language": "Idioma",
     "riotNotice": "Fearless Series Planner se creó bajo la política \"Legal Jibber Jabber\" de Riot Games con recursos propiedad de Riot Games. Riot Games no respalda ni patrocina este proyecto.",
     "start": "Inicio",
+    "backTo": "Volver a {{page}}",
     "skipToContent": "Saltar al contenido principal"
   },
   "common": {
