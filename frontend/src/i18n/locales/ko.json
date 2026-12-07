@@ -180,20 +180,6 @@
       "comfortOurs": "{{game}}세트 우리 {{role}} 숙련도: {{change}}",
       "comfortTheirs": "{{game}}세트 상대 {{role}} 숙련도: {{change}}",
       "exhausted": "상대 {{role}}: 상위 {{of}}개 챔피언 중 {{used}}개가 이미 사용, 밴 또는 잠금됨"
-    },
-    "brief": {
-      "section": "준비 브리핑",
-      "title": "준비 브리핑",
-      "copy": "복사",
-      "copied": "복사됨",
-      "write": "준비 브리핑 작성",
-      "writeAgain": "다시 작성",
-      "writing": "위의 수치로 작성하는 중…",
-      "refused": "브리핑을 표시하지 않았습니다: {{message}}.",
-      "credit": "{{model}}이(가) 계산된 수치만으로 {{seconds}}초 만에 작성했습니다. 브리핑의 모든 숫자는 그 수치에 들어 있습니다.",
-      "copyBlocked": "이 브라우저에서는 복사가 막혀 있습니다. 텍스트를 선택해 복사하세요.",
-      "intro": "스카우팅과 이 계획을 짧게 정리한 글로, 코칭 스태프와 공유할 수 있습니다.",
-      "englishOnly": "브리핑은 영어로 작성됩니다. 숫자 검증이 영어 텍스트를 읽기 때문입니다."
     }
   },
   "dossier": {

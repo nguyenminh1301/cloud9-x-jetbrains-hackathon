@@ -9,7 +9,6 @@ import App from '../App'
 import * as client from '../api/client'
 import type {
   BanTendencyOut,
-  BriefOut,
   ChampionComfortOut,
   PlanOut,
   Role,
@@ -215,7 +214,7 @@ function deferred<T>() {
 
 beforeEach(() => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
-  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true, brief: false })
+  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true })
   vi.spyOn(client, 'getTeams').mockResolvedValue([team('c9', 'Cloud9 Kia'), team('opp', 'Opponent')])
   vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: ['LCS', 'LEC'], patches: ['16.9'], first_game: null, last_game: null })
   vi.spyOn(client, 'getPool').mockResolvedValue(pool)
@@ -442,7 +441,7 @@ describe('DossierView', () => {
     expect(within(section).getByText('Their mid comfort in game 2: −38%')).toBeInTheDocument()
   })
 
-  test('leaves out the plan and the brief when the plan cannot be computed, and shows no error', async () => {
+  test('leaves out the plan when the plan cannot be computed, and shows no error', async () => {
     vi.spyOn(client, 'getPlan').mockRejectedValue(new client.ApiError(500, 'boom'))
     renderDossier()
     await screen.findByRole('region', { name: 'Opponent early game' })
@@ -450,7 +449,6 @@ describe('DossierView', () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(regionNames()).toEqual(['Their players', 'Banned against them', 'Opponent draft tendencies', 'Opponent map tempo', 'Opponent early game'])
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Prep brief' })).not.toBeInTheDocument()
   })
 
   test('leaves the plan out when a refresh of an earlier plan fails, instead of printing the stale one', async () => {
@@ -764,7 +762,7 @@ describe('the dossier in the app', () => {
   beforeEach(() => {
     setRole('coach')
     writePersistedSeries({ ...teamIds, bestOf: 5, preset: 'hard', games: [] })
-    vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true, brief: true })
+    vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true })
   })
 
   test('is not in the navigation', async () => {
@@ -773,147 +771,6 @@ describe('the dossier in the app', () => {
     await screen.findByRole('heading', { level: 1, name: 'Opponent dossier · Opponent' })
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(within(nav).queryByRole('button', { name: /dossier/i })).not.toBeInTheDocument()
-  })
-
-  test('includes the brief written on the plan page, without asking for it again', async () => {
-    const getBrief = vi.spyOn(client, 'getBrief').mockResolvedValue({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 })
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await screen.findByText('Ban Taliyah first.')
-    await user.click(screen.getByRole('button', { name: 'Opponent dossier' }))
-    const section = await screen.findByRole('region', { name: 'Prep brief' })
-    expect(within(section).getByText('Ban Taliyah first.')).toBeInTheDocument()
-    expect(getBrief).toHaveBeenCalledTimes(1)
-  })
-
-  test('sends the plan and the brief one explicit cutoff, and the brief the Scout dates, leagues and patches', async () => {
-    const getBrief = vi.spyOn(client, 'getBrief').mockResolvedValue({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 })
-    const user = userEvent.setup()
-    renderWithProviders(
-      <WithTeams leagues={['LCS']} patches={['16.9']} since="2026-01-01">
-        <PlanView />
-      </WithTeams>,
-    )
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await screen.findByText('Ban Taliyah first.')
-    const planBody = vi.mocked(client.getPlan).mock.calls.at(-1)?.[0]
-    const briefBody = getBrief.mock.calls[0][0]
-    expect(briefBody.as_of).toMatch(/^\d{4}-\d{2}-\d{2}T/)
-    expect(briefBody).toEqual(expect.objectContaining({ since: '2026-01-01', leagues: ['LCS'], patches: ['16.9'] }))
-    expect(planBody?.as_of).toBe(briefBody.as_of)
-    expect(planBody).not.toHaveProperty('leagues')
-  })
-
-  test('prints the window the brief used, even when the dossier is opened after midnight', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-05-01T23:55:00Z'))
-    vi.spyOn(client, 'getBrief').mockResolvedValue({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 })
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await screen.findByText('Ban Taliyah first.')
-    vi.setSystemTime(new Date('2026-05-02T00:30:00Z'))
-    await user.click(screen.getByRole('button', { name: 'Opponent dossier' }))
-    const section = await screen.findByRole('region', { name: 'Prep brief' })
-    expect(within(section).getByText('Ban Taliyah first.')).toBeInTheDocument()
-    expect(within(section).getByTestId('dossier-brief-window')).toHaveTextContent(
-      `Games before ${formatDate('2026-05-01')} · Leagues: All leagues · Patches: All patches`,
-    )
-    expect(section).not.toHaveTextContent(formatDate('2026-05-02'))
-  })
-
-  test('a brief that is still being written can be left out on purpose', async () => {
-    const slow = deferred<BriefOut>()
-    vi.spyOn(client, 'getBrief').mockReturnValue(slow.promise)
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await user.click(screen.getByRole('button', { name: 'Opponent dossier' }))
-    await screen.findByRole('region', { name: 'Series plan' })
-    const full = await printButton()
-    const without = await printWithoutButton()
-    expect(full).toBeDisabled()
-    await user.click(without)
-    expect(window.print).toHaveBeenCalledTimes(1)
-    expect(screen.getByTestId('dossier-omitted')).toHaveTextContent('Left out of this printout: Prep brief')
-    expect(screen.getByRole('region', { name: 'Series plan' })).toBeInTheDocument()
-    await act(async () => slow.resolve({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 }))
-    expect(await screen.findByRole('region', { name: 'Prep brief' })).toBeInTheDocument()
-    await waitFor(() => expect(full).toBeEnabled())
-  })
-
-  test('leaves the brief out when none was written in this session', async () => {
-    const getBrief = vi.spyOn(client, 'getBrief')
-    window.location.hash = '#/dossier'
-    renderShell(<App />)
-    await screen.findByRole('region', { name: 'Series plan' })
-    expect(screen.queryByRole('region', { name: 'Prep brief' })).not.toBeInTheDocument()
-    expect(getBrief).not.toHaveBeenCalled()
-  })
-
-  test('shows the brief again when the plan page is reopened', async () => {
-    vi.spyOn(client, 'getBrief').mockResolvedValue({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 })
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await screen.findByText('Ban Taliyah first.')
-    await user.click(screen.getByRole('button', { name: 'Scout' }))
-    await user.click(await screen.findByRole('button', { name: 'Plan' }))
-    expect(await screen.findByText('Ban Taliyah first.')).toBeInTheDocument()
-  })
-
-  test('keeps a brief that finishes after the plan page was left', async () => {
-    const slow = deferred<BriefOut>()
-    const getBrief = vi.spyOn(client, 'getBrief').mockReturnValue(slow.promise)
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await user.click(screen.getByRole('button', { name: 'Opponent dossier' }))
-    await screen.findByRole('heading', { level: 1, name: 'Opponent dossier · Opponent' })
-    expect(screen.queryByRole('region', { name: 'Prep brief' })).not.toBeInTheDocument()
-    await act(async () => slow.resolve({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 }))
-    const section = await screen.findByRole('region', { name: 'Prep brief' })
-    expect(within(section).getByText('Ban Taliyah first.')).toBeInTheDocument()
-    expect(getBrief).toHaveBeenCalledTimes(1)
-  })
-
-  test('waits for a brief that is still being written before print is allowed', async () => {
-    const slow = deferred<BriefOut>()
-    vi.spyOn(client, 'getBrief').mockReturnValue(slow.promise)
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await user.click(screen.getByRole('button', { name: 'Opponent dossier' }))
-    await screen.findByRole('region', { name: 'Series plan' })
-    const button = await printButton()
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Waiting for: Prep brief'))
-    expect(button).toBeDisabled()
-    await act(async () => slow.resolve({ text: 'Ban Taliyah first.', model: 'writer', seconds: 2 }))
-    await waitFor(() => expect(button).toBeEnabled())
-  })
-
-  test('keeps the earlier brief while a rewrite is still running', async () => {
-    const getBrief = vi.spyOn(client, 'getBrief').mockResolvedValueOnce({ text: 'First version.', model: 'writer', seconds: 2 })
-    const user = userEvent.setup()
-    window.location.hash = '#/plan'
-    renderShell(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Write prep brief' }))
-    await screen.findByText('First version.')
-    const second = deferred<BriefOut>()
-    getBrief.mockReturnValueOnce(second.promise)
-    await user.click(screen.getByRole('button', { name: 'Write again' }))
-    await user.click(screen.getByRole('button', { name: 'Opponent dossier' }))
-    const section = await screen.findByRole('region', { name: 'Prep brief' })
-    expect(within(section).getByText('First version.')).toBeInTheDocument()
-    await act(async () => second.resolve({ text: 'Second version.', model: 'writer', seconds: 3 }))
-    expect(await within(section).findByText('Second version.')).toBeInTheDocument()
   })
 
   test.each([

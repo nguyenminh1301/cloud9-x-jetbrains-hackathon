@@ -7,11 +7,10 @@ import { ROLES } from '../api/types'
 import type { ChampionComfortOut, Role, TeamPoolOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
 import { useChampionName } from '../champions/localNames'
-import { formatDate, formatNumber, formatPercent } from '../i18n/format'
-import { useBriefWriter } from '../plan/BriefContext'
+import { formatDate, formatPercent } from '../i18n/format'
 import { presetLabelKey } from '../plan/presets'
 import { Recommendations } from '../plan/Recommendations'
-import { useBriefRequest, usePlanRequest } from '../plan/usePlanRequest'
+import { usePlanRequest } from '../plan/usePlanRequest'
 import { roleTitle } from '../scout/format'
 import { DraftTendencies, DraftTendenciesLoading } from '../scout/DraftTendencies'
 import { EarlyGame, EarlyGameLoading } from '../scout/EarlyGame'
@@ -30,7 +29,7 @@ const CHAMPIONS_SHOWN = 3
 const MISSING = '–'
 
 /** Sections that are not needed to print: they can be left out when they are still on their way. */
-type OptionalSection = 'plan' | 'brief'
+type OptionalSection = 'plan'
 
 const moment = (value: string) => Date.parse(value.length === 10 ? `${value}T00:00:00Z` : value)
 
@@ -153,8 +152,6 @@ export function DossierView() {
   const earlyGame = useEarlyGame(scouted, filters)
   const request = usePlanRequest()
   const plan = usePlan(request)
-  const writer = useBriefWriter(useBriefRequest(request))
-  const brief = writer.brief
   // What the visitor chose to print without. It only matters while that section is still pending.
   const [omitted, setOmitted] = useState<ReadonlySet<OptionalSection>>(new Set())
   // The moment the dossier was opened, so a re-render never changes the printed date.
@@ -181,7 +178,7 @@ export function DossierView() {
     ...(since ? [t('dossier.window.since', { date: formatDate(since) })] : []),
     `${t('scout.leagues')}: ${leagues.length > 0 ? leagues.join(', ') : t('scout.allLeagues')}`,
     `${t('scout.patches')}: ${patches.length > 0 ? patches.join(', ') : t('scout.allPatches')}`,
-    // The plan and the brief are computed by the server from the games before one date, without league or patch filters.
+    // The plan is computed by the server from the games before one date, without league or patch filters.
     ...(request?.as_of ? [t('dossier.window.plan', { date: formatDate(request.as_of) })] : []),
     t('dossier.generated', { date: formatDate(openedAt) }),
   ]
@@ -201,17 +198,14 @@ export function DossierView() {
   const planPending = request !== null && plan.status !== 'error' && (plan.isPending || plan.isPlaceholderData)
   const optionalPending: { id: OptionalSection; name: string }[] = [
     ...(planPending ? [{ id: 'plan' as const, name: t('dossier.plan.section') }] : []),
-    ...(writer.isPending ? [{ id: 'brief' as const, name: t('plan.brief.section') }] : []),
   ]
   const waiting = [...corePending, ...optionalPending.map((section) => section.name)]
   const leftOut = optionalPending.filter((section) => omitted.has(section.id))
-  const briefLeftOut = leftOut.some((section) => section.id === 'brief')
   const printWithout = () => {
     // The page must show the omission before the browser captures it.
     flushSync(() => setOmitted(new Set(optionalPending.map((section) => section.id))))
     window.print()
   }
-  const briefWindow = writer.window
   const against = (bans.data ?? []).filter((b) => b.ban_rate_against_team > 0).slice(0, BANS_SHOWN)
 
   return (
@@ -314,27 +308,6 @@ export function DossierView() {
         <Box component="section" aria-label={t('dossier.plan.section')} className="dossier-section">
           <Recommendations items={planData.recommendations} nextGame={planData.games[0]?.game_number ?? 1} />
         </Box>
-      )}
-
-      {brief && !briefLeftOut && (
-        <Section label={t('plan.brief.section')} title={t('plan.brief.title')}>
-          {briefWindow && (
-            <Text c="dimmed" fz="xs" mb={8} data-testid="dossier-brief-window">
-              {[
-                ...(briefWindow.as_of ? [t('dossier.window.asOf', { date: formatDate(briefWindow.as_of) })] : []),
-                ...(briefWindow.since ? [t('dossier.window.since', { date: formatDate(briefWindow.since) })] : []),
-                `${t('scout.leagues')}: ${briefWindow.leagues.length > 0 ? briefWindow.leagues.join(', ') : t('scout.allLeagues')}`,
-                `${t('scout.patches')}: ${briefWindow.patches.length > 0 ? briefWindow.patches.join(', ') : t('scout.allPatches')}`,
-              ].join(' · ')}
-            </Text>
-          )}
-          <Text fz="sm" lang="en" style={{ whiteSpace: 'pre-line' }}>
-            {brief.text}
-          </Text>
-          <Text c="dimmed" fz="xs" mt={8}>
-            {t('plan.brief.credit', { model: brief.model, seconds: formatNumber(brief.seconds, 1) })}
-          </Text>
-        </Section>
       )}
     </Box>
   )

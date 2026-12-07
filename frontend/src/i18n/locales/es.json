@@ -184,20 +184,6 @@
       "comfortOurs": "Confort de nuestro {{role}} en la partida {{game}}: {{change}}",
       "comfortTheirs": "Confort del {{role}} rival en la partida {{game}}: {{change}}",
       "exhausted": "El {{role}} rival: {{used}} de sus top-{{of}} campeones ya se usaron, banearon o bloquearon"
-    },
-    "brief": {
-      "section": "Resumen de preparación",
-      "title": "Resumen de preparación",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "write": "Escribir resumen",
-      "writeAgain": "Escribir de nuevo",
-      "writing": "Escribiendo a partir de los números de arriba…",
-      "refused": "No se mostró ningún resumen: {{message}}.",
-      "credit": "Escrito por {{model}} en {{seconds}} s solo con los números calculados; cada número que aparece está entre ellos.",
-      "copyBlocked": "Este navegador bloquea la copia: selecciona el texto y cópialo.",
-      "intro": "Un breve resumen escrito del scouting y de este plan, para compartir con el cuerpo técnico.",
-      "englishOnly": "El resumen se escribe en inglés, porque la verificación de números lee texto en inglés."
     }
   },
   "dossier": {
