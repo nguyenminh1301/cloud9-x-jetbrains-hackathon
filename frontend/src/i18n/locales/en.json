@@ -20,6 +20,7 @@
     "games": "Games",
     "vs": "vs",
     "noGames": "No games in this window",
+    "loading": "Loading…",
     "rateOf": "{{taken}} of {{games}}",
     "role": {
       "top": "Top",

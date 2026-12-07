@@ -53,6 +53,13 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks())
 
+test('shows busy placeholders for the series, matrix and advice while the plan loads', () => {
+  vi.spyOn(client, 'getPlan').mockReturnValue(new Promise(() => {}))
+  renderWithProviders(<WithOpponent id="opp" />)
+  expect(document.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThanOrEqual(3)
+  expect(screen.queryByRole('list', { name: 'Games' })).toBeNull()
+})
+
 test('plan shows games with play chance', async () => {
   renderWithProviders(<WithOpponent id="opp" />)
   const games = await screen.findByRole('list', { name: 'Games' })

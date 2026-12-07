@@ -74,6 +74,15 @@ test('defaults to cloud9 kia when present', async () => {
   await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: [] })))
 })
 
+test('shows busy placeholders shaped like the team columns while the team list loads', () => {
+  vi.spyOn(client, 'getTeams').mockReturnValue(new Promise(() => {}))
+  renderWithProviders(<ScoutView />)
+  const busy = document.querySelectorAll('[aria-busy="true"]')
+  expect(busy.length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Loading…').length).toBeGreaterThan(0)
+  expect(screen.queryByRole('heading', { name: 'Cloud9 Kia' })).toBeNull()
+})
+
 test('role tables show comfort ordered champions', async () => {
   renderWithProviders(<ScoutView />)
   const mid = await screen.findByRole('region', { name: 'Cloud9 Kia mid' })

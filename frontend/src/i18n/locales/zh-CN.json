@@ -20,6 +20,7 @@
     "games": "局数",
     "vs": "vs",
     "noGames": "该时间段内没有比赛",
+    "loading": "加载中…",
     "rateOf": "{{games}} 局中 {{taken}} 局",
     "role": {
       "top": "上单",

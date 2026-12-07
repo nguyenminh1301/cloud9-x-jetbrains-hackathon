@@ -1,5 +1,5 @@
 import { useMediaQuery } from '@mantine/hooks'
-import { Box, Button, Group, NativeSelect, SimpleGrid, Skeleton, Text, Title } from '@mantine/core'
+import { Box, Button, Group, NativeSelect, SimpleGrid, Text, Title } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSeriesList, useTeams } from '../api/hooks'
@@ -8,6 +8,7 @@ import i18n, { LOCALES, LOCALE_NAMES, setLocale, type Locale } from '../i18n'
 import { setRole } from '../prefs/role'
 import { ErrorHint } from '../scout/TeamColumn'
 import { BoardIcon, ScoutIcon } from '../shell/icons'
+import { RecentSeriesSkeleton } from '../shell/skeletons'
 import { PageHeader } from '../shell/PageHeader'
 import { useRoute } from '../shell/router'
 import { tokens } from '../theme'
@@ -156,7 +157,7 @@ export function StartView() {
         </Button>
       </Group>
       {all.isPending ? (
-        <Skeleton height={200} />
+        <RecentSeriesSkeleton rows={RECENT_COUNT} />
       ) : all.data && all.data.length > 0 ? (
         <RecentSeries series={all.data.slice(0, RECENT_COUNT)} onReplay={replay} />
       ) : (

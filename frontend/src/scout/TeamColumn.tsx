@@ -1,10 +1,11 @@
-import { Alert, Box, Group, Skeleton, Text, Title } from '@mantine/core'
+import { Alert, Box, Group, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
 import { useBans, useEarlyGame, useMacro, usePool, useTendencies } from '../api/hooks'
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
 import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
+import { ChipsSkeleton, MapTempoSkeleton, RolePoolsSkeleton } from '../shell/skeletons'
 import { TeamAvatar } from '../shell/TeamAvatar'
 import { tokens } from '../theme'
 import { DraftTendencies, DraftTendenciesLoading } from './DraftTendencies'
@@ -66,7 +67,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
           <ErrorHint error={pool.error} />
         </Box>
       )}
-      {pool.isPending && <Skeleton height={480} radius={0} />}
+      {pool.isPending && <RolePoolsSkeleton roles={roles.length} />}
       {pool.data &&
         roles.map((role) => (
           <RolePool
@@ -84,7 +85,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
           <ErrorHint error={macro.error} />
         </Box>
       )}
-      {macro.isPending && <Skeleton height={320} radius={0} />}
+      {macro.isPending && <MapTempoSkeleton label={t('scout.tempo.section', { team: team.name })} />}
       {macro.data && <MapTempo teamName={team.name} macro={macro.data} />}
       {tendencies.isError && (
         <Box p={16}>
@@ -104,7 +105,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
         <Text fw={600} mb={8}>
           {t('scout.mostBanned')}
         </Text>
-        {bans.isPending && <Skeleton height={24} />}
+        {bans.isPending && <ChipsSkeleton />}
         {bans.data && against.length === 0 && (
           <Text c="dimmed" fz="sm">
             {t('scout.noBans')}

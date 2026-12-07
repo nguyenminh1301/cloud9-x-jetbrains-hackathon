@@ -20,6 +20,7 @@
     "games": "Partidas",
     "vs": "vs",
     "noGames": "No hay partidas en este periodo",
+    "loading": "Cargando…",
     "rateOf": "{{taken}} de {{games}}",
     "role": {
       "top": "Superior",

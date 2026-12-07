@@ -20,6 +20,7 @@
     "games": "경기 수",
     "vs": "vs",
     "noGames": "이 기간에 경기가 없습니다",
+    "loading": "불러오는 중…",
     "rateOf": "{{games}}경기 중 {{taken}}",
     "role": {
       "top": "탑",

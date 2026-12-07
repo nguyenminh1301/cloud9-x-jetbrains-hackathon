@@ -20,6 +20,7 @@
     "games": "Jogos",
     "vs": "vs",
     "noGames": "Nenhum jogo neste período",
+    "loading": "Carregando…",
     "rateOf": "{{taken}} de {{games}}",
     "role": {
       "top": "Topo",
