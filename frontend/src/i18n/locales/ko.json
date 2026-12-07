@@ -44,7 +44,8 @@
     },
     "clear": "지우기",
     "teamPicker": {
-      "nothingFound": "팀을 찾을 수 없습니다"
+      "nothingFound": "팀을 찾을 수 없습니다",
+      "otherLeague": "기타"
     }
   },
   "scout": {
@@ -58,8 +59,7 @@
     "allLeagues": "모든 리그",
     "patches": "패치",
     "allPatches": "모든 패치",
-    "since": "시작일",
-    "asOf": "기준일",
+    "noPatches": "패치를 찾을 수 없습니다",
     "role": "포지션",
     "allRoles": "모든 포지션",
     "pickOurTeam": "우리 팀 선택",
@@ -133,16 +133,26 @@
         "base": "본진"
       }
     },
-    "filters": "필터",
-    "activeFilters": "적용 중인 필터 {{count}}개",
-    "activeFiltersLabel": "적용 중인 필터",
-    "resetFilters": "필터 초기화",
-    "removeFilter": "{{filter}} 필터 제거",
-    "chip": {
-      "patch": "패치 {{patch}}",
-      "patches": "패치 {{patch}} 외 {{more}}개",
-      "since": "{{date}}부터",
-      "asOf": "{{date}} 기준"
+    "clearFilters": "필터 지우기",
+    "filtersLabel": "필터",
+    "pill": {
+      "league": "리그",
+      "patch": "패치",
+      "date": "기간",
+      "clear": "{{filter}} 필터 지우기",
+      "apply": "적용",
+      "titleLeague": "리그별 필터",
+      "titlePatch": "패치별 필터",
+      "titleDate": "날짜별 필터",
+      "searchPatches": "패치 검색",
+      "latestPatch": "최신 패치",
+      "lastPatches": "최근 {{count}}개 패치",
+      "allTime": "전체 기간",
+      "custom": "직접 설정",
+      "customRange": "직접 설정한 기간",
+      "until": "{{date}}까지",
+      "lastDays": "최근 {{count}}일",
+      "lastMonths": "최근 {{count}}개월"
     }
   },
   "plan": {

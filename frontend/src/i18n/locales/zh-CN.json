@@ -44,7 +44,8 @@
     },
     "clear": "清除",
     "teamPicker": {
-      "nothingFound": "未找到队伍"
+      "nothingFound": "未找到队伍",
+      "otherLeague": "其他"
     }
   },
   "scout": {
@@ -58,8 +59,7 @@
     "allLeagues": "全部赛区",
     "patches": "版本",
     "allPatches": "全部版本",
-    "since": "起始日期",
-    "asOf": "截止日期",
+    "noPatches": "未找到版本",
     "role": "位置",
     "allRoles": "全部位置",
     "pickOurTeam": "选择我方队伍",
@@ -133,16 +133,26 @@
         "base": "基地"
       }
     },
-    "filters": "筛选",
-    "activeFilters": "已启用 {{count}} 个筛选条件",
-    "activeFiltersLabel": "已启用的筛选条件",
-    "resetFilters": "重置筛选",
-    "removeFilter": "移除筛选条件 {{filter}}",
-    "chip": {
-      "patch": "版本 {{patch}}",
-      "patches": "版本 {{patch}} +{{more}}",
-      "since": "自 {{date}} 起",
-      "asOf": "截止 {{date}}"
+    "clearFilters": "清除筛选",
+    "filtersLabel": "筛选",
+    "pill": {
+      "league": "赛区",
+      "patch": "版本",
+      "date": "日期范围",
+      "clear": "清除{{filter}}筛选",
+      "apply": "应用",
+      "titleLeague": "按赛区筛选",
+      "titlePatch": "按版本筛选",
+      "titleDate": "按日期筛选",
+      "searchPatches": "搜索版本",
+      "latestPatch": "最新版本",
+      "lastPatches": "最近 {{count}} 个版本",
+      "allTime": "全部时间",
+      "custom": "自定义",
+      "customRange": "自定义日期范围",
+      "until": "截至 {{date}}",
+      "lastDays": "最近 {{count}} 天",
+      "lastMonths": "最近 {{count}} 个月"
     }
   },
   "plan": {

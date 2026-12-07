@@ -44,7 +44,8 @@
     },
     "clear": "Clear",
     "teamPicker": {
-      "nothingFound": "No team found"
+      "nothingFound": "No team found",
+      "otherLeague": "Other"
     }
   },
   "scout": {
@@ -58,8 +59,7 @@
     "allLeagues": "All leagues",
     "patches": "Patches",
     "allPatches": "All patches",
-    "since": "Since",
-    "asOf": "As of",
+    "noPatches": "No patch found",
     "role": "Role",
     "allRoles": "All roles",
     "pickOurTeam": "Pick our team",
@@ -137,16 +137,26 @@
         "base": "Base"
       }
     },
-    "filters": "Filters",
-    "activeFilters": "{{count}} active filters",
-    "activeFiltersLabel": "Active filters",
-    "resetFilters": "Reset filters",
-    "removeFilter": "Remove filter {{filter}}",
-    "chip": {
-      "patch": "Patch {{patch}}",
-      "patches": "Patch {{patch}} +{{more}}",
-      "since": "Since {{date}}",
-      "asOf": "As of {{date}}"
+    "clearFilters": "Clear filters",
+    "filtersLabel": "Filters",
+    "pill": {
+      "league": "League",
+      "patch": "Patch",
+      "date": "Date range",
+      "clear": "Clear {{filter}} filter",
+      "apply": "Apply",
+      "titleLeague": "Filter by league",
+      "titlePatch": "Filter by patch",
+      "titleDate": "Filter by date",
+      "searchPatches": "Search patches",
+      "latestPatch": "Latest patch",
+      "lastPatches": "Last {{count}} patches",
+      "allTime": "All time",
+      "custom": "Custom",
+      "customRange": "Custom date range",
+      "until": "Until {{date}}",
+      "lastDays": "Last {{count}} days",
+      "lastMonths": "Last {{count}} months"
     }
   },
   "plan": {

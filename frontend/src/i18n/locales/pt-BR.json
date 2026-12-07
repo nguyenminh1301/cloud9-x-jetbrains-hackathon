@@ -44,7 +44,8 @@
     },
     "clear": "Limpar",
     "teamPicker": {
-      "nothingFound": "Nenhum time encontrado"
+      "nothingFound": "Nenhum time encontrado",
+      "otherLeague": "Outros"
     }
   },
   "scout": {
@@ -58,8 +59,7 @@
     "allLeagues": "Todas as ligas",
     "patches": "Patches",
     "allPatches": "Todos os patches",
-    "since": "Desde",
-    "asOf": "Até",
+    "noPatches": "Nenhum patch encontrado",
     "role": "Rota",
     "allRoles": "Todas as rotas",
     "pickOurTeam": "Escolha nosso time",
@@ -137,16 +137,26 @@
         "base": "Base"
       }
     },
-    "filters": "Filtros",
-    "activeFilters": "{{count}} filtros ativos",
-    "activeFiltersLabel": "Filtros ativos",
-    "resetFilters": "Limpar filtros",
-    "removeFilter": "Remover filtro {{filter}}",
-    "chip": {
-      "patch": "Patch {{patch}}",
-      "patches": "Patch {{patch}} +{{more}}",
-      "since": "Desde {{date}}",
-      "asOf": "Até {{date}}"
+    "clearFilters": "Limpar filtros",
+    "filtersLabel": "Filtros",
+    "pill": {
+      "league": "Liga",
+      "patch": "Patch",
+      "date": "Período",
+      "clear": "Limpar filtro de {{filter}}",
+      "apply": "Aplicar",
+      "titleLeague": "Filtrar por liga",
+      "titlePatch": "Filtrar por patch",
+      "titleDate": "Filtrar por data",
+      "searchPatches": "Buscar patches",
+      "latestPatch": "Patch mais recente",
+      "lastPatches": "Últimos {{count}} patches",
+      "allTime": "Todo o período",
+      "custom": "Personalizado",
+      "customRange": "Período personalizado",
+      "until": "Até {{date}}",
+      "lastDays": "Últimos {{count}} dias",
+      "lastMonths": "Últimos {{count}} meses"
     }
   },
   "plan": {

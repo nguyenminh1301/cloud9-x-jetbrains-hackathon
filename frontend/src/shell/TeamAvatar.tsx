@@ -1,5 +1,7 @@
 import { Box } from '@mantine/core'
+import { useState } from 'react'
 import { leagueColor, monogram } from './teamAvatarText'
+import { teamLogoUrl } from './teamLogos'
 
 interface TeamAvatarProps {
   name: string
@@ -11,9 +13,12 @@ interface TeamAvatarProps {
   decorative?: boolean
 }
 
-/** A circular monogram for a team; no external logos are fetched. */
+/** A circular badge for a team: its logo on a white disc when the app bundles one, otherwise a monogram. */
 export function TeamAvatar({ name, league, size = 24, ring, decorative = false }: TeamAvatarProps) {
   const text = monogram(name)
+  const logo = teamLogoUrl(name)
+  const [logoFailed, setLogoFailed] = useState(false)
+  const showLogo = logo !== null && !logoFailed
   return (
     <Box
       component="span"
@@ -29,7 +34,7 @@ export function TeamAvatar({ name, league, size = 24, ring, decorative = false }
         justifyContent: 'center',
         flex: 'none',
         borderRadius: '50%',
-        background: leagueColor(league),
+        background: showLogo ? '#ffffff' : leagueColor(league),
         color: '#ffffff',
         fontWeight: 600,
         fontSize: Math.round(size * (text.length > 2 ? 0.34 : 0.42)),
@@ -37,9 +42,20 @@ export function TeamAvatar({ name, league, size = 24, ring, decorative = false }
         lineHeight: 1,
         boxShadow: ring ? `0 0 0 2px ${ring}` : undefined,
         userSelect: 'none',
+        overflow: 'hidden',
       }}
     >
-      {text}
+      {showLogo ? (
+        <img
+          src={logo}
+          alt=""
+          draggable={false}
+          onError={() => setLogoFailed(true)}
+          style={{ width: '100%', height: '100%', padding: Math.round(size * 0.16), objectFit: 'contain', boxSizing: 'border-box' }}
+        />
+      ) : (
+        text
+      )}
     </Box>
   )
 }
