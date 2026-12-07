@@ -41,4 +41,15 @@ export const theme = createTheme({
   fontSizes: { xs: '12px', sm: '14px', md: '14px', lg: '16px', xl: '20px' },
   lineHeights: { xs: '16px', sm: '20px', md: '20px', lg: '24px', xl: '32px' },
   headings: { fontWeight: '600' },
+  cursorType: 'pointer',
+  components: {
+    // Labels sat flush against their controls; 6px above the control and under a description or error keeps them readable.
+    InputWrapper: {
+      styles: {
+        label: { marginBottom: 6, display: 'inline-block' },
+        description: { marginBottom: 6 },
+        error: { marginTop: 6 },
+      },
+    },
+  },
 })
