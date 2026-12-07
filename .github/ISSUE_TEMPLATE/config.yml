@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/nguyenminh1301/cloud9-x-jetbrains-hackathon/security/advisories/new
+    about: Report vulnerabilities privately; see SECURITY.md.

@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+First public version, not yet tagged. In short: a local web app and API that plan a whole Fearless Draft series from GRID match data (team pools, bans against a team, map tempo, draft tendencies, a series planner, a series board with replay, an opponent dossier, an optional written prep brief), in six languages. The entries below give the detail.
+
 ### Added
 
+- `CODE_OF_CONDUCT.md`, bug and feature issue templates, and a Dependabot configuration for pip, npm and GitHub Actions.
+- Lint steps in CI: `ruff` for the backend (configured in `backend/pyproject.toml`) and `oxlint` for the frontend.
+- The MIT licence in the backend and frontend package metadata.
 - The Fearless logo and its usage guide (`docs/brand/`): a symbol of two corner chevrons, ours in blue and theirs in orange, cut on one diagonal, with a slanted squared wordmark drawn as geometry; SVG masters for dark and light backgrounds (symbol, small-size symbol, horizontal and stacked lockups, wordmark) rebuilt by `scripts/build_logo.py`, PNG and one-colour exports, a favicon and web-icon set with a manifest, a mockup board, and rules for colours, clear space, minimum sizes and misuse.
 - Scout shows an "Early game" box for each team under its draft tendencies, and the opponent dossier adds the same box in compact form after map tempo (`frontend/src/scout/EarlyGame.tsx`, from `GET /api/teams/{team_id}/early-game`): a fight map of Summoner's Rift with the team always in the bottom-left corner (kills as blue dots, deaths as orange dots, lanes, river and bases outlined; its label gives the kill and death counts of the whole window, and says "showing k of n" when the backend sampled the dots), a legend, first blood as "k of n" games with the median time, the jungler's first gank by region with its median time, the games with no jungler kill by 8:00, and the share of the team's kills by region; an empty window shows a dash for each figure, a failed early-game request is shown under its own title in the dossier, the printed champion figures carry a "games · win rate · comfort" legend in the column header, Print waits for the section, the printed dossier puts the map beside the lines, and every string is in all six interface languages.
 - `GET /api/teams/{team_id}/early-game`, which profiles where a team fights early over the same as-of, since, league and patch filters as the pool (`backend/src/planner/early_game.py`): its kills and deaths in the first 15 minutes as points drawn from the blue corner (red-side positions are reflected across the anti-diagonal, so top stays top and the dragon side stays on the bottom, and one kill has the same region for both teams) with a map region each (top, mid, bot, jungle or base; at most 4,000 points: above that every k-th point in time order, with `points_total` giving the count before sampling; kills in the same second keep their feed order), its first-blood rate as "k of n" games with the median time, the median time and region of its jungler's first kill or assist at or before 8 minutes, the games with no such kill, and the share of its kills in each region; kills without a position count for first blood and for the jungler's first kill (which then has a time but no region, so the region counts can add up to fewer than the games with a first kill) but not for the map, an unknown team answers 404, and a database built before the `kills` table existed answers 503 with a hint to run `planner setup` again.
@@ -62,7 +67,7 @@
 
 ### Changed
 
-
+- `CONTRIBUTING.md` now describes setup, checks and the data rule for outside contributors; the repository check compares tracked files, so an untracked local directory such as `.claude/worktrees/` no longer fails it.
 - Design specs and implementation plans now live only in each developer's private `.workspace/plans/` folder instead of `docs/`; decision records, the AI workflow log, the translation glossary and the demo script moved to the private workspace too, and `docs/` keeps only the logo.
 
 - The Method page's explanations (how comfort, the next-action model and the series simulation work, the "no evaluation yet" hint and the training and skipped-games notes) are now translated into every interface language, with the model's numbers filled in from the code rather than written into the translations; the English text is unchanged.
