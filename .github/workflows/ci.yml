@@ -63,6 +63,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install dependencies
         run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check src tests
       - name: Run tests
         run: uv run pytest
 
@@ -90,6 +92,8 @@ jobs:
         run: npm ci
       - name: Type-check
         run: npm run typecheck
+      - name: Lint
+        run: npm run lint
       - name: Run tests
         run: npm run test
       - name: Build

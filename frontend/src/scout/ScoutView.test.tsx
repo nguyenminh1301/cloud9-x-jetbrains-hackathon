@@ -5,6 +5,7 @@ import type { BanTendencyOut, ChampionComfortOut, TeamEarlyGameOut, TeamMacroOut
 import * as ddragon from '../champions/ddragon'
 import { useEffect } from 'react'
 import { useSeries } from '../series/SeriesContext'
+import dayjs from 'dayjs'
 import { renderWithProviders } from '../test/render'
 import { ScoutView } from './ScoutView'
 
@@ -74,6 +75,15 @@ test('defaults to cloud9 kia when present', async () => {
   await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: [] })))
 })
 
+test('shows busy placeholders shaped like the team columns while the team list loads', () => {
+  vi.spyOn(client, 'getTeams').mockReturnValue(new Promise(() => {}))
+  renderWithProviders(<ScoutView />)
+  const busy = document.querySelectorAll('[aria-busy="true"]')
+  expect(busy.length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Loading…').length).toBeGreaterThan(0)
+  expect(screen.queryByRole('heading', { name: 'Cloud9 Kia' })).toBeNull()
+})
+
 test('role tables show comfort ordered champions', async () => {
   renderWithProviders(<ScoutView />)
   const mid = await screen.findByRole('region', { name: 'Cloud9 Kia mid' })
@@ -97,31 +107,17 @@ test('bans against list shows top eight', async () => {
   expect(items[0]).toHaveTextContent('50%')
 })
 
-test('changing league refetches with filter', async () => {
-  const user = userEvent.setup()
-  renderWithProviders(<ScoutView />)
-  await screen.findByRole('heading', { name: 'Cloud9 Kia' })
-  const leagueInput = screen
-    .getAllByLabelText('Leagues')
-    .find((element) => element.tagName === 'INPUT' && element.getAttribute('type') !== 'hidden')
-  await user.click(leagueInput as HTMLElement)
-  await user.click(await screen.findByRole('option', { name: 'LEC' }))
-  await waitFor(() =>
-    expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'] })),
-  )
-})
-
 test('api error renders hint', async () => {
   vi.spyOn(client, 'getPool').mockRejectedValue(new client.ApiError(503, 'database not found'))
   renderWithProviders(<ScoutView />)
   expect(await screen.findByText(/uv run planner setup/)).toBeInTheDocument()
 })
 
-test('role filter shows only the chosen role', async () => {
+test('role tabs show only the chosen role', async () => {
   const user = userEvent.setup()
   renderWithProviders(<ScoutView />)
   await screen.findByRole('region', { name: 'Cloud9 Kia top' })
-  await user.click(screen.getByRole('radio', { name: 'Mid' }))
+  await user.click(screen.getByRole('tab', { name: 'Mid' }))
   expect(screen.queryByRole('region', { name: 'Cloud9 Kia top' })).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Cloud9 Kia mid' })).toBeInTheDocument()
 })
@@ -173,7 +169,7 @@ test('opponent picker shows the replay opponent even when it is the live team', 
   expect(screen.queryByRole('option', { name: /Team Alpha/ })).not.toBeInTheDocument()
   await user.keyboard('{Escape}')
   await user.click(screen.getByRole('button', { name: 'show replay' }))
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Opponent' })).toHaveValue('Team Alpha · LCS'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Opponent' })).toHaveValue('Team Alpha'))
 })
 
 test('scout offers the plan once both teams are chosen', async () => {
@@ -186,4 +182,100 @@ test('scout offers the plan once both teams are chosen', async () => {
   await user.click(await screen.findByRole('option', { name: /Team Alpha/ }))
   await user.click(await screen.findByRole('button', { name: 'Plan this series' }))
   await waitFor(() => expect(window.location.hash).toBe('#/plan'))
+})
+
+
+const heading = () => screen.findByRole('heading', { name: 'Cloud9 Kia' })
+
+test('unset filter pills are dashed buttons and set ones show the value with a clear button', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await heading()
+  const league = screen.getByRole('button', { name: 'League' })
+  expect(league).toHaveAttribute('aria-haspopup', 'dialog')
+  expect(league).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('button', { name: 'Clear League filter' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
+  await user.click(league)
+  expect(screen.getByRole('button', { name: /^League/ })).toHaveAttribute('aria-expanded', 'true')
+  await user.click(screen.getByRole('checkbox', { name: 'LEC' }))
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  expect(screen.getByRole('button', { name: /^League.*LEC/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Clear League filter' })).toBeInTheDocument()
+})
+
+test('Apply commits the league draft and closing without Apply discards it', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await heading()
+  await user.click(screen.getByRole('button', { name: 'League' }))
+  expect(screen.getByRole('dialog', { name: 'Filter by league' })).toBeInTheDocument()
+  await user.click(screen.getByRole('checkbox', { name: 'LEC' }))
+  expect(client.getPool).not.toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'] }))
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filter by league' })).not.toBeInTheDocument())
+  expect(screen.getByRole('button', { name: 'League' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'League' }))
+  expect(screen.getByRole('checkbox', { name: 'LEC' })).not.toBeChecked()
+  await user.click(screen.getByRole('checkbox', { name: 'LEC' }))
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'] })))
+})
+
+test('the patch pill searches, offers quick picks and lists the newest patch first', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await heading()
+  await user.click(screen.getByRole('button', { name: 'Patch' }))
+  const boxes = await screen.findAllByRole('checkbox')
+  expect(boxes.map((box) => box.getAttribute('value'))).toEqual(['16.9', '16.8'])
+  await user.type(screen.getByRole('textbox', { name: 'Search patches' }), '8')
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+  await user.clear(screen.getByRole('textbox', { name: 'Search patches' }))
+  await user.click(screen.getByRole('button', { name: 'Last 3 patches' }))
+  expect(screen.getByRole('checkbox', { name: '16.9' })).toBeChecked()
+  expect(screen.getByRole('checkbox', { name: '16.8' })).toBeChecked()
+  await user.click(screen.getByRole('button', { name: 'Latest patch' }))
+  expect(screen.getByRole('checkbox', { name: '16.8' })).not.toBeChecked()
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ patches: ['16.9'] })))
+  expect(screen.getByRole('button', { name: /^Patch.*16\.9/ })).toBeInTheDocument()
+})
+
+test('the clear button on a pill clears only that filter and Clear filters clears all', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await heading()
+  await user.click(screen.getByRole('button', { name: 'League' }))
+  await user.click(screen.getByRole('checkbox', { name: 'LEC' }))
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  await user.click(screen.getByRole('button', { name: 'Patch' }))
+  await user.click(screen.getByRole('button', { name: 'Latest patch' }))
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  await user.click(screen.getByRole('button', { name: 'Clear League filter' }))
+  expect(screen.getByRole('button', { name: 'League' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Patch.*16\.9/ })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(screen.getByRole('button', { name: 'Patch' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
+})
+
+test('date presets set the since and as-of bounds and Custom shows a calendar', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<ScoutView />)
+  await heading()
+  await user.click(screen.getByRole('button', { name: 'Date range' }))
+  expect(screen.getByRole('radio', { name: 'All time' })).toBeChecked()
+  expect(screen.queryByRole('group', { name: 'Custom date range' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('radio', { name: 'Last 90 days' }))
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  const since = dayjs().subtract(90, 'day').format('YYYY-MM-DD')
+  await waitFor(() => expect(client.getPool).toHaveBeenCalledWith('c9', expect.objectContaining({ since, asOf: dayjs().format('YYYY-MM-DD') })))
+  await user.click(screen.getByRole('button', { name: /^Date range/ }))
+  expect(screen.getByRole('radio', { name: 'Last 90 days' })).toBeChecked()
+  await user.click(screen.getByRole('radio', { name: 'Custom' }))
+  expect(screen.getByRole('group', { name: 'Custom date range' })).toBeInTheDocument()
+  await user.click(screen.getByRole('radio', { name: 'All time' }))
+  await user.click(screen.getByRole('button', { name: 'Apply' }))
+  expect(screen.getByRole('button', { name: 'Date range' })).toBeInTheDocument()
 })

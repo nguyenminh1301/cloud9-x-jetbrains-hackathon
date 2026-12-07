@@ -220,13 +220,6 @@ export interface PlanRequest {
   playouts?: number
 }
 
-/** A plan request plus the Scout window the brief's pools and bans are read with. */
-export interface BriefRequest extends PlanRequest {
-  since: string | null
-  leagues: string[]
-  patches: string[]
-}
-
 export interface RoleOutlookOut {
   side: 'us' | 'them'
   role: Role
@@ -319,12 +312,4 @@ export interface DraftNextOut {
 export interface HealthOut {
   status: string
   database: boolean
-  /** True when the server has an API key for the optional prep brief. */
-  brief: boolean
-}
-
-export interface BriefOut {
-  text: string
-  model: string
-  seconds: number
 }

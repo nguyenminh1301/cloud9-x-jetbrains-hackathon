@@ -9,16 +9,18 @@
     "plan": "Kế hoạch",
     "board": "Bảng series",
     "method": "Phương pháp",
-    "dataNote": "Dữ liệu: dữ liệu trận đấu GRID từ bản sao của bạn",
     "language": "Ngôn ngữ",
     "riotNotice": "Fearless Series Planner được tạo theo chính sách \"Legal Jibber Jabber\" của Riot Games, sử dụng tài sản thuộc sở hữu của Riot Games. Riot Games không bảo trợ hay tài trợ cho dự án này.",
-    "start": "Bắt đầu"
+    "start": "Bắt đầu",
+    "backTo": "Quay lại {{page}}",
+    "skipToContent": "Bỏ qua đến nội dung chính"
   },
   "common": {
     "champion": "Tướng",
     "games": "Số ván",
     "vs": "vs",
     "noGames": "Không có ván nào trong khoảng này",
+    "loading": "Đang tải…",
     "rateOf": "{{taken}} trên {{games}}",
     "role": {
       "top": "Top",
@@ -39,6 +41,11 @@
       "unreachable": "Không kết nối được API. Hãy khởi động bằng `uv run planner serve` trong backend/.",
       "databaseMissing": "Thiếu cơ sở dữ liệu. Hãy chạy `uv run planner setup` trong backend/.",
       "status": "API trả về {{status}}: {{message}}"
+    },
+    "clear": "Xóa",
+    "teamPicker": {
+      "nothingFound": "Không tìm thấy đội nào",
+      "otherLeague": "Khác"
     }
   },
   "scout": {
@@ -52,8 +59,7 @@
     "allLeagues": "Tất cả giải",
     "patches": "Phiên bản",
     "allPatches": "Tất cả phiên bản",
-    "since": "Từ ngày",
-    "asOf": "Ngày mốc",
+    "noPatches": "Không tìm thấy bản vá nào",
     "role": "Vị trí",
     "allRoles": "Tất cả vị trí",
     "pickOurTeam": "Chọn đội ta",
@@ -126,6 +132,27 @@
         "jungle": "Jungle và sông",
         "base": "Căn cứ"
       }
+    },
+    "clearFilters": "Xóa bộ lọc",
+    "filtersLabel": "Bộ lọc",
+    "pill": {
+      "league": "Giải đấu",
+      "patch": "Phiên bản",
+      "date": "Khoảng ngày",
+      "clear": "Xóa bộ lọc {{filter}}",
+      "apply": "Áp dụng",
+      "titleLeague": "Lọc theo giải đấu",
+      "titlePatch": "Lọc theo phiên bản",
+      "titleDate": "Lọc theo ngày",
+      "searchPatches": "Tìm phiên bản",
+      "latestPatch": "Phiên bản mới nhất",
+      "lastPatches": "{{count}} phiên bản gần nhất",
+      "allTime": "Toàn bộ thời gian",
+      "custom": "Tùy chọn",
+      "customRange": "Khoảng ngày tùy chọn",
+      "until": "Đến {{date}}",
+      "lastDays": "{{count}} ngày qua",
+      "lastMonths": "{{count}} tháng qua"
     }
   },
   "plan": {
@@ -163,7 +190,8 @@
       "theirRole": "Đối thủ: {{role}}",
       "noData": "Không có dữ liệu",
       "runningLow": ", sắp cạn",
-      "note": "Độ thuần thục trung bình của hai tướng tốt nhất còn mở ở mỗi vị trí: sau khóa Fearless và các lượt cấm của ván đó, tính tại lúc vị trí được chọn. Màu đỏ đánh dấu vị trí đã mất hơn một nửa độ thuần thục so với ván tới."
+      "note": "Độ thuần thục trung bình của hai tướng tốt nhất còn mở ở mỗi vị trí: sau khóa Fearless và các lượt cấm của ván đó, tính tại lúc vị trí được chọn. Màu đỏ đánh dấu vị trí đã mất hơn một nửa độ thuần thục so với ván tới.",
+      "noteTitle": "Về các con số này"
     },
     "recs": {
       "title": "Đề xuất cho ván {{game}}",
@@ -173,26 +201,15 @@
       "take": "Lấy ngay",
       "save": "Để dành",
       "saveFrom": "{{name}} cho ván {{game}} trở đi",
-      "gainNote": "Lợi ích là mức thay đổi của chênh lệch độ thuần thục kỳ vọng, cộng dồn qua các ván còn lại, so với chơi ưu tiên độ thuần thục; {{unit}} tương đương một vị trí được thêm {{points}} điểm độ thuần thục trong một ván chắc chắn diễn ra."
+      "gainNote": "Lợi ích là mức thay đổi của chênh lệch độ thuần thục kỳ vọng, cộng dồn qua các ván còn lại, so với chơi ưu tiên độ thuần thục; {{unit}} tương đương một vị trí được thêm {{points}} điểm độ thuần thục trong một ván chắc chắn diễn ra.",
+      "gainNoteTitle": "Cách tính lợi ích",
+      "moreReasons": "Thêm lý do ({{n}})",
+      "fewerReasons": "Ít lý do hơn"
     },
     "reason": {
       "comfortOurs": "Độ thuần thục {{role}} của ta ở ván {{game}}: {{change}}",
       "comfortTheirs": "Độ thuần thục {{role}} của đối thủ ở ván {{game}}: {{change}}",
       "exhausted": "Đối thủ ({{role}}): {{used}} trong top-{{of}} tướng của họ đã được dùng, bị cấm hoặc bị khóa"
-    },
-    "brief": {
-      "section": "Bản tóm tắt chuẩn bị",
-      "title": "Bản tóm tắt chuẩn bị",
-      "copy": "Sao chép",
-      "copied": "Đã sao chép",
-      "write": "Viết bản tóm tắt",
-      "writeAgain": "Viết lại",
-      "writing": "Đang viết từ các con số ở trên…",
-      "refused": "Không hiển thị bản tóm tắt: {{message}}.",
-      "credit": "Do {{model}} viết trong {{seconds}} giây chỉ từ các con số đã tính; mọi con số trong đó đều nằm trong số đó.",
-      "copyBlocked": "Trình duyệt này chặn sao chép: hãy bôi đen văn bản rồi sao chép.",
-      "intro": "Bản tóm tắt ngắn về phần scout và kế hoạch này, để chia sẻ với ban huấn luyện.",
-      "englishOnly": "Bản tóm tắt được viết bằng tiếng Anh, vì bước kiểm tra số liệu đọc văn bản tiếng Anh."
     }
   },
   "dossier": {
@@ -224,7 +241,8 @@
     },
     "plan": {
       "section": "Kế hoạch series"
-    }
+    },
+    "needTeams": "Hãy chọn cả hai đội để mở hồ sơ."
   },
   "board": {
     "title": "Bảng series",
@@ -232,7 +250,10 @@
     "mode": "Chế độ",
     "live": "Trực tiếp",
     "replay": "Xem lại",
+    "liveStatus": "Đang ghi trực tiếp · Ván {{game}}",
+    "liveHint": "Ghi lại từng lượt cấm và chọn khi diễn ra; kế hoạch cập nhật sau mỗi bước.",
     "restart": "Bắt đầu lại series",
+    "restartInReplay": "Không thể bắt đầu lại khi đang xem lại; hãy chuyển sang Trực tiếp trước.",
     "openPlan": "Mở kế hoạch đã cập nhật",
     "games": "Các ván",
     "game": "Ván {{n}}",
@@ -341,7 +362,8 @@
       "bans": "Cấm",
       "all": "Tất cả các bước",
       "tuned": "Tinh chỉnh trên {{games}} ván trước đó.",
-      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác."
+      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác.",
+      "kind": "Loại"
     }
   },
   "empty": {
@@ -386,7 +408,8 @@
       "replay": "Xem lại",
       "replayLabel": "Xem lại {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Chưa có series nào."
+      "empty": "Chưa có series nào.",
+      "actions": "Thao tác"
     }
   },
   "guide": {

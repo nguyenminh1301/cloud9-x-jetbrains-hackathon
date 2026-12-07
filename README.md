@@ -8,8 +8,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit 2026" hackathon, Category 2 (L
 
 ## Status
 
-The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. An optional prep brief needs an `ANTHROPIC_API_KEY`. The interface is available in six languages.
-The design and implementation plans are kept in each developer's private workspace; and so are the decision records.
+The app runs end to end on the GRID data. A Start page asks whether you play or coach. Scout shows both teams' champion pools by role, what is banned against them and their map tempo. Plan simulates the rest of the series and ranks which champions to ban, take now or save, with the numbers behind each. The series board records a live series draft step by step, or replays a historical one against the planner's predictions. The Method page shows the next-action model's hold-out result. The interface is available in six languages.
 
 ## Data
 
@@ -33,7 +32,7 @@ Then open http://127.0.0.1:8000. Building the web UI needs Node 24 or newer, onc
 Languages: the interface is available in English, Korean, Simplified Chinese, Vietnamese, Brazilian Portuguese and Spanish; choose one from the sidebar or the Start page.
 
 `planner setup` reads the data from `--data <path>`, from `STL_DATA_DIR`, or from `../stl-hackathon-2026-grid-starter` next to this repository.
-It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; on a laptop it takes between one and three minutes.
+It builds `.cache/planner.duckdb` (ignored by Git) and prints a short report; it takes about four minutes on a 16-thread laptop.
 Player roles are not in the data, so they are inferred during the build: each player's most common detected role for a team, from jungle-monster and lane-minion kills and early positions.
 
 `planner setup` ends by measuring the next-action model on games after 2026-04-01, which it never trains on, against a popularity baseline; run `uv run planner evaluate` to repeat that measurement.
@@ -43,15 +42,6 @@ Explore the API: run `uv run planner serve` in `backend/` and open http://127.0.
 The API also serves the draft rule presets (`GET /api/rules/presets`), the next pick or ban probabilities for a draft in progress (`POST /api/draft/next`) and the stored hold-out evaluation (`GET /api/model/evaluation`). `POST /api/plan` plans the rest of a series and returns each remaining game's chance of being played, both teams' comfort per role and ranked ban, take-now and save recommendations with reasons. `GET /api/champions` lists every champion sorted by name, `GET /api/series` lists replayable historical series newest first (with optional `team` and `limit` filters), and `GET /api/series/{series_id}` returns a series' ordered drafts, game winners and pre-series `as_of` timestamp.
 
 `GET /api/teams/{team_id}/macro` returns a team's early-map tempo (first grubs, first drake, Rift Herald and first tower rates as "k of n games", first tower and first drake times, blue and red side records and per-champion first-objective rates) with the same `as_of`, `since`, `league` and `patch` filters as the pool.
-
-### Optional prep brief
-
-Set `ANTHROPIC_API_KEY` before `uv run planner serve` to enable a one-click prep brief (`POST /api/brief`, and `brief: true` in `GET /api/health`).
-The brief is written by Claude (`claude-opus-5-5` by default; set `PLANNER_BRIEF_MODEL` to change it) from numbers the planner already computed: the two teams' top comfort picks, the champions banned against them, their map tempo and the series plan.
-It never receives the match data files, and the request always goes to `https://api.anthropic.com` (an inherited `ANTHROPIC_BASE_URL` is ignored).
-Every number in the text, with its sign and unit, must appear among those computed numbers, and spelled-out numbers above five are refused; otherwise the brief is not shown.
-The check confirms that each number was computed, not which claim it supports, so read the brief next to the plan.
-Without the key the feature is hidden and the rest of the app works the same.
 
 `GET /api/meta` lists the leagues and patches that can be used as filters, with the first and last game dates. When `frontend/dist/index.html` exists, `planner serve` also serves the built web UI at `/`; without a build, `/` shows a short page that explains how to build it (`npm ci` and `npm run build` in `frontend/`).
 
@@ -71,13 +61,17 @@ Open http://localhost:5173; Vite forwards `/api` to the backend on port 8000.
 Checks: `npm run typecheck`, `npm run test` and `npm run build` in `frontend/`.
 The shared IDE run configurations "frontend dev" and "frontend test" run the same scripts.
 
+## Team logos
+
+The team badges in the web app show the logos in `frontend/public/teams/`, downsized copies of the team logo images published on [Leaguepedia](https://lol.fandom.com). The logos are trademarks of their teams, are used here only to identify teams, and are not covered by this repository's MIT licence. A team without a bundled logo shows a monogram.
+
 ## Built with JetBrains tools
 
 The backend was built in PyCharm, using its test run configurations, inspections, profiler and database tools. The shared run configurations are in `.idea/runConfigurations/`.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

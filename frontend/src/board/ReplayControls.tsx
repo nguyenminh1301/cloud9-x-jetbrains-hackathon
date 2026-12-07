@@ -1,4 +1,5 @@
-import { Box, Button, Group, Kbd, Select, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, Group, Kbd, Select, Text, Tooltip } from '@mantine/core'
+import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useSeriesDetail, useSeriesList, useTeams } from '../api/hooks'
@@ -6,8 +7,12 @@ import type { SeriesDetailOut } from '../api/types'
 import { useChampionName } from '../champions/localNames'
 import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
+import { TeamPicker } from '../shell/TeamPicker'
 import { tokens } from '../theme'
 import { actionAt, gamesAt, seriesLabel, totalSteps } from './replay'
+
+/** Height of each of the two rows (controls, then the stepper) the board's mode slot is made of. */
+export const ROW_HEIGHT = 48
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
@@ -48,15 +53,15 @@ export function ReplayControls({
   const seriesOptions = active && !options.some((o) => o.value === active.series_id) ? [...options, { value: active.series_id, label: seriesLabel(active, t) }] : options
 
   return (
-    <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden' }}>
-      <Group gap="sm" px={16} py={10} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }} wrap="wrap">
-        <Select
-          aria-label={t('board.replayControls.teamFilter')}
+    <>
+      <Group gap="sm" px={16} h={ROW_HEIGHT} wrap="nowrap" bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
+        {/* A team is chosen here, so it gets the team picker; the series list below picks a series, not a team. */}
+        <TeamPicker
+          ariaLabel={t('board.replayControls.teamFilter')}
           placeholder={t('board.replayControls.anyTeam')}
-          searchable
           clearable
-          w={220}
-          data={(teams.data ?? []).map((t) => ({ value: t.team_id, label: t.name }))}
+          w={200}
+          teams={teams.data ?? []}
           value={teamFilter}
           onChange={(value) => {
             setTeamFilter(value)
@@ -68,7 +73,8 @@ export function ReplayControls({
           aria-label={t('board.replayControls.series')}
           placeholder={t('board.replayControls.choose')}
           searchable
-          style={{ flex: '1 1 360px' }}
+          style={{ flex: '1 1 0', minWidth: 0 }}
+          styles={{ input: { textOverflow: 'ellipsis' } }}
           data={seriesOptions}
           value={seriesId}
           onChange={(value) => {
@@ -77,8 +83,13 @@ export function ReplayControls({
           }}
           nothingFoundMessage={t('board.replayControls.none')}
         />
+        <Tooltip label={t('board.replayControls.intro')} multiline w={280} events={{ hover: true, focus: true, touch: true }}>
+          <ActionIcon variant="subtle" color="gray" aria-label={t('board.replayControls.intro')} style={{ flex: '0 0 auto' }}>
+            <Info size={16} strokeWidth={2} aria-hidden />
+          </ActionIcon>
+        </Tooltip>
       </Group>
-      <Box p={16}>
+      <Box px={16} h={ROW_HEIGHT} style={{ display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
         {list.isError || detail.isError ? (
           <ErrorHint error={list.error ?? detail.error} />
         ) : detail.data ? (
@@ -89,13 +100,9 @@ export function ReplayControls({
             shortcuts={shortcuts}
             startStep={detail.data.summary.series_id !== resume.seriesId ? 0 : resume.secondGame ? secondGameStart(detail.data) : resume.step}
           />
-        ) : (
-          <Text c="dimmed" fz="sm">
-            {t('board.replayControls.intro')}
-          </Text>
-        )}
+        ) : null}
       </Box>
-    </Box>
+    </>
   )
 }
 
@@ -138,8 +145,8 @@ function Stepper({ detail, names, startStep, shortcuts }: { detail: SeriesDetail
   const upcoming = actionAt(detail.games, step)
   const teamName = (id: string) => (id === summary.team_a ? summary.team_a_name : summary.team_b_name)
   return (
-    <Group gap="md" wrap="wrap" data-tour="plan">
-      <Group gap={4}>
+    <Group gap="md" wrap="nowrap" data-tour="plan" style={{ width: '100%', minWidth: 0 }}>
+      <Group gap={4} wrap="nowrap" style={{ flex: '0 0 auto' }}>
         <Button variant="default" size="xs" onClick={() => setStep(0)} disabled={step === 0} aria-label={t('board.replayControls.first')}>
           ⏮
         </Button>
@@ -153,10 +160,10 @@ function Stepper({ detail, names, startStep, shortcuts }: { detail: SeriesDetail
           ⏭
         </Button>
       </Group>
-      <Text fz="sm" aria-live="polite">
+      <Text fz="sm" aria-live="polite" style={{ flex: '0 0 auto' }}>
         {t('board.replayControls.stepOf', { step, total })}
       </Text>
-      <Text fz="sm" c="dimmed">
+      <Text fz="sm" c="dimmed" truncate style={{ flex: '1 1 0', minWidth: 0 }}>
         {upcoming
           ? t(upcoming.action === 'ban' ? 'board.replayControls.nextBan' : 'board.replayControls.nextPick', {
               game: upcoming.gameNumber,
@@ -165,7 +172,7 @@ function Stepper({ detail, names, startStep, shortcuts }: { detail: SeriesDetail
             })
           : t('board.replayControls.end')}
       </Text>
-      <Text c="dimmed" fz="xs" ml="auto">
+      <Text c="dimmed" fz="xs" ml="auto" visibleFrom="lg" style={{ flex: '0 0 auto' }}>
         <Trans i18nKey="board.replayControls.keys" components={{ kbd: <Kbd /> }} />
       </Text>
     </Group>

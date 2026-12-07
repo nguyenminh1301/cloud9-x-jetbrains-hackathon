@@ -1,7 +1,8 @@
-import { Box, Button, Group, MultiSelect, SegmentedControl, Select, SimpleGrid, Skeleton, Text, TextInput } from '@mantine/core'
-import { useEffect, useMemo, useState } from 'react'
+import { Box, Button, Group, SimpleGrid, Tabs, Text, UnstyledButton } from '@mantine/core'
+import { X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMeta, useTeams } from '../api/hooks'
+import { useTeams } from '../api/hooks'
 import { ROLES } from '../api/types'
 import type { Role, TeamOut } from '../api/types'
 import { NextStep } from '../guide/NextStep'
@@ -11,8 +12,13 @@ import { focusNextPageHeading } from '../shell/arrival'
 import { PageHeader } from '../shell/PageHeader'
 import { ShieldIcon } from '../shell/icons'
 import { useRoute } from '../shell/router'
+import { TeamPicker } from '../shell/TeamPicker'
+import { TeamColumnSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { roleTitle } from './format'
+import { DateRangeFilter } from './DateRangeFilter'
+import { LeagueFilter } from './LeagueFilter'
+import { PatchFilter } from './PatchFilter'
 import { useScoutFilters } from './ScoutFiltersContext'
 import { ErrorHint, TeamColumn } from './TeamColumn'
 
@@ -46,9 +52,8 @@ function AsOfLabel() {
 export function ScoutView() {
   const { t } = useTranslation()
   const teams = useTeams()
-  const meta = useMeta()
   const { ours, setOurs, opponent, setOpponent, restored, liveOurs } = useSeries()
-  const { leagues, setLeagues, patches, setPatches, since, setSince, asOf, setAsOf, filters } = useScoutFilters()
+  const { filters, activeCount, reset } = useScoutFilters()
   const [, setPage] = useRoute()
   // The button disappears with this page, so the dossier takes keyboard focus on its heading.
   const openDossier = () => {
@@ -61,13 +66,7 @@ export function ScoutView() {
     if (ours === null && teams.data && !restored) setOurs(defaultTeam(teams.data))
   }, [ours, setOurs, teams.data, restored])
 
-  const options = useMemo(
-    () =>
-      [...(teams.data ?? [])]
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((team) => ({ value: team.team_id, label: team.league ? `${team.name} · ${team.league}` : team.name })),
-    [teams.data],
-  )
+  const allTeams = teams.data ?? []
   const roles: Role[] = roleFilter === ALL_ROLES ? ROLES : [roleFilter as Role]
   const byId = (id: string | null) => teams.data?.find((team) => team.team_id === id) ?? null
   const ourTeam = byId(ours)
@@ -80,9 +79,11 @@ export function ScoutView() {
         subtitle={t('scout.subtitle')}
         right={
           <>
-            <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
-              {t('dossier.open')}
-            </Button>
+            <span title={!ours || !opponent ? t('dossier.needTeams') : undefined}>
+              <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
+                {t('dossier.open')}
+              </Button>
+            </span>
             <AsOfLabel />
           </>
         }
@@ -92,22 +93,46 @@ export function ScoutView() {
       ) : (
         <>
           <Group align="flex-end" gap="sm" wrap="wrap">
-            <Select label={t('scout.ourTeam')} data={options.filter((o) => o.value !== opponent)} value={ours} onChange={setOurs} searchable w={200} />
-            <Select label={t('scout.opponent')} placeholder={t('scout.pickOpponentPlaceholder')} data={options.filter((o) => o.value === opponent || (o.value !== ours && o.value !== liveOurs))} value={opponent} onChange={setOpponent} searchable clearable w={200} />
-            <MultiSelect label={t('scout.leagues')} placeholder={t('scout.allLeagues')} data={meta.data?.leagues ?? []} value={leagues} onChange={setLeagues} clearable w={170} />
-            <MultiSelect label={t('scout.patches')} placeholder={t('scout.allPatches')} data={meta.data?.patches ?? []} value={patches} onChange={setPatches} searchable clearable w={150} />
-            <TextInput label={t('scout.since')} type="date" value={since} onChange={(e) => setSince(e.currentTarget.value)} w={140} />
-            <TextInput label={t('scout.asOf')} type="date" value={asOf} onChange={(e) => setAsOf(e.currentTarget.value)} w={140} />
-            <SegmentedControl
-              ml="auto"
-              aria-label={t('scout.role')}
-              value={roleFilter}
-              onChange={setRoleFilter}
-              data={[{ value: ALL_ROLES, label: t('scout.allRoles') }, ...ROLES.map((r) => ({ value: r, label: roleTitle(r, t) }))]}
+            <TeamPicker label={t('scout.ourTeam')} teams={allTeams.filter((o) => o.team_id !== opponent)} value={ours} onChange={setOurs} ring={tokens.ours} w={220} />
+            <Text c="dimmed" fz="sm" lh="32px">
+              {t('common.vs')}
+            </Text>
+            <TeamPicker
+              label={t('scout.opponent')}
+              placeholder={t('scout.pickOpponentPlaceholder')}
+              teams={allTeams.filter((o) => o.team_id === opponent || (o.team_id !== ours && o.team_id !== liveOurs))}
+              value={opponent}
+              onChange={setOpponent}
+              ring={tokens.theirs}
+              clearable
+              w={220}
             />
           </Group>
+          <Tabs className="role-tabs" value={roleFilter} onChange={(value) => setRoleFilter(value ?? ALL_ROLES)} activateTabWithKeyboard>
+            <Tabs.List aria-label={t('scout.role')}>
+              {[{ value: ALL_ROLES, label: t('scout.allRoles') }, ...ROLES.map((r) => ({ value: r, label: roleTitle(r, t) }))].map((tab) => (
+                <Tabs.Tab key={tab.value} value={tab.value}>
+                  {tab.label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs>
+          <Group gap="xs" wrap="wrap" role="group" aria-label={t('scout.filtersLabel')}>
+            <LeagueFilter />
+            <PatchFilter />
+            <DateRangeFilter />
+            {activeCount > 0 && (
+              <UnstyledButton ml="auto" fz="sm" c="dimmed" onClick={reset} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <X size={16} strokeWidth={2} aria-hidden="true" />
+                {t('scout.clearFilters')}
+              </UnstyledButton>
+            )}
+          </Group>
           {teams.isPending ? (
-            <Skeleton height={400} />
+            <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
+              <TeamColumnSkeleton roles={roles.length} />
+              <TeamColumnSkeleton roles={roles.length} />
+            </SimpleGrid>
           ) : (
             <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
               {ourTeam ? <TeamColumn team={ourTeam} filters={filters} roles={roles} color={tokens.ours} /> : <Text c="dimmed">{t('scout.pickOurTeam')}</Text>}

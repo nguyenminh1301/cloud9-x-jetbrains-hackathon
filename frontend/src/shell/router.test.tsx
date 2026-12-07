@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { setRole } from '../prefs/role'
-import { useRoute } from './router'
+import { getDossierOrigin, useRoute } from './router'
 
 function Probe() {
   const [page, setPage] = useRoute()
@@ -8,6 +8,7 @@ function Probe() {
     <>
       <p>page:{page}</p>
       <button onClick={() => setPage('plan')}>go plan</button>
+      <button onClick={() => setPage('dossier')}>go dossier</button>
     </>
   )
 }
@@ -83,4 +84,12 @@ test('the dossier has its own address', () => {
   window.location.hash = '#/dossier'
   render(<Probe />)
   expect(screen.getByText('page:dossier')).toBeInTheDocument()
+})
+
+test.each(['scout', 'plan'] as const)('the dossier remembers it was opened from %s', (origin) => {
+  window.location.hash = `#/${origin}`
+  render(<Probe />)
+  act(() => screen.getByRole('button', { name: 'go dossier' }).click())
+  expect(screen.getByText('page:dossier')).toBeInTheDocument()
+  expect(getDossierOrigin()).toBe(origin)
 })

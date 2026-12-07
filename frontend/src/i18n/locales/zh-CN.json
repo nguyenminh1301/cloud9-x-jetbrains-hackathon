@@ -9,16 +9,18 @@
     "plan": "规划",
     "board": "系列赛面板",
     "method": "方法",
-    "dataNote": "数据：你本地克隆的 GRID 比赛数据",
     "language": "语言",
     "riotNotice": "Fearless Series Planner 依据 Riot Games 的“Legal Jibber Jabber”政策制作，使用了 Riot Games 拥有的素材。Riot Games 不认可也不赞助本项目。",
-    "start": "开始"
+    "start": "开始",
+    "backTo": "返回{{page}}",
+    "skipToContent": "跳到主要内容"
   },
   "common": {
     "champion": "英雄",
     "games": "局数",
     "vs": "vs",
     "noGames": "该时间段内没有比赛",
+    "loading": "加载中…",
     "rateOf": "{{games}} 局中 {{taken}} 局",
     "role": {
       "top": "上单",
@@ -39,6 +41,11 @@
       "unreachable": "无法连接 API。请在 backend/ 中运行 `uv run planner serve` 启动它。",
       "databaseMissing": "数据库不存在。请在 backend/ 中运行 `uv run planner setup`。",
       "status": "API 返回 {{status}}：{{message}}"
+    },
+    "clear": "清除",
+    "teamPicker": {
+      "nothingFound": "未找到队伍",
+      "otherLeague": "其他"
     }
   },
   "scout": {
@@ -52,8 +59,7 @@
     "allLeagues": "全部赛区",
     "patches": "版本",
     "allPatches": "全部版本",
-    "since": "起始日期",
-    "asOf": "截止日期",
+    "noPatches": "未找到版本",
     "role": "位置",
     "allRoles": "全部位置",
     "pickOurTeam": "选择我方队伍",
@@ -126,6 +132,27 @@
         "jungle": "野区和河道",
         "base": "基地"
       }
+    },
+    "clearFilters": "清除筛选",
+    "filtersLabel": "筛选",
+    "pill": {
+      "league": "赛区",
+      "patch": "版本",
+      "date": "日期范围",
+      "clear": "清除{{filter}}筛选",
+      "apply": "应用",
+      "titleLeague": "按赛区筛选",
+      "titlePatch": "按版本筛选",
+      "titleDate": "按日期筛选",
+      "searchPatches": "搜索版本",
+      "latestPatch": "最新版本",
+      "lastPatches": "最近 {{count}} 个版本",
+      "allTime": "全部时间",
+      "custom": "自定义",
+      "customRange": "自定义日期范围",
+      "until": "截至 {{date}}",
+      "lastDays": "最近 {{count}} 天",
+      "lastMonths": "最近 {{count}} 个月"
     }
   },
   "plan": {
@@ -163,7 +190,8 @@
       "theirRole": "对方{{role}}",
       "noData": "无数据",
       "runningLow": "，即将见底",
-      "note": "每个位置仍可用的两个最佳英雄的平均熟练度：计入全局BP锁定和该局禁用，以该位置被选时为准。红色表示该位置的熟练度比下一局下降了一半以上。"
+      "note": "每个位置仍可用的两个最佳英雄的平均熟练度：计入全局BP锁定和该局禁用，以该位置被选时为准。红色表示该位置的熟练度比下一局下降了一半以上。",
+      "noteTitle": "关于这些数值"
     },
     "recs": {
       "title": "第 {{game}} 局推荐",
@@ -173,26 +201,15 @@
       "take": "现在抢",
       "save": "保留",
       "saveFrom": "{{name}} 留到第 {{game}} 局或之后",
-      "gainNote": "收益是与熟练度优先的打法相比，预期熟练度差在剩余各局中的变化之和；{{unit}} 相当于某个位置在一局必定进行的比赛中提升 {{points}} 点熟练度。"
+      "gainNote": "收益是与熟练度优先的打法相比，预期熟练度差在剩余各局中的变化之和；{{unit}} 相当于某个位置在一局必定进行的比赛中提升 {{points}} 点熟练度。",
+      "gainNoteTitle": "收益如何计算",
+      "moreReasons": "更多原因（{{n}}）",
+      "fewerReasons": "收起原因"
     },
     "reason": {
       "comfortOurs": "第 {{game}} 局我方{{role}}熟练度：{{change}}",
       "comfortTheirs": "第 {{game}} 局对方{{role}}熟练度：{{change}}",
       "exhausted": "对方{{role}}：其前 {{of}} 名英雄中已有 {{used}} 个被使用、禁用或锁定"
-    },
-    "brief": {
-      "section": "赛前简报",
-      "title": "赛前简报",
-      "copy": "复制",
-      "copied": "已复制",
-      "write": "生成赛前简报",
-      "writeAgain": "重新生成",
-      "writing": "正在根据以上数据撰写…",
-      "refused": "未显示简报：{{message}}。",
-      "credit": "由 {{model}} 仅根据计算出的数据在 {{seconds}} 秒内写成；其中每个数字都出自这些数据。",
-      "copyBlocked": "此浏览器禁止复制：请选中文字后手动复制。",
-      "intro": "对侦察和本次规划的简短书面总结，便于分享给教练组。",
-      "englishOnly": "简报以英文撰写，因为其数字校验读取的是英文文本。"
     }
   },
   "dossier": {
@@ -224,7 +241,8 @@
     },
     "plan": {
       "section": "系列赛规划"
-    }
+    },
+    "needTeams": "请先选择两支队伍再打开档案。"
   },
   "board": {
     "title": "系列赛面板",
@@ -232,7 +250,10 @@
     "mode": "模式",
     "live": "实时",
     "replay": "回放",
+    "liveStatus": "正在实时记录 · 第 {{game}} 局",
+    "liveHint": "随比赛进行记录每个禁用和选用；每一步之后计划都会更新。",
     "restart": "重新开始系列赛",
+    "restartInReplay": "回放中无法重新开始系列赛；请先切换到实时。",
     "openPlan": "打开更新后的规划",
     "games": "对局",
     "game": "第 {{n}} 局",
@@ -341,7 +362,8 @@
       "bans": "禁用",
       "all": "全部步骤",
       "tuned": "基于此前的 {{games}} 局比赛调参。",
-      "skipped": "有 {{games}} 局因BP顺序记录不正确而被跳过。"
+      "skipped": "有 {{games}} 局因BP顺序记录不正确而被跳过。",
+      "kind": "类型"
     }
   },
   "empty": {
@@ -386,7 +408,8 @@
       "replay": "回放",
       "replayLabel": "回放 {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "暂时没有可用的系列赛。"
+      "empty": "暂时没有可用的系列赛。",
+      "actions": "操作"
     }
   },
   "guide": {

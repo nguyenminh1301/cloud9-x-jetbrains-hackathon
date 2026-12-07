@@ -1,6 +1,4 @@
-from datetime import datetime, timedelta, timezone
-
-from planner.ingest.feeds import read_feed
+from datetime import UTC, datetime, timedelta
 
 from feedfactory import (
     box_score,
@@ -20,7 +18,9 @@ from feedfactory import (
     write_feed,
 )
 
-BASE = datetime(2025, 3, 1, 12, 0, tzinfo=timezone.utc)
+from planner.ingest.feeds import read_feed
+
+BASE = datetime(2025, 3, 1, 12, 0, tzinfo=UTC)
 CHAMPS = [f"c{i}" for i in range(1, 21)]
 
 

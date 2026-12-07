@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
 import * as client from '../api/client'
@@ -43,7 +43,7 @@ function WithOpponent({ id }: { id: string }) {
 
 beforeEach(() => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map())
-  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true, brief: false })
+  vi.spyOn(client, 'getHealth').mockResolvedValue({ status: 'ok', database: true })
   vi.spyOn(client, 'getTeams').mockResolvedValue([team('c9', 'Cloud9 Kia'), team('opp', 'Opponent')])
   vi.spyOn(client, 'getMeta').mockResolvedValue({ leagues: [], patches: [], first_game: null, last_game: null })
   vi.spyOn(client, 'getPlan').mockResolvedValue(plan)
@@ -52,6 +52,25 @@ beforeEach(() => {
 })
 
 afterEach(() => vi.restoreAllMocks())
+
+test('shows busy placeholders for the series, matrix and advice while the plan loads', () => {
+  vi.spyOn(client, 'getPlan').mockReturnValue(new Promise(() => {}))
+  renderWithProviders(<WithOpponent id="opp" />)
+  expect(document.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThanOrEqual(3)
+  expect(screen.queryByRole('list', { name: 'Games' })).toBeNull()
+})
+
+test('the comfort matrix note and the gain note sit behind toggles', async () => {
+  const user = userEvent.setup()
+  renderWithProviders(<WithOpponent id="opp" />)
+  await screen.findByRole('list', { name: 'Games' })
+  const toggle = screen.getByRole('button', { name: 'About these figures' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByText(/Mean comfort of each role/)).not.toBeVisible()
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await waitFor(() => expect(screen.getByText(/Mean comfort of each role/)).toBeVisible())
+})
 
 test('plan shows games with play chance', async () => {
   renderWithProviders(<WithOpponent id="opp" />)

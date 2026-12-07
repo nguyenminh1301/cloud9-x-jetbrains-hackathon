@@ -16,7 +16,7 @@ export interface SeriesSetup {
   /** Set while replaying a historical series: profiles are read as of its start (spec §7.3.2). */
   asOf: string | null
   /**
-   * The moment the live series' data ends: the time the teams or the format were last set, kept in memory. Plan and brief
+   * The moment the live series' data ends: the time the teams or the format were last set, kept in memory. The plan
    * requests carry it as `as_of`, so the same series keeps the same window while the clock moves on.
    */
   cutoff: string

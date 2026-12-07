@@ -1,4 +1,4 @@
-import { Box, Button, Group, Skeleton, Table, Text, Title } from '@mantine/core'
+import { Box, Button, Group, Table, Text, Title } from '@mantine/core'
 import { useMemo, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -7,11 +7,10 @@ import { ROLES } from '../api/types'
 import type { ChampionComfortOut, Role, TeamPoolOut } from '../api/types'
 import { ChampionIcon } from '../champions/ChampionIcon'
 import { useChampionName } from '../champions/localNames'
-import { formatDate, formatNumber, formatPercent } from '../i18n/format'
-import { useBriefWriter } from '../plan/BriefContext'
+import { formatDate, formatPercent } from '../i18n/format'
 import { presetLabelKey } from '../plan/presets'
 import { Recommendations } from '../plan/Recommendations'
-import { useBriefRequest, usePlanRequest } from '../plan/usePlanRequest'
+import { usePlanRequest } from '../plan/usePlanRequest'
 import { roleTitle } from '../scout/format'
 import { DraftTendencies, DraftTendenciesLoading } from '../scout/DraftTendencies'
 import { EarlyGame, EarlyGameLoading } from '../scout/EarlyGame'
@@ -21,6 +20,10 @@ import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
 import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
+import { ChipsSkeleton, DossierSkeleton, MapTempoSkeleton, TableRowsSkeleton } from '../shell/skeletons'
+import { TeamAvatar } from '../shell/TeamAvatar'
+import { focusNextPageHeading } from '../shell/arrival'
+import { getDossierOrigin, useRoute } from '../shell/router'
 import { tokens } from '../theme'
 import { usePrintPageMargin } from './usePrintPageMargin'
 import './dossier.css'
@@ -30,7 +33,7 @@ const CHAMPIONS_SHOWN = 3
 const MISSING = '–'
 
 /** Sections that are not needed to print: they can be left out when they are still on their way. */
-type OptionalSection = 'plan' | 'brief'
+type OptionalSection = 'plan'
 
 const moment = (value: string) => Date.parse(value.length === 10 ? `${value}T00:00:00Z` : value)
 
@@ -143,6 +146,9 @@ export function DossierView() {
   const { filters: chosen, leagues, patches, since } = useScoutFilters()
   const filters = useMemo(() => ({ ...chosen, asOf: windowEnd(chosen.asOf, replayCutoff) }), [chosen, replayCutoff])
   usePrintPageMargin()
+  const [, setPage] = useRoute()
+  // Read once: the origin is only recorded when the dossier opens.
+  const [origin] = useState(getDossierOrigin)
   const teams = useTeams()
   // Nothing is fetched for the opponent until both teams are chosen.
   const scouted = ours && opponent ? opponent : null
@@ -153,10 +159,10 @@ export function DossierView() {
   const earlyGame = useEarlyGame(scouted, filters)
   const request = usePlanRequest()
   const plan = usePlan(request)
-  const writer = useBriefWriter(useBriefRequest(request))
-  const brief = writer.brief
   // What the visitor chose to print without. It only matters while that section is still pending.
   const [omitted, setOmitted] = useState<ReadonlySet<OptionalSection>>(new Set())
+  // The moment the dossier was opened, so a re-render never changes the printed date.
+  const [openedAt] = useState(() => new Date().toISOString())
 
   if (!ours || !opponent) {
     return (
@@ -169,7 +175,7 @@ export function DossierView() {
   const ourTeam = byId(ours)
   const theirTeam = byId(opponent)
   if (teams.isError) return <ErrorHint error={teams.error} />
-  if (!ourTeam || !theirTeam) return <Skeleton height={420} />
+  if (!ourTeam || !theirTeam) return <DossierSkeleton />
 
   const presetKey = presetLabelKey(preset)
   const details = [
@@ -179,9 +185,9 @@ export function DossierView() {
     ...(since ? [t('dossier.window.since', { date: formatDate(since) })] : []),
     `${t('scout.leagues')}: ${leagues.length > 0 ? leagues.join(', ') : t('scout.allLeagues')}`,
     `${t('scout.patches')}: ${patches.length > 0 ? patches.join(', ') : t('scout.allPatches')}`,
-    // The plan and the brief are computed by the server from the games before one date, without league or patch filters.
+    // The plan is computed by the server from the games before one date, without league or patch filters.
     ...(request?.as_of ? [t('dossier.window.plan', { date: formatDate(request.as_of) })] : []),
-    t('dossier.generated', { date: formatDate(new Date().toISOString()) }),
+    t('dossier.generated', { date: formatDate(openedAt) }),
   ]
   // A plan that failed, including a refresh that failed while an older plan is still cached, is left out.
   const planData = plan.isSuccess && !plan.isPlaceholderData ? plan.data : null
@@ -199,17 +205,14 @@ export function DossierView() {
   const planPending = request !== null && plan.status !== 'error' && (plan.isPending || plan.isPlaceholderData)
   const optionalPending: { id: OptionalSection; name: string }[] = [
     ...(planPending ? [{ id: 'plan' as const, name: t('dossier.plan.section') }] : []),
-    ...(writer.isPending ? [{ id: 'brief' as const, name: t('plan.brief.section') }] : []),
   ]
   const waiting = [...corePending, ...optionalPending.map((section) => section.name)]
   const leftOut = optionalPending.filter((section) => omitted.has(section.id))
-  const briefLeftOut = leftOut.some((section) => section.id === 'brief')
   const printWithout = () => {
     // The page must show the omission before the browser captures it.
     flushSync(() => setOmitted(new Set(optionalPending.map((section) => section.id))))
     window.print()
   }
-  const briefWindow = writer.window
   const against = (bans.data ?? []).filter((b) => b.ban_rate_against_team > 0).slice(0, BANS_SHOWN)
 
   return (
@@ -218,6 +221,11 @@ export function DossierView() {
         <PageHeader
           title={t('dossier.title', { opponent: theirTeam.name })}
           subtitle={t('dossier.versus', { ours: ourTeam.name })}
+          leading={<TeamAvatar name={theirTeam.name} league={theirTeam.league} size={28} ring={tokens.theirs} decorative />}
+          parent={{ label: t(`nav.${origin}`), backLabel: t('nav.backTo', { page: t(`nav.${origin}`) }), onBack: () => {
+              focusNextPageHeading()
+              setPage(origin)
+            } }}
           right={
             <Group gap="xs">
               {corePending.length === 0 && optionalPending.length > 0 && (
@@ -248,13 +256,13 @@ export function DossierView() {
 
       <Section label={t('dossier.players.section')} title={t('dossier.players.title')}>
         {pool.isError && <ErrorHint error={pool.error} />}
-        {pool.isPending && <Skeleton height={240} />}
+        {pool.isPending && <TableRowsSkeleton rows={ROLES.length} rowHeight={41} />}
         {pool.data && <PlayersTable pool={pool.data} />}
       </Section>
 
       <Section label={t('dossier.bans.section')} title={t('dossier.bans.title')}>
         {bans.isError && <ErrorHint error={bans.error} />}
-        {bans.isPending && <Skeleton height={24} />}
+        {bans.isPending && <ChipsSkeleton count={BANS_SHOWN} />}
         {bans.data && against.length === 0 && (
           <Text c="dimmed" fz="sm">
             {t('scout.noBans')}
@@ -284,12 +292,12 @@ export function DossierView() {
       <Box className="dossier-columns">
         <Box className="dossier-section" p={16} style={boxStyle}>
           {tendencies.isError && <ErrorHint error={tendencies.error} />}
-          {tendencies.isPending && <DraftTendenciesLoading teamName={theirTeam.name} />}
+          {tendencies.isPending && <DraftTendenciesLoading teamName={theirTeam.name} compact />}
           {tendencies.data && <DraftTendencies teamName={theirTeam.name} tendencies={tendencies.data} compact />}
         </Box>
         <Box className="dossier-section" p={16} style={boxStyle}>
           {macro.isError && <ErrorHint error={macro.error} />}
-          {macro.isPending && <Skeleton height={240} />}
+          {macro.isPending && <MapTempoSkeleton compact label={t('scout.tempo.section', { team: theirTeam.name })} />}
           {macro.data && <MapTempo teamName={theirTeam.name} macro={macro.data} compact />}
         </Box>
       </Box>
@@ -303,7 +311,7 @@ export function DossierView() {
             <ErrorHint error={earlyGame.error} />
           </>
         )}
-        {earlyGame.isPending && <EarlyGameLoading teamName={theirTeam.name} />}
+        {earlyGame.isPending && <EarlyGameLoading teamName={theirTeam.name} compact />}
         {earlyGame.data && <EarlyGame teamName={theirTeam.name} earlyGame={earlyGame.data} compact />}
       </Box>
 
@@ -312,27 +320,6 @@ export function DossierView() {
         <Box component="section" aria-label={t('dossier.plan.section')} className="dossier-section">
           <Recommendations items={planData.recommendations} nextGame={planData.games[0]?.game_number ?? 1} />
         </Box>
-      )}
-
-      {brief && !briefLeftOut && (
-        <Section label={t('plan.brief.section')} title={t('plan.brief.title')}>
-          {briefWindow && (
-            <Text c="dimmed" fz="xs" mb={8} data-testid="dossier-brief-window">
-              {[
-                ...(briefWindow.as_of ? [t('dossier.window.asOf', { date: formatDate(briefWindow.as_of) })] : []),
-                ...(briefWindow.since ? [t('dossier.window.since', { date: formatDate(briefWindow.since) })] : []),
-                `${t('scout.leagues')}: ${briefWindow.leagues.length > 0 ? briefWindow.leagues.join(', ') : t('scout.allLeagues')}`,
-                `${t('scout.patches')}: ${briefWindow.patches.length > 0 ? briefWindow.patches.join(', ') : t('scout.allPatches')}`,
-              ].join(' · ')}
-            </Text>
-          )}
-          <Text fz="sm" lang="en" style={{ whiteSpace: 'pre-line' }}>
-            {brief.text}
-          </Text>
-          <Text c="dimmed" fz="xs" mt={8}>
-            {t('plan.brief.credit', { model: brief.model, seconds: formatNumber(brief.seconds, 1) })}
-          </Text>
-        </Section>
       )}
     </Box>
   )

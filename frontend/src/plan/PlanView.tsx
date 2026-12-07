@@ -1,4 +1,4 @@
-import { Box, Button, Group, SegmentedControl, Select, Skeleton, Text } from '@mantine/core'
+import { Box, Button, Group, SegmentedControl, Select, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { usePlan, useTeams } from '../api/hooks'
 import { NextStep } from '../guide/NextStep'
@@ -10,13 +10,13 @@ import { EmptyTeams } from '../shell/EmptyTeams'
 import { focusNextPageHeading } from '../shell/arrival'
 import { PageHeader } from '../shell/PageHeader'
 import { useRoute } from '../shell/router'
+import { ComfortMatrixSkeleton, RecommendationsSkeleton, SeriesBoxSkeleton } from '../shell/skeletons'
 import { tokens } from '../theme'
 import { ComfortMatrix } from './ComfortMatrix'
-import { PrepBrief } from './PrepBrief'
 import { PRESETS } from './presets'
 import { Recommendations } from './Recommendations'
 import { SeriesBox } from './SeriesBox'
-import { useBriefRequest, usePlanRequest } from './usePlanRequest'
+import { usePlanRequest } from './usePlanRequest'
 
 /** Spec F-7: how both pools drain over the series, and what to ban, take now or save. */
 export function PlanView() {
@@ -43,15 +43,16 @@ export function PlanView() {
   // The plan follows the games recorded on the series board, and a replay's point in time.
   const request = usePlanRequest()
   const plan = usePlan(request)
-  const briefRequest = useBriefRequest(request)
   const byId = (id: string | null) => teams.data?.find((t) => t.team_id === id) ?? null
   const ourTeam = byId(ours)
   const theirTeam = byId(opponent)
   const controls = (
     <>
-      <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
-        {t('dossier.open')}
-      </Button>
+      <span title={!ours || !opponent ? t('dossier.needTeams') : undefined}>
+        <Button variant="default" disabled={!ours || !opponent} onClick={openDossier}>
+          {t('dossier.open')}
+        </Button>
+      </span>
       <SegmentedControl
         aria-label={t('plan.format')}
         value={String(bestOf)}
@@ -86,7 +87,13 @@ export function PlanView() {
       ) : teams.isError || plan.isError ? (
         <ErrorHint error={teams.error ?? plan.error} />
       ) : plan.isPending || !ourTeam || !theirTeam ? (
-        <Skeleton height={420} />
+        <>
+          <SeriesBoxSkeleton games={bestOf} />
+          <Group align="flex-start" gap="md" wrap="wrap">
+            <ComfortMatrixSkeleton games={bestOf} />
+            <RecommendationsSkeleton />
+          </Group>
+        </>
       ) : (
         <>
           <SeriesBox ours={ourTeam} theirs={theirTeam} games={plan.data.games} lockNote={lockNote} />
@@ -94,8 +101,6 @@ export function PlanView() {
             <ComfortMatrix games={plan.data.games} />
             <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? 1} />
           </Group>
-          {/* A new plan request starts a new brief, so a brief never outlives the plan it describes. */}
-          {briefRequest && <PrepBrief key={JSON.stringify(briefRequest)} request={briefRequest} stale={plan.isPlaceholderData} />}
           <Text c="dimmed" fz="xs">
             {t('plan.simulated', { playouts: plan.data.playouts, seconds: formatNumber(plan.data.seconds, 1) })}
           </Text>

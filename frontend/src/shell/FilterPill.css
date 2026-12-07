@@ -1,0 +1,61 @@
+.filter-pill {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px dashed #75757d;
+  border-radius: 999px;
+  color: #a1a1a8;
+}
+
+.filter-pill[data-set='true'] {
+  border-style: solid;
+  background: #1b1b1d;
+  color: #f2f2f3;
+}
+
+.filter-pill:hover,
+.filter-pill:has([aria-expanded='true']) {
+  background: #2a2a2e;
+  border-color: #c9c9d0;
+}
+
+.filter-pill:has(:focus-visible) {
+  outline: 2px solid #4493f8;
+  outline-offset: 2px;
+}
+
+.filter-pill button:focus-visible {
+  outline: none;
+}
+
+.filter-pill-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+}
+
+.role-tabs .mantine-Tabs-list {
+  border-bottom: 1px solid #2e2e33;
+}
+
+.role-tabs .mantine-Tabs-tab {
+  color: #a1a1a8;
+}
+
+.role-tabs .mantine-Tabs-tab:hover {
+  color: #f2f2f3;
+  background: transparent;
+}
+
+.role-tabs .mantine-Tabs-tab[data-active] {
+  color: #f2f2f3;
+  font-weight: 600;
+  border-bottom: 2px solid #4493f8;
+}

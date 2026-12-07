@@ -5,7 +5,7 @@ The prior is not a result prediction; it only says how likely later games are to
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 
 def wins_needed(best_of: int) -> int:
@@ -17,7 +17,7 @@ def game_play_probabilities(best_of: int, wins_a: int, wins_b: int) -> dict[int,
     need = wins_needed(best_of)
     first = wins_a + wins_b + 1
 
-    @lru_cache(maxsize=None)
+    @cache
     def reach(a: int, b: int) -> float:
         """Probability that the series passes through score (a, b) starting from (wins_a, wins_b)."""
         if a < wins_a or b < wins_b:

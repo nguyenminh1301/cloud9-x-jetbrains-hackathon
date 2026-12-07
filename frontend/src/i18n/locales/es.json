@@ -9,16 +9,18 @@
     "plan": "Plan",
     "board": "Tablero de la serie",
     "method": "Método",
-    "dataNote": "Datos: datos de partidas de GRID de tu propio clon",
     "language": "Idioma",
     "riotNotice": "Fearless Series Planner se creó bajo la política \"Legal Jibber Jabber\" de Riot Games con recursos propiedad de Riot Games. Riot Games no respalda ni patrocina este proyecto.",
-    "start": "Inicio"
+    "start": "Inicio",
+    "backTo": "Volver a {{page}}",
+    "skipToContent": "Saltar al contenido principal"
   },
   "common": {
     "champion": "Campeón",
     "games": "Partidas",
     "vs": "vs",
     "noGames": "No hay partidas en este periodo",
+    "loading": "Cargando…",
     "rateOf": "{{taken}} de {{games}}",
     "role": {
       "top": "Superior",
@@ -39,6 +41,11 @@
       "unreachable": "No se puede acceder a la API. Iníciala con `uv run planner serve` en backend/.",
       "databaseMissing": "Falta la base de datos. Ejecuta `uv run planner setup` en backend/.",
       "status": "La API respondió {{status}}: {{message}}"
+    },
+    "clear": "Borrar",
+    "teamPicker": {
+      "nothingFound": "No se encontró ningún equipo",
+      "otherLeague": "Otros"
     }
   },
   "scout": {
@@ -52,8 +59,7 @@
     "allLeagues": "Todas las ligas",
     "patches": "Parches",
     "allPatches": "Todos los parches",
-    "since": "Desde",
-    "asOf": "Hasta",
+    "noPatches": "No se encontró ningún parche",
     "role": "Rol",
     "allRoles": "Todos los roles",
     "pickOurTeam": "Elige nuestro equipo",
@@ -130,6 +136,27 @@
         "jungle": "Jungla y río",
         "base": "Base"
       }
+    },
+    "clearFilters": "Borrar filtros",
+    "filtersLabel": "Filtros",
+    "pill": {
+      "league": "Liga",
+      "patch": "Parche",
+      "date": "Rango de fechas",
+      "clear": "Borrar filtro de {{filter}}",
+      "apply": "Aplicar",
+      "titleLeague": "Filtrar por liga",
+      "titlePatch": "Filtrar por parche",
+      "titleDate": "Filtrar por fecha",
+      "searchPatches": "Buscar parches",
+      "latestPatch": "Último parche",
+      "lastPatches": "Últimos {{count}} parches",
+      "allTime": "Todo el período",
+      "custom": "Personalizado",
+      "customRange": "Rango de fechas personalizado",
+      "until": "Hasta {{date}}",
+      "lastDays": "Últimos {{count}} días",
+      "lastMonths": "Últimos {{count}} meses"
     }
   },
   "plan": {
@@ -167,7 +194,8 @@
       "theirRole": "El {{role}} rival",
       "noData": "Sin datos",
       "runningLow": ", por agotarse",
-      "note": "Confort medio de los dos mejores campeones aún libres de cada rol: después de los bloqueos de Fearless y los bans de la partida, en el momento en que ese rol hace su pick. El rojo marca un rol que perdió más de la mitad de su confort desde la próxima partida."
+      "note": "Confort medio de los dos mejores campeones aún libres de cada rol: después de los bloqueos de Fearless y los bans de la partida, en el momento en que ese rol hace su pick. El rojo marca un rol que perdió más de la mitad de su confort desde la próxima partida.",
+      "noteTitle": "Sobre estas cifras"
     },
     "recs": {
       "title": "Recomendado para la partida {{game}}",
@@ -177,26 +205,15 @@
       "take": "Tomar ya",
       "save": "Guardar",
       "saveFrom": "{{name}} para la partida {{game}} o después",
-      "gainNote": "La ganancia es el cambio en la diferencia de confort esperada, sumada en las partidas que faltan, frente a jugar priorizando el confort; {{unit}} equivale a que un rol gane {{points}} puntos de confort en una partida segura."
+      "gainNote": "La ganancia es el cambio en la diferencia de confort esperada, sumada en las partidas que faltan, frente a jugar priorizando el confort; {{unit}} equivale a que un rol gane {{points}} puntos de confort en una partida segura.",
+      "gainNoteTitle": "Cómo se mide la ganancia",
+      "moreReasons": "Más motivos ({{n}})",
+      "fewerReasons": "Menos motivos"
     },
     "reason": {
       "comfortOurs": "Confort de nuestro {{role}} en la partida {{game}}: {{change}}",
       "comfortTheirs": "Confort del {{role}} rival en la partida {{game}}: {{change}}",
       "exhausted": "El {{role}} rival: {{used}} de sus top-{{of}} campeones ya se usaron, banearon o bloquearon"
-    },
-    "brief": {
-      "section": "Resumen de preparación",
-      "title": "Resumen de preparación",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "write": "Escribir resumen",
-      "writeAgain": "Escribir de nuevo",
-      "writing": "Escribiendo a partir de los números de arriba…",
-      "refused": "No se mostró ningún resumen: {{message}}.",
-      "credit": "Escrito por {{model}} en {{seconds}} s solo con los números calculados; cada número que aparece está entre ellos.",
-      "copyBlocked": "Este navegador bloquea la copia: selecciona el texto y cópialo.",
-      "intro": "Un breve resumen escrito del scouting y de este plan, para compartir con el cuerpo técnico.",
-      "englishOnly": "El resumen se escribe en inglés, porque la verificación de números lee texto en inglés."
     }
   },
   "dossier": {
@@ -228,7 +245,8 @@
     },
     "plan": {
       "section": "Plan de la serie"
-    }
+    },
+    "needTeams": "Elige ambos equipos para abrir el dossier."
   },
   "board": {
     "title": "Tablero de la serie",
@@ -236,7 +254,10 @@
     "mode": "Modo",
     "live": "En vivo",
     "replay": "Repetición",
+    "liveStatus": "Grabando en vivo · Partida {{game}}",
+    "liveHint": "Registra cada veto y selección a medida que ocurre; el plan se actualiza tras cada paso.",
     "restart": "Reiniciar la serie",
+    "restartInReplay": "No se puede reiniciar durante una repetición; cambia primero a En vivo.",
     "openPlan": "Abrir el plan actualizado",
     "games": "Partidas",
     "game": "Partida {{n}}",
@@ -345,7 +366,8 @@
       "bans": "Bans",
       "all": "Todos los pasos",
       "tuned": "Partidas anteriores usadas en el ajuste: {{games}}.",
-      "skipped": "Partidas omitidas porque su orden de draft no se registró correctamente: {{games}}."
+      "skipped": "Partidas omitidas porque su orden de draft no se registró correctamente: {{games}}.",
+      "kind": "Tipo"
     }
   },
   "empty": {
@@ -390,7 +412,8 @@
       "replay": "Repetición",
       "replayLabel": "Repetición de {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Todavía no hay series disponibles."
+      "empty": "Todavía no hay series disponibles.",
+      "actions": "Acciones"
     }
   },
   "guide": {

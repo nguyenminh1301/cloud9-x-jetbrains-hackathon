@@ -9,7 +9,6 @@ first from the red side, as the 2026 rules allow.
 from pathlib import Path
 
 import pytest
-
 from feedfactory import (
     DRAFT_PATTERN,
     DRAFTER_PATTERN,

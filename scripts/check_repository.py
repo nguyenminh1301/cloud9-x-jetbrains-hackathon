@@ -13,6 +13,8 @@ REQUIRED = [
     ".editorconfig", ".gitattributes", ".gitignore", ".env.example",
     ".agents/rules/git_workflow.md", ".github/CODEOWNERS", ".github/git-policy.json",
     ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/pr-lint.yml",
+    "CODE_OF_CONDUCT.md", ".github/dependabot.yml", ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
     "CLAUDE.md", ".workspace/README.md", ".workspace/.gitignore", "docs/README.md",
     *[f".workspace/{folder}/.gitkeep" for folder in ("plans", "progress", "reports", "scripts", "tmp")],
 ]
@@ -23,8 +25,11 @@ DATA_DIRS = ("data/", ".cache/")
 
 def main():
     errors = [f"Missing required file: {name}" for name in REQUIRED if not (ROOT / name).is_file()]
-    agent_files = {str(path.relative_to(ROOT / ".agents")) for path in (ROOT / ".agents").rglob("*") if path.is_file()}
-    claude_files = {str(path.relative_to(ROOT / ".claude")) for path in (ROOT / ".claude").rglob("*") if path.is_file()}
+    # Compare the files Git knows about, so an untracked local directory such as .claude/worktrees/ cannot fail the check.
+    tracked = subprocess.run(["git", "ls-files", "-z", ".agents", ".claude"], cwd=ROOT, capture_output=True, check=True)
+    tracked_names = [name for name in tracked.stdout.decode("utf-8").split("\0") if name]
+    agent_files = {name.removeprefix(".agents/") for name in tracked_names if name.startswith(".agents/")}
+    claude_files = {name.removeprefix(".claude/") for name in tracked_names if name.startswith(".claude/")}
     if agent_files != claude_files:
         errors.append("Agent rule and skill mirrors must contain the same files")
     for name in agent_files & claude_files:

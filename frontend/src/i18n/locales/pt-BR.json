@@ -9,16 +9,18 @@
     "plan": "Plano",
     "board": "Painel da série",
     "method": "Método",
-    "dataNote": "Dados: dados de partidas da GRID do seu próprio clone",
     "language": "Idioma",
     "riotNotice": "Fearless Series Planner foi criado sob a política \"Legal Jibber Jabber\" da Riot Games, usando recursos de propriedade da Riot Games. A Riot Games não endossa nem patrocina este projeto.",
-    "start": "Início"
+    "start": "Início",
+    "backTo": "Voltar para {{page}}",
+    "skipToContent": "Ir para o conteúdo principal"
   },
   "common": {
     "champion": "Campeão",
     "games": "Jogos",
     "vs": "vs",
     "noGames": "Nenhum jogo neste período",
+    "loading": "Carregando…",
     "rateOf": "{{taken}} de {{games}}",
     "role": {
       "top": "Topo",
@@ -39,6 +41,11 @@
       "unreachable": "A API não está acessível. Inicie-a com `uv run planner serve` em backend/.",
       "databaseMissing": "O banco de dados não existe. Rode `uv run planner setup` em backend/.",
       "status": "A API respondeu {{status}}: {{message}}"
+    },
+    "clear": "Limpar",
+    "teamPicker": {
+      "nothingFound": "Nenhum time encontrado",
+      "otherLeague": "Outros"
     }
   },
   "scout": {
@@ -52,8 +59,7 @@
     "allLeagues": "Todas as ligas",
     "patches": "Patches",
     "allPatches": "Todos os patches",
-    "since": "Desde",
-    "asOf": "Até",
+    "noPatches": "Nenhum patch encontrado",
     "role": "Rota",
     "allRoles": "Todas as rotas",
     "pickOurTeam": "Escolha nosso time",
@@ -130,6 +136,27 @@
         "jungle": "Selva e rio",
         "base": "Base"
       }
+    },
+    "clearFilters": "Limpar filtros",
+    "filtersLabel": "Filtros",
+    "pill": {
+      "league": "Liga",
+      "patch": "Patch",
+      "date": "Período",
+      "clear": "Limpar filtro de {{filter}}",
+      "apply": "Aplicar",
+      "titleLeague": "Filtrar por liga",
+      "titlePatch": "Filtrar por patch",
+      "titleDate": "Filtrar por data",
+      "searchPatches": "Buscar patches",
+      "latestPatch": "Patch mais recente",
+      "lastPatches": "Últimos {{count}} patches",
+      "allTime": "Todo o período",
+      "custom": "Personalizado",
+      "customRange": "Período personalizado",
+      "until": "Até {{date}}",
+      "lastDays": "Últimos {{count}} dias",
+      "lastMonths": "Últimos {{count}} meses"
     }
   },
   "plan": {
@@ -167,7 +194,8 @@
       "theirRole": "O {{role}} deles",
       "noData": "Sem dados",
       "runningLow": ", acabando",
-      "note": "Conforto médio dos dois melhores campeões ainda livres de cada rota: após os bloqueios do Fearless e os bans do jogo, no momento em que a rota faz seu pick. Vermelho marca uma rota que perdeu mais da metade do conforto desde o próximo jogo."
+      "note": "Conforto médio dos dois melhores campeões ainda livres de cada rota: após os bloqueios do Fearless e os bans do jogo, no momento em que a rota faz seu pick. Vermelho marca uma rota que perdeu mais da metade do conforto desde o próximo jogo.",
+      "noteTitle": "Sobre estes números"
     },
     "recs": {
       "title": "Recomendado para o jogo {{game}}",
@@ -177,26 +205,15 @@
       "take": "Pegar agora",
       "save": "Guardar",
       "saveFrom": "{{name}} para o jogo {{game}} ou depois",
-      "gainNote": "O ganho é a variação na diferença de conforto esperada, somada nos jogos que faltam, em relação a jogar priorizando conforto; {{unit}} equivale a uma rota ganhando {{points}} pontos de conforto em um jogo certo."
+      "gainNote": "O ganho é a variação na diferença de conforto esperada, somada nos jogos que faltam, em relação a jogar priorizando conforto; {{unit}} equivale a uma rota ganhando {{points}} pontos de conforto em um jogo certo.",
+      "gainNoteTitle": "Como o ganho é medido",
+      "moreReasons": "Mais motivos ({{n}})",
+      "fewerReasons": "Menos motivos"
     },
     "reason": {
       "comfortOurs": "Conforto do nosso {{role}} no jogo {{game}}: {{change}}",
       "comfortTheirs": "Conforto do {{role}} deles no jogo {{game}}: {{change}}",
       "exhausted": "O {{role}} deles: {{used}} dos seus top-{{of}} campeões já foram usados, banidos ou bloqueados"
-    },
-    "brief": {
-      "section": "Resumo de preparação",
-      "title": "Resumo de preparação",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "write": "Escrever resumo",
-      "writeAgain": "Escrever de novo",
-      "writing": "Escrevendo a partir dos números acima…",
-      "refused": "Nenhum resumo foi exibido: {{message}}.",
-      "credit": "Escrito por {{model}} em {{seconds}} s apenas com os números calculados; todo número nele aparece entre eles.",
-      "copyBlocked": "Este navegador bloqueia a cópia: selecione o texto e copie.",
-      "intro": "Um breve resumo escrito do scout e deste plano, para compartilhar com a comissão técnica.",
-      "englishOnly": "O resumo é escrito em inglês, porque a verificação dos números lê texto em inglês."
     }
   },
   "dossier": {
@@ -228,7 +245,8 @@
     },
     "plan": {
       "section": "Plano da série"
-    }
+    },
+    "needTeams": "Escolha os dois times para abrir o dossiê."
   },
   "board": {
     "title": "Painel da série",
@@ -236,7 +254,10 @@
     "mode": "Modo",
     "live": "Ao vivo",
     "replay": "Replay",
+    "liveStatus": "Gravando ao vivo · Jogo {{game}}",
+    "liveHint": "Registre cada banimento e escolha conforme acontece; o plano é atualizado a cada passo.",
     "restart": "Reiniciar série",
+    "restartInReplay": "Não é possível reiniciar durante um replay; mude para Ao vivo primeiro.",
     "openPlan": "Abrir o plano atualizado",
     "games": "Jogos",
     "game": "Jogo {{n}}",
@@ -345,7 +366,8 @@
       "bans": "Bans",
       "all": "Todas as etapas",
       "tuned": "Jogos anteriores usados no ajuste: {{games}}.",
-      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}."
+      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}.",
+      "kind": "Tipo"
     }
   },
   "empty": {
@@ -390,7 +412,8 @@
       "replay": "Replay",
       "replayLabel": "Replay de {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Ainda não há séries disponíveis."
+      "empty": "Ainda não há séries disponíveis.",
+      "actions": "Ações"
     }
   },
   "guide": {

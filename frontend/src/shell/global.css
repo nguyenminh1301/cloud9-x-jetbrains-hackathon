@@ -1,0 +1,63 @@
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 1000;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f2f2f3;
+  color: #0a0a0a;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* Everything that can be clicked shows a pointer; disabled controls show that they cannot be. Mantine's cursorType
+   covers its own controls, the rules below cover plain elements and Mantine parts that opt out of it. */
+button,
+[role='button'],
+[role='tab'],
+[role='option'],
+[role='menuitem'],
+a[href],
+summary,
+select,
+label[for],
+.mantine-SegmentedControl-label,
+.mantine-Combobox-option,
+.mantine-NavLink-root,
+.mantine-UnstyledButton-root,
+tr[data-clickable] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'],
+[data-disabled],
+.mantine-SegmentedControl-label[data-disabled],
+.mantine-Combobox-option[data-disabled] {
+  cursor: not-allowed;
+}
+
+main:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.recent-series-row:hover {
+  background: #1b1b1d;
+}

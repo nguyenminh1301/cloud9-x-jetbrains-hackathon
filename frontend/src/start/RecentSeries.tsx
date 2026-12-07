@@ -1,14 +1,12 @@
-import { Box, Button, Group, Table, Text } from '@mantine/core'
+import { Box, Button, Group, Table, Text, VisuallyHidden } from '@mantine/core'
+import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SeriesSummaryOut } from '../api/types'
 import { formatDate } from '../i18n/format'
+import { TeamAvatar } from '../shell/TeamAvatar'
 import { tokens } from '../theme'
 
-const Square = ({ color }: { color: string }) => (
-  <Box component="span" aria-hidden="true" w={8} h={8} style={{ display: 'inline-block', background: color, borderRadius: 2, flex: 'none' }} />
-)
-
-/** The newest series with a Replay button on each row. */
+/** The newest series with a Replay button on each row; clicking anywhere on the row does the same for pointer users. */
 export function RecentSeries({ series, onReplay }: { series: SeriesSummaryOut[]; onReplay: (seriesId: string) => void }) {
   const { t } = useTranslation()
   return (
@@ -29,22 +27,24 @@ export function RecentSeries({ series, onReplay }: { series: SeriesSummaryOut[];
               <Table.Th>{t('start.recent.league')}</Table.Th>
               <Table.Th>{t('start.recent.date')}</Table.Th>
               <Table.Th>{t('start.recent.score')}</Table.Th>
-              <Table.Th />
+              <Table.Th>
+                <VisuallyHidden>{t('start.recent.actions')}</VisuallyHidden>
+              </Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {series.map((s) => (
-              <Table.Tr key={s.series_id}>
+              <Table.Tr key={s.series_id} data-clickable className="recent-series-row" onClick={() => onReplay(s.series_id)}>
                 <Table.Td>
                   <Group gap={6} wrap="nowrap">
-                    <Square color={tokens.ours} />
+                    <TeamAvatar name={s.team_a_name} league={s.league} size={20} ring={tokens.ours} decorative />
                     <Text span fz="sm">
                       {s.team_a_name}
                     </Text>
                     <Text span c="dimmed" fz="sm">
                       {t('common.vs')}
                     </Text>
-                    <Square color={tokens.theirs} />
+                    <TeamAvatar name={s.team_b_name} league={s.league} size={20} ring={tokens.theirs} decorative />
                     <Text span fz="sm">
                       {s.team_b_name}
                     </Text>
@@ -53,15 +53,21 @@ export function RecentSeries({ series, onReplay }: { series: SeriesSummaryOut[];
                 <Table.Td>{s.league ?? t('scout.unknownLeague')}</Table.Td>
                 <Table.Td>{formatDate(s.started_at)}</Table.Td>
                 <Table.Td>{t('start.recent.scoreValue', { a: s.wins_a, b: s.wins_b })}</Table.Td>
-                <Table.Td ta="right">
-                  <Button
-                    variant="default"
-                    size="compact-sm"
-                    aria-label={t('start.recent.replayLabel', { blue: s.team_a_name, orange: s.team_b_name })}
-                    onClick={() => onReplay(s.series_id)}
-                  >
-                    {t('start.recent.replay')}
-                  </Button>
+                <Table.Td>
+                  <Group gap={8} justify="flex-end" wrap="nowrap">
+                    <Button
+                      variant="default"
+                      size="compact-sm"
+                      aria-label={t('start.recent.replayLabel', { blue: s.team_a_name, orange: s.team_b_name })}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onReplay(s.series_id)
+                      }}
+                    >
+                      {t('start.recent.replay')}
+                    </Button>
+                    <ChevronRight size={16} strokeWidth={2} aria-hidden="true" color={tokens.muted} />
+                  </Group>
                 </Table.Td>
               </Table.Tr>
             ))}

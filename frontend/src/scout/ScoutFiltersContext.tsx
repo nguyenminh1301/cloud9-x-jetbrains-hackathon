@@ -14,6 +14,10 @@ interface ScoutFilterState {
   setPatches: (patches: string[]) => void
   setSince: (since: string) => void
   setAsOf: (asOf: string) => void
+  /** How many filters differ from their defaults. */
+  activeCount: number
+  /** Clears every filter back to its default. */
+  reset: () => void
   /** The filters as the API takes them. */
   filters: ScoutFilters
 }
@@ -26,6 +30,15 @@ export function ScoutFiltersProvider({ children }: { children: ReactNode }) {
   const [patches, setPatches] = useState<string[]>([])
   const [since, setSince] = useState('')
   const [asOf, setAsOf] = useState(today())
+  const reset = useMemo(
+    () => () => {
+      setLeagues([])
+      setPatches([])
+      setSince('')
+      setAsOf(today())
+    },
+    [],
+  )
   const value = useMemo(
     () => ({
       leagues,
@@ -36,9 +49,11 @@ export function ScoutFiltersProvider({ children }: { children: ReactNode }) {
       setPatches,
       setSince,
       setAsOf,
+      reset,
+      activeCount: (leagues.length > 0 ? 1 : 0) + (patches.length > 0 ? 1 : 0) + (since ? 1 : 0) + (asOf && asOf !== today() ? 1 : 0),
       filters: { asOf: asOf || today(), since: since || null, leagues, patches },
     }),
-    [leagues, patches, since, asOf],
+    [leagues, patches, since, asOf, reset],
   )
   return <ScoutFiltersContext.Provider value={value}>{children}</ScoutFiltersContext.Provider>
 }

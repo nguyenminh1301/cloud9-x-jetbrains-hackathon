@@ -9,16 +9,18 @@
     "plan": "Plan",
     "board": "Series board",
     "method": "Method",
-    "dataNote": "Data: GRID match data from your own clone",
     "language": "Language",
     "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
-    "start": "Start"
+    "start": "Start",
+    "backTo": "Back to {{page}}",
+    "skipToContent": "Skip to the main content"
   },
   "common": {
     "champion": "Champion",
     "games": "Games",
     "vs": "vs",
     "noGames": "No games in this window",
+    "loading": "Loading…",
     "rateOf": "{{taken}} of {{games}}",
     "role": {
       "top": "Top",
@@ -39,6 +41,11 @@
       "unreachable": "The API is not reachable. Start it with `uv run planner serve` in backend/.",
       "databaseMissing": "The database is missing. Run `uv run planner setup` in backend/.",
       "status": "The API answered {{status}}: {{message}}"
+    },
+    "clear": "Clear",
+    "teamPicker": {
+      "nothingFound": "No team found",
+      "otherLeague": "Other"
     }
   },
   "scout": {
@@ -52,8 +59,7 @@
     "allLeagues": "All leagues",
     "patches": "Patches",
     "allPatches": "All patches",
-    "since": "Since",
-    "asOf": "As of",
+    "noPatches": "No patch found",
     "role": "Role",
     "allRoles": "All roles",
     "pickOurTeam": "Pick our team",
@@ -130,6 +136,27 @@
         "jungle": "Jungle and river",
         "base": "Base"
       }
+    },
+    "clearFilters": "Clear filters",
+    "filtersLabel": "Filters",
+    "pill": {
+      "league": "League",
+      "patch": "Patch",
+      "date": "Date range",
+      "clear": "Clear {{filter}} filter",
+      "apply": "Apply",
+      "titleLeague": "Filter by league",
+      "titlePatch": "Filter by patch",
+      "titleDate": "Filter by date",
+      "searchPatches": "Search patches",
+      "latestPatch": "Latest patch",
+      "lastPatches": "Last {{count}} patches",
+      "allTime": "All time",
+      "custom": "Custom",
+      "customRange": "Custom date range",
+      "until": "Until {{date}}",
+      "lastDays": "Last {{count}} days",
+      "lastMonths": "Last {{count}} months"
     }
   },
   "plan": {
@@ -167,7 +194,8 @@
       "theirRole": "Their {{role}}",
       "noData": "No data",
       "runningLow": ", running low",
-      "note": "Mean comfort of each role's two best champions still open: after Fearless locks and the game's bans, taken when the role is picked. Red marks a role that has lost more than half its comfort since the next game."
+      "note": "Mean comfort of each role's two best champions still open: after Fearless locks and the game's bans, taken when the role is picked. Red marks a role that has lost more than half its comfort since the next game.",
+      "noteTitle": "About these figures"
     },
     "recs": {
       "title": "Recommended for game {{game}}",
@@ -177,26 +205,15 @@
       "take": "Take now",
       "save": "Save",
       "saveFrom": "{{name}} for game {{game}} or later",
-      "gainNote": "Gain is the change in the expected comfort difference, summed over the games still to come, against playing comfort-first; {{unit}} equals one role gaining {{points}} comfort points in one certain game."
+      "gainNote": "Gain is the change in the expected comfort difference, summed over the games still to come, against playing comfort-first; {{unit}} equals one role gaining {{points}} comfort points in one certain game.",
+      "gainNoteTitle": "How the gain is measured",
+      "moreReasons": "More reasons ({{n}})",
+      "fewerReasons": "Fewer reasons"
     },
     "reason": {
       "comfortOurs": "Our {{role}} comfort in game {{game}}: {{change}}",
       "comfortTheirs": "Their {{role}} comfort in game {{game}}: {{change}}",
       "exhausted": "Their {{role}}: {{used}} of their top-{{of}} champions are already used, banned or locked"
-    },
-    "brief": {
-      "section": "Prep brief",
-      "title": "Prep brief",
-      "copy": "Copy",
-      "copied": "Copied",
-      "write": "Write prep brief",
-      "writeAgain": "Write again",
-      "writing": "Writing from the numbers above…",
-      "refused": "No brief was shown: {{message}}.",
-      "credit": "Written by {{model}} in {{seconds}} s from the computed numbers only; every number in it appears among them.",
-      "copyBlocked": "Copying is blocked in this browser: select the text and copy it.",
-      "intro": "A short written summary of the scout and this plan, for sharing with the staff.",
-      "englishOnly": "The brief is written in English, because its number check reads English text."
     }
   },
   "dossier": {
@@ -228,7 +245,8 @@
     },
     "plan": {
       "section": "Series plan"
-    }
+    },
+    "needTeams": "Choose both teams to open the dossier."
   },
   "board": {
     "title": "Series board",
@@ -236,7 +254,10 @@
     "mode": "Mode",
     "live": "Live",
     "replay": "Replay",
+    "liveStatus": "Recording live · Game {{game}}",
+    "liveHint": "Record each ban and pick as it happens; the plan updates after every step.",
     "restart": "Restart series",
+    "restartInReplay": "A replay cannot be restarted; switch to Live first.",
     "openPlan": "Open the updated plan",
     "games": "Games",
     "game": "Game {{n}}",
@@ -345,7 +366,8 @@
       "bans": "Bans",
       "all": "All steps",
       "tuned": "Tuned on {{games}} earlier games.",
-      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly."
+      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly.",
+      "kind": "Kind"
     }
   },
   "empty": {
@@ -390,7 +412,8 @@
       "replay": "Replay",
       "replayLabel": "Replay {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "No series are available yet."
+      "empty": "No series are available yet.",
+      "actions": "Actions"
     }
   },
   "guide": {
