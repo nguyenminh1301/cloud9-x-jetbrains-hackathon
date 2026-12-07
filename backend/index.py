@@ -1,8 +1,8 @@
 """Vercel entrypoint: exposes the FastAPI `app`.
 
 The derived DuckDB file is never committed (GRID licence). On Vercel it is downloaded once per
-cold start from a private store into /tmp. Set PLANNER_DB_BASE_URL (and PLANNER_DB_TOKEN for a
-private store) in the project's environment variables.
+cold start from the project's private Blob store into /tmp, using BLOB_STORE_ID and
+BLOB_READ_WRITE_TOKEN; PLANNER_DB_BASE_URL and PLANNER_DB_TOKEN override them.
 """
 
 import os
@@ -39,17 +39,32 @@ def _download(base_url: str, name: str, token: str | None) -> None:
     partial.replace(target)
 
 
+def _blob_base_url() -> str | None:
+    """PLANNER_DB_BASE_URL, else the private Blob store URL derived from BLOB_STORE_ID."""
+    explicit = os.environ.get("PLANNER_DB_BASE_URL", "").strip()
+    if explicit:
+        return explicit
+    store_id = os.environ.get("BLOB_STORE_ID", "").strip()
+    if not store_id:
+        return None
+    return f"https://{store_id.removeprefix('store_').lower()}.private.blob.vercel-storage.com"
+
+
 def _database_path() -> Path:
     local = default_db_path()
     if local.is_file():
         return local
-    base_url = os.environ.get("PLANNER_DB_BASE_URL")
+    base_url = _blob_base_url()
     target = TARGET_DIR / FILES[0]
     if base_url and not target.is_file():
         TARGET_DIR.mkdir(parents=True, exist_ok=True)
-        token = os.environ.get("PLANNER_DB_TOKEN")
-        for name in FILES:
-            _download(base_url, name, token)
+        token = os.environ.get("PLANNER_DB_TOKEN", "").strip() or os.environ.get("BLOB_READ_WRITE_TOKEN")
+        try:
+            for name in FILES:
+                _download(base_url, name, token)
+        except (OSError, urllib.error.URLError) as error:
+            # Keep the app up: /api/health works and data routes answer 503 until the file is reachable.
+            print(f"planner: could not download the database: {error}", file=sys.stderr)
     return target if base_url else local
 
 
