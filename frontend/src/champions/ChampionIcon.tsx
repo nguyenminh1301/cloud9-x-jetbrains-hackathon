@@ -11,7 +11,10 @@ function initials(name: string): string {
   return letters.slice(0, 2).join('')
 }
 
-/** A champion's square icon from its English name, or its initials when the icon is unknown or the CDN is unreachable. */
+/**
+ * A champion's square icon from its English name, or its initials when the icon is unknown or the CDN is unreachable.
+ * Every use sits next to the champion's name in text, so the icon is hidden from assistive technology.
+ */
 export function ChampionIcon({ name, size = 28 }: { name: string; size?: number }) {
   const championName = useChampionName()
   const { data: index } = useQuery({
@@ -21,7 +24,7 @@ export function ChampionIcon({ name, size = 28 }: { name: string; size?: number 
   })
   const src = index?.get(normaliseName(name))
   return (
-    <Avatar src={src ?? null} alt={championName(name)} title={championName(name)} size={size} radius="sm" color="gray">
+    <Avatar src={src ?? null} alt="" aria-hidden="true" title={championName(name)} size={size} radius="sm" color="gray">
       {initials(name)}
     </Avatar>
   )
