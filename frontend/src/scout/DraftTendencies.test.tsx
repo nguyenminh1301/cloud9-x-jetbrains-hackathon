@@ -211,11 +211,7 @@ describe('DraftTendencies in the scout view', () => {
     renderWithProviders(<ScoutView />)
     await screen.findByRole('region', { name: 'Cloud9 Kia draft tendencies' })
     await user.click(screen.getByRole('button', { name: 'Filters' }))
-    const leagueInput = screen
-      .getAllByLabelText('Leagues')
-      .find((element) => element.tagName === 'INPUT' && element.getAttribute('type') !== 'hidden')
-    await user.click(leagueInput as HTMLElement)
-    await user.click(await screen.findByRole('option', { name: 'LEC' }))
+    await user.click(screen.getByRole('checkbox', { name: 'LEC' }))
     await waitFor(() =>
       expect(client.getTendencies).toHaveBeenCalledWith('c9', expect.objectContaining({ leagues: ['LEC'] })),
     )

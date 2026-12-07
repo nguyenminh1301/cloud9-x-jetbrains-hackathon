@@ -44,7 +44,8 @@
     },
     "clear": "Clear",
     "teamPicker": {
-      "nothingFound": "No team found"
+      "nothingFound": "No team found",
+      "otherLeague": "Other"
     }
   },
   "scout": {
@@ -58,6 +59,10 @@
     "allLeagues": "All leagues",
     "patches": "Patches",
     "allPatches": "All patches",
+    "noPatches": "No patch found",
+    "dataWindow": "Data window",
+    "resetWindow": "Reset",
+    "anyDate": "Any date",
     "since": "Since",
     "asOf": "As of",
     "role": "Role",

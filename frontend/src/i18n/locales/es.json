@@ -44,7 +44,8 @@
     },
     "clear": "Borrar",
     "teamPicker": {
-      "nothingFound": "No se encontró ningún equipo"
+      "nothingFound": "No se encontró ningún equipo",
+      "otherLeague": "Otros"
     }
   },
   "scout": {
@@ -58,6 +59,10 @@
     "allLeagues": "Todas las ligas",
     "patches": "Parches",
     "allPatches": "Todos los parches",
+    "noPatches": "No se encontró ningún parche",
+    "dataWindow": "Ventana de datos",
+    "resetWindow": "Restablecer",
+    "anyDate": "Cualquier fecha",
     "since": "Desde",
     "asOf": "Hasta",
     "role": "Rol",

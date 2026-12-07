@@ -38,26 +38,39 @@ export function TeamPicker({ teams, value, onChange, label, ariaLabel, placehold
   const selected = teams.find((team) => team.team_id === value) ?? null
   const shown = useMemo(() => teams.filter((team) => matches(team, query ?? '')), [teams, query])
 
-  const options = shown.map((team) => (
-    <Combobox.Option key={team.team_id} value={team.team_id} active={team.team_id === value} aria-label={team.league ? `${team.name} · ${team.league}` : team.name}>
-      <Group gap={8} wrap="nowrap">
-        <TeamAvatar name={team.name} league={team.league} size={20} decorative />
-        <Text fz="sm" truncate>
-          {team.name}
-        </Text>
-        {team.league && (
-          <Text fz="xs" c="dimmed" ml="auto">
-            {team.league}
-          </Text>
-        )}
-      </Group>
-    </Combobox.Option>
+  const groups = useMemo(() => {
+    const byLeague = new Map<string, TeamOut[]>()
+    for (const team of shown) byLeague.set(team.league ?? '', [...(byLeague.get(team.league ?? '') ?? []), team])
+    const named = [...byLeague.entries()].filter(([league]) => league !== '').sort(([a], [b]) => a.localeCompare(b))
+    const other = byLeague.get('')
+    return [...named.map(([league, list]) => ({ league, list })), ...(other ? [{ league: t('common.teamPicker.otherLeague'), list: other }] : [])].map(({ league, list }) => ({
+      league,
+      list: [...list].sort((a, b) => a.name.localeCompare(b.name)),
+    }))
+  }, [shown, t])
+
+  const options = groups.map(({ league, list }) => (
+    <Combobox.Group key={league} label={league}>
+      {list.map((team) => (
+        <Combobox.Option key={team.team_id} value={team.team_id} active={team.team_id === value} aria-label={team.league ? `${team.name} · ${team.league}` : team.name}>
+          <Group gap={8} wrap="nowrap">
+            <TeamAvatar name={team.name} league={team.league} size={20} decorative />
+            <Text fz="sm" truncate style={{ flex: 1, minWidth: 0 }} title={team.name}>
+              {team.name}
+            </Text>
+          </Group>
+        </Combobox.Option>
+      ))}
+    </Combobox.Group>
   ))
 
   return (
     <Combobox
       store={combobox}
       withinPortal={false}
+      width={320}
+      position="bottom-start"
+      middlewares={{ flip: true, shift: true }}
       onOptionSubmit={(id) => {
         onChange(id)
         combobox.closeDropdown()

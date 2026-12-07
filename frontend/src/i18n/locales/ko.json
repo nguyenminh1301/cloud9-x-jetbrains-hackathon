@@ -44,7 +44,8 @@
     },
     "clear": "지우기",
     "teamPicker": {
-      "nothingFound": "팀을 찾을 수 없습니다"
+      "nothingFound": "팀을 찾을 수 없습니다",
+      "otherLeague": "기타"
     }
   },
   "scout": {
@@ -58,6 +59,10 @@
     "allLeagues": "모든 리그",
     "patches": "패치",
     "allPatches": "모든 패치",
+    "noPatches": "패치를 찾을 수 없습니다",
+    "dataWindow": "데이터 범위",
+    "resetWindow": "초기화",
+    "anyDate": "모든 날짜",
     "since": "시작일",
     "asOf": "기준일",
     "role": "포지션",

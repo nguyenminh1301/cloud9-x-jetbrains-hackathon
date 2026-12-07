@@ -44,7 +44,8 @@
     },
     "clear": "Limpar",
     "teamPicker": {
-      "nothingFound": "Nenhum time encontrado"
+      "nothingFound": "Nenhum time encontrado",
+      "otherLeague": "Outros"
     }
   },
   "scout": {
@@ -58,6 +59,10 @@
     "allLeagues": "Todas as ligas",
     "patches": "Patches",
     "allPatches": "Todos os patches",
+    "noPatches": "Nenhum patch encontrado",
+    "dataWindow": "Janela de dados",
+    "resetWindow": "Limpar",
+    "anyDate": "Qualquer data",
     "since": "Desde",
     "asOf": "Até",
     "role": "Rota",

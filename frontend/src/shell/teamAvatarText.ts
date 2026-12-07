@@ -1,10 +1,12 @@
 import { tokens } from '../theme'
 
-/** Two to three letters that stand for a team: "T1", "FX" for FearX, "CK" for Cloud9 Kia, "BF" for BNK FearX. */
+/** Two to three letters that stand for a team: "T1", "FX" for FearX, "CK" for Cloud9 Kia, "BF" for BNK FearX, "100" for 100 Thieves. */
 export function monogram(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return '?'
   const letters = (word: string) => Array.from(word)
+  // A name that opens with a number, such as "100 Thieves", is known by that number.
+  if (/^\d+$/.test(words[0]) && words.length > 1) return words[0]
   if (words.length > 1) return words.slice(0, 3).map((w) => letters(w)[0]).join('').toUpperCase()
   const [word] = words
   // A short tag such as "T1" or "G2" already is the monogram; longer one-word names use their capitals and digits.
