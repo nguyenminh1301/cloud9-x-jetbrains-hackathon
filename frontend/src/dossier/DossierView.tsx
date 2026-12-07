@@ -20,6 +20,7 @@ import { ErrorHint } from '../scout/TeamColumn'
 import { useSeries } from '../series/SeriesContext'
 import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
+import { TeamAvatar } from '../shell/TeamAvatar'
 import { focusNextPageHeading } from '../shell/arrival'
 import { getDossierOrigin, useRoute } from '../shell/router'
 import { tokens } from '../theme'
@@ -219,6 +220,7 @@ export function DossierView() {
         <PageHeader
           title={t('dossier.title', { opponent: theirTeam.name })}
           subtitle={t('dossier.versus', { ours: ourTeam.name })}
+          leading={<TeamAvatar name={theirTeam.name} league={theirTeam.league} size={28} ring={tokens.theirs} decorative />}
           parent={{ label: t(`nav.${origin}`), backLabel: t('nav.backTo', { page: t(`nav.${origin}`) }), onBack: () => {
               focusNextPageHeading()
               setPage(origin)

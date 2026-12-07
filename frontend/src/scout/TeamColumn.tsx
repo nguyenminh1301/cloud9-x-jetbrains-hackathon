@@ -5,6 +5,7 @@ import { useBans, useEarlyGame, useMacro, usePool, useTendencies } from '../api/
 import type { Role, ScoutFilters, TeamOut } from '../api/types'
 import { useChampionName } from '../champions/localNames'
 import { formatPercent } from '../i18n/format'
+import { TeamAvatar } from '../shell/TeamAvatar'
 import { tokens } from '../theme'
 import { DraftTendencies, DraftTendenciesLoading } from './DraftTendencies'
 import { EarlyGame, EarlyGameLoading } from './EarlyGame'
@@ -51,7 +52,7 @@ export function TeamColumn({ team, filters, roles, color }: TeamColumnProps) {
   return (
     <Box style={{ border: `1px solid ${tokens.border}`, borderRadius: 6, overflow: 'hidden', alignSelf: 'start' }}>
       <Group gap={8} px={16} py={12} bg={tokens.boxHeader} style={{ borderBottom: `1px solid ${tokens.border}` }}>
-        <Box aria-hidden w={10} h={10} style={{ borderRadius: 2, background: color }} />
+        <TeamAvatar name={team.name} league={team.league} ring={color} decorative />
         <Title order={2} fz={16} lh="24px">
           {team.name}
         </Title>

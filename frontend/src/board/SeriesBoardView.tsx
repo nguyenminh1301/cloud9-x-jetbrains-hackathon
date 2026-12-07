@@ -11,6 +11,7 @@ import { currentGame, DRAFT_LENGTH, hasRecording, isDecided, score, seriesReques
 import { useSeries } from '../series/SeriesContext'
 import { EmptyTeams } from '../shell/EmptyTeams'
 import { PageHeader } from '../shell/PageHeader'
+import { TeamAvatar } from '../shell/TeamAvatar'
 import { tokens } from '../theme'
 import { ChampionSearch } from './ChampionSearch'
 import { DraftColumns } from './DraftColumns'
@@ -87,6 +88,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
   const plan = usePlan(planRequest)
 
   const name = (teamId: string) => teams.data?.find((t) => t.team_id === teamId)?.name ?? teamId
+  const league = (teamId: string) => teams.data?.find((t) => t.team_id === teamId)?.league ?? null
   const names = useMemo(() => new Map((champions.data ?? []).map((c) => [c.champion_id, c.name])), [champions.data])
 
   // With no search box on screen (draft complete or series over), B/R record the winner and Backspace undoes.
@@ -196,9 +198,13 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
           )
         })}
         </Box>
-        <Text ml="auto" fz="sm" c="dimmed" style={{ alignSelf: 'center' }}>
-          {t('board.score', { ours: name(ours), oursWins: wins.get(ours) ?? 0, theirsWins: wins.get(opponent) ?? 0, theirs: name(opponent) })}
-        </Text>
+        <Group ml="auto" gap={8} wrap="nowrap" style={{ alignSelf: 'center' }}>
+          <TeamAvatar name={name(ours)} league={league(ours)} size={20} ring={tokens.ours} decorative />
+          <Text fz="sm" c="dimmed">
+            {t('board.score', { ours: name(ours), oursWins: wins.get(ours) ?? 0, theirsWins: wins.get(opponent) ?? 0, theirs: name(opponent) })}
+          </Text>
+          <TeamAvatar name={name(opponent)} league={league(opponent)} size={20} ring={tokens.theirs} decorative />
+        </Group>
       </Box>
 
       {teams.isError || champions.isError || next.isError ? <ErrorHint error={teams.error ?? champions.error ?? next.error} /> : null}

@@ -7,6 +7,8 @@ First public version, not yet tagged. In short: a local web app and API that pla
 ### Added
 
 - The sidebar of the web app shows the horizontal Fearless logo for dark backgrounds in place of the placeholder grid icon and the plain-text name; its alt text is the app name.
+- Scout's team pickers show a circular monogram avatar and search by team name or league; typed text only filters, and leaving the field or pressing Escape shows the chosen team again (`frontend/src/shell/TeamPicker.tsx`). The same avatars mark teams in the Scout columns, the Plan series box, the board score line, the Start page's recent series and the dossier header, and the board's replay team filter uses the picker.
+- Scout's filters sit in one row: our team, the opponent, a Filters button with a count of active filters, and the role switch. The button opens a popover with leagues, patches and localized "Since" and "As of" date pickers (`@mantine/dates`), and active filters appear below as removable chips with a "Reset filters" link.
 - The opponent dossier shows a breadcrumb with a back button above its title that returns to Scout or Plan, whichever opened it (Scout when opened from an address), and the printed dossier hides it (`frontend/src/shell/PageHeader.tsx`).
 - `CODE_OF_CONDUCT.md`, bug and feature issue templates, and a Dependabot configuration for pip, npm and GitHub Actions.
 - Lint steps in CI: `ruff` for the backend (configured in `backend/pyproject.toml`) and `oxlint` for the frontend.

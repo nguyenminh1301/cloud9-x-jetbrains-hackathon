@@ -40,6 +40,10 @@
       "unreachable": "A API não está acessível. Inicie-a com `uv run planner serve` em backend/.",
       "databaseMissing": "O banco de dados não existe. Rode `uv run planner setup` em backend/.",
       "status": "A API respondeu {{status}}: {{message}}"
+    },
+    "clear": "Limpar",
+    "teamPicker": {
+      "nothingFound": "Nenhum time encontrado"
     }
   },
   "scout": {
@@ -131,6 +135,17 @@
         "jungle": "Selva e rio",
         "base": "Base"
       }
+    },
+    "filters": "Filtros",
+    "activeFilters": "{{count}} filtros ativos",
+    "activeFiltersLabel": "Filtros ativos",
+    "resetFilters": "Limpar filtros",
+    "removeFilter": "Remover filtro {{filter}}",
+    "chip": {
+      "patch": "Patch {{patch}}",
+      "patches": "Patch {{patch}} +{{more}}",
+      "since": "Desde {{date}}",
+      "asOf": "Até {{date}}"
     }
   },
   "plan": {

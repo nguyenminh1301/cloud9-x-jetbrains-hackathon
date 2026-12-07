@@ -40,6 +40,10 @@
       "unreachable": "The API is not reachable. Start it with `uv run planner serve` in backend/.",
       "databaseMissing": "The database is missing. Run `uv run planner setup` in backend/.",
       "status": "The API answered {{status}}: {{message}}"
+    },
+    "clear": "Clear",
+    "teamPicker": {
+      "nothingFound": "No team found"
     }
   },
   "scout": {
@@ -131,6 +135,17 @@
         "jungle": "Jungle and river",
         "base": "Base"
       }
+    },
+    "filters": "Filters",
+    "activeFilters": "{{count}} active filters",
+    "activeFiltersLabel": "Active filters",
+    "resetFilters": "Reset filters",
+    "removeFilter": "Remove filter {{filter}}",
+    "chip": {
+      "patch": "Patch {{patch}}",
+      "patches": "Patch {{patch}} +{{more}}",
+      "since": "Since {{date}}",
+      "asOf": "As of {{date}}"
     }
   },
   "plan": {

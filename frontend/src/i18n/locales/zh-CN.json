@@ -40,6 +40,10 @@
       "unreachable": "无法连接 API。请在 backend/ 中运行 `uv run planner serve` 启动它。",
       "databaseMissing": "数据库不存在。请在 backend/ 中运行 `uv run planner setup`。",
       "status": "API 返回 {{status}}：{{message}}"
+    },
+    "clear": "清除",
+    "teamPicker": {
+      "nothingFound": "未找到队伍"
     }
   },
   "scout": {
@@ -127,6 +131,17 @@
         "jungle": "野区和河道",
         "base": "基地"
       }
+    },
+    "filters": "筛选",
+    "activeFilters": "已启用 {{count}} 个筛选条件",
+    "activeFiltersLabel": "已启用的筛选条件",
+    "resetFilters": "重置筛选",
+    "removeFilter": "移除筛选条件 {{filter}}",
+    "chip": {
+      "patch": "版本 {{patch}}",
+      "patches": "版本 {{patch}} +{{more}}",
+      "since": "自 {{date}} 起",
+      "asOf": "截止 {{date}}"
     }
   },
   "plan": {

@@ -40,6 +40,10 @@
       "unreachable": "Không kết nối được API. Hãy khởi động bằng `uv run planner serve` trong backend/.",
       "databaseMissing": "Thiếu cơ sở dữ liệu. Hãy chạy `uv run planner setup` trong backend/.",
       "status": "API trả về {{status}}: {{message}}"
+    },
+    "clear": "Xóa",
+    "teamPicker": {
+      "nothingFound": "Không tìm thấy đội nào"
     }
   },
   "scout": {
@@ -127,6 +131,17 @@
         "jungle": "Jungle và sông",
         "base": "Căn cứ"
       }
+    },
+    "filters": "Bộ lọc",
+    "activeFilters": "{{count}} bộ lọc đang bật",
+    "activeFiltersLabel": "Bộ lọc đang bật",
+    "resetFilters": "Đặt lại bộ lọc",
+    "removeFilter": "Bỏ bộ lọc {{filter}}",
+    "chip": {
+      "patch": "Bản {{patch}}",
+      "patches": "Bản {{patch}} +{{more}}",
+      "since": "Từ {{date}}",
+      "asOf": "Ngày mốc {{date}}"
     }
   },
   "plan": {
