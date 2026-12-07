@@ -1,5 +1,6 @@
 import { createTheme, type MantineColorsTuple } from '@mantine/core'
 
+// Filled buttons use blue shade 7 on dark so white labels keep a contrast of 4.5:1 or more.
 // Colours follow the fitcher design system's dark theme (Primer-style neutrals, data-1 and data-3 for the teams).
 export const tokens = {
   canvas: '#0a0a0a',
@@ -32,8 +33,8 @@ const blue: MantineColorsTuple = [
 export const theme = createTheme({
   colors: { dark, blue },
   primaryColor: 'blue',
-  primaryShade: { light: 6, dark: 4 },
-  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif',
+  primaryShade: { light: 6, dark: 7 },
+  fontFamily: '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif',
   fontFamilyMonospace: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
   defaultRadius: 'sm',
   radius: { xs: '3px', sm: '6px', md: '6px', lg: '12px', xl: '24px' },

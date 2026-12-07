@@ -2,8 +2,8 @@ import re
 
 import duckdb
 import pytest
-
 from conftest import GAMES
+
 from planner.cli import main
 from planner.ingest import build
 from planner.ingest.build import build_database
@@ -94,8 +94,18 @@ def _kill_data_dir(tmp_path, *, recorded_kills: int = 0, box_score_kills: int | 
     box_score_kills, session_valid)`` tuples.
     """
     from feedfactory import (
-        box_score, clock_started, draft, envelope, feed_ended, feed_started, final_state, game_state,
-        player_kill, started_game, write_feed, write_meta,
+        box_score,
+        clock_started,
+        draft,
+        envelope,
+        feed_ended,
+        feed_started,
+        final_state,
+        game_state,
+        player_kill,
+        started_game,
+        write_feed,
+        write_meta,
     )
 
     champions = [f"c{i}" for i in range(1, 21)]

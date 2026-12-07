@@ -75,7 +75,6 @@ Update both copies in the same change; do not maintain divergent policies.
   - the README's tools section;
   - the spec's JetBrains tool plan (§9);
   - the dated log in `.workspace/reports/docs/ai-workflow/` (private);
-  - `AI_SHOWCASE.md`;
   - the committed `.idea/`, `.junie/` and `.air/` folders.
   These files may name JetBrains IDEs, JetBrains Air, Junie and other agents and say what each did. Nowhere else.
 - The product's optional LLM features (spec F-10, F-11) are architecture, not attribution, and stay documented.

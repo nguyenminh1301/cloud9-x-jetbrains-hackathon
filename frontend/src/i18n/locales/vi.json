@@ -12,7 +12,8 @@
     "dataNote": "Dữ liệu: dữ liệu trận đấu GRID từ bản sao của bạn",
     "language": "Ngôn ngữ",
     "riotNotice": "Fearless Series Planner được tạo theo chính sách \"Legal Jibber Jabber\" của Riot Games, sử dụng tài sản thuộc sở hữu của Riot Games. Riot Games không bảo trợ hay tài trợ cho dự án này.",
-    "start": "Bắt đầu"
+    "start": "Bắt đầu",
+    "skipToContent": "Bỏ qua đến nội dung chính"
   },
   "common": {
     "champion": "Tướng",
@@ -179,20 +180,6 @@
       "comfortOurs": "Độ thuần thục {{role}} của ta ở ván {{game}}: {{change}}",
       "comfortTheirs": "Độ thuần thục {{role}} của đối thủ ở ván {{game}}: {{change}}",
       "exhausted": "Đối thủ ({{role}}): {{used}} trong top-{{of}} tướng của họ đã được dùng, bị cấm hoặc bị khóa"
-    },
-    "brief": {
-      "section": "Bản tóm tắt chuẩn bị",
-      "title": "Bản tóm tắt chuẩn bị",
-      "copy": "Sao chép",
-      "copied": "Đã sao chép",
-      "write": "Viết bản tóm tắt",
-      "writeAgain": "Viết lại",
-      "writing": "Đang viết từ các con số ở trên…",
-      "refused": "Không hiển thị bản tóm tắt: {{message}}.",
-      "credit": "Do {{model}} viết trong {{seconds}} giây chỉ từ các con số đã tính; mọi con số trong đó đều nằm trong số đó.",
-      "copyBlocked": "Trình duyệt này chặn sao chép: hãy bôi đen văn bản rồi sao chép.",
-      "intro": "Bản tóm tắt ngắn về phần scout và kế hoạch này, để chia sẻ với ban huấn luyện.",
-      "englishOnly": "Bản tóm tắt được viết bằng tiếng Anh, vì bước kiểm tra số liệu đọc văn bản tiếng Anh."
     }
   },
   "dossier": {
@@ -224,7 +211,8 @@
     },
     "plan": {
       "section": "Kế hoạch series"
-    }
+    },
+    "needTeams": "Hãy chọn cả hai đội để mở hồ sơ."
   },
   "board": {
     "title": "Bảng series",
@@ -341,7 +329,8 @@
       "bans": "Cấm",
       "all": "Tất cả các bước",
       "tuned": "Tinh chỉnh trên {{games}} ván trước đó.",
-      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác."
+      "skipped": "{{games}} ván đã bị bỏ qua vì thứ tự cấm chọn không được ghi lại chính xác.",
+      "kind": "Loại"
     }
   },
   "empty": {
@@ -386,7 +375,8 @@
       "replay": "Xem lại",
       "replayLabel": "Xem lại {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Chưa có series nào."
+      "empty": "Chưa có series nào.",
+      "actions": "Thao tác"
     }
   },
   "guide": {

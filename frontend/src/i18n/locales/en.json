@@ -12,7 +12,8 @@
     "dataNote": "Data: GRID match data from your own clone",
     "language": "Language",
     "riotNotice": "Fearless Series Planner was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
-    "start": "Start"
+    "start": "Start",
+    "skipToContent": "Skip to the main content"
   },
   "common": {
     "champion": "Champion",
@@ -183,20 +184,6 @@
       "comfortOurs": "Our {{role}} comfort in game {{game}}: {{change}}",
       "comfortTheirs": "Their {{role}} comfort in game {{game}}: {{change}}",
       "exhausted": "Their {{role}}: {{used}} of their top-{{of}} champions are already used, banned or locked"
-    },
-    "brief": {
-      "section": "Prep brief",
-      "title": "Prep brief",
-      "copy": "Copy",
-      "copied": "Copied",
-      "write": "Write prep brief",
-      "writeAgain": "Write again",
-      "writing": "Writing from the numbers above…",
-      "refused": "No brief was shown: {{message}}.",
-      "credit": "Written by {{model}} in {{seconds}} s from the computed numbers only; every number in it appears among them.",
-      "copyBlocked": "Copying is blocked in this browser: select the text and copy it.",
-      "intro": "A short written summary of the scout and this plan, for sharing with the staff.",
-      "englishOnly": "The brief is written in English, because its number check reads English text."
     }
   },
   "dossier": {
@@ -228,7 +215,8 @@
     },
     "plan": {
       "section": "Series plan"
-    }
+    },
+    "needTeams": "Choose both teams to open the dossier."
   },
   "board": {
     "title": "Series board",
@@ -345,7 +333,8 @@
       "bans": "Bans",
       "all": "All steps",
       "tuned": "Tuned on {{games}} earlier games.",
-      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly."
+      "skipped": "{{games}} games were skipped because their draft order was not recorded correctly.",
+      "kind": "Kind"
     }
   },
   "empty": {
@@ -390,7 +379,8 @@
       "replay": "Replay",
       "replayLabel": "Replay {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "No series are available yet."
+      "empty": "No series are available yet.",
+      "actions": "Actions"
     }
   },
   "guide": {

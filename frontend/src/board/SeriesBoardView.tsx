@@ -178,7 +178,8 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
           onDone={guide.finishTour}
         />
       )}
-      <Box component="ol" aria-label={t('board.games')} data-tour="locks" m={0} p={0} style={{ listStyle: 'none', display: 'flex', gap: 4, borderBottom: `1px solid ${tokens.border}` }}>
+      <Box data-tour="locks" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, borderBottom: `1px solid ${tokens.border}` }}>
+        <Box component="ol" aria-label={t('board.games')} m={0} p={0} style={{ listStyle: 'none', display: 'flex', flexWrap: 'wrap', gap: 4 }}>
         {Array.from({ length: bestOf }, (_, i) => {
           const played = board.games[i]
           const note = played?.winner ? t('board.wonBy', { team: name(played.winner) }) : played ? t('board.liveGame') : ''
@@ -194,6 +195,7 @@ export function SeriesBoardView({ onOpenPlan }: { onOpenPlan: () => void }) {
             </Box>
           )
         })}
+        </Box>
         <Text ml="auto" fz="sm" c="dimmed" style={{ alignSelf: 'center' }}>
           {t('board.score', { ours: name(ours), oursWins: wins.get(ours) ?? 0, theirsWins: wins.get(opponent) ?? 0, theirs: name(opponent) })}
         </Text>

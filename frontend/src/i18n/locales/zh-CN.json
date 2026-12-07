@@ -12,7 +12,8 @@
     "dataNote": "数据：你本地克隆的 GRID 比赛数据",
     "language": "语言",
     "riotNotice": "Fearless Series Planner 依据 Riot Games 的“Legal Jibber Jabber”政策制作，使用了 Riot Games 拥有的素材。Riot Games 不认可也不赞助本项目。",
-    "start": "开始"
+    "start": "开始",
+    "skipToContent": "跳到主要内容"
   },
   "common": {
     "champion": "英雄",
@@ -179,20 +180,6 @@
       "comfortOurs": "第 {{game}} 局我方{{role}}熟练度：{{change}}",
       "comfortTheirs": "第 {{game}} 局对方{{role}}熟练度：{{change}}",
       "exhausted": "对方{{role}}：其前 {{of}} 名英雄中已有 {{used}} 个被使用、禁用或锁定"
-    },
-    "brief": {
-      "section": "赛前简报",
-      "title": "赛前简报",
-      "copy": "复制",
-      "copied": "已复制",
-      "write": "生成赛前简报",
-      "writeAgain": "重新生成",
-      "writing": "正在根据以上数据撰写…",
-      "refused": "未显示简报：{{message}}。",
-      "credit": "由 {{model}} 仅根据计算出的数据在 {{seconds}} 秒内写成；其中每个数字都出自这些数据。",
-      "copyBlocked": "此浏览器禁止复制：请选中文字后手动复制。",
-      "intro": "对侦察和本次规划的简短书面总结，便于分享给教练组。",
-      "englishOnly": "简报以英文撰写，因为其数字校验读取的是英文文本。"
     }
   },
   "dossier": {
@@ -224,7 +211,8 @@
     },
     "plan": {
       "section": "系列赛规划"
-    }
+    },
+    "needTeams": "请先选择两支队伍再打开档案。"
   },
   "board": {
     "title": "系列赛面板",
@@ -341,7 +329,8 @@
       "bans": "禁用",
       "all": "全部步骤",
       "tuned": "基于此前的 {{games}} 局比赛调参。",
-      "skipped": "有 {{games}} 局因BP顺序记录不正确而被跳过。"
+      "skipped": "有 {{games}} 局因BP顺序记录不正确而被跳过。",
+      "kind": "类型"
     }
   },
   "empty": {
@@ -386,7 +375,8 @@
       "replay": "回放",
       "replayLabel": "回放 {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "暂时没有可用的系列赛。"
+      "empty": "暂时没有可用的系列赛。",
+      "actions": "操作"
     }
   },
   "guide": {

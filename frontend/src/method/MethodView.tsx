@@ -92,7 +92,7 @@ export function MethodView() {
                 <Table aria-label={t('method.result.table')} style={{ '--table-border-color': tokens.borderMuted }}>
                   <Table.Thead bg={tokens.boxHeader}>
                     <Table.Tr c="dimmed" fz="xs">
-                      <Table.Th />
+                      <Table.Th fw={500}>{t('method.result.kind')}</Table.Th>
                       <Table.Th fw={500} ta="right">{t('method.result.steps')}</Table.Th>
                       <Table.Th fw={500} ta="right">{t('method.result.modelTop1Column', { n: 1 })}</Table.Th>
                       <Table.Th fw={500} ta="right">{t('method.result.modelTop5Column', { n: 5 })}</Table.Th>

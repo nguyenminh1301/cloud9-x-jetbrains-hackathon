@@ -1,5 +1,5 @@
 import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTeams } from './api/hooks'
 import { Checklist } from './guide/Checklist'
@@ -7,7 +7,6 @@ import { GuideProvider } from './guide/GuideContext'
 import { SeriesBoardView } from './board/SeriesBoardView'
 import { DossierView } from './dossier/DossierView'
 import { MethodView } from './method/MethodView'
-import { BriefProvider } from './plan/BriefContext'
 import { PlanView } from './plan/PlanView'
 import { ScoutFiltersProvider } from './scout/ScoutFiltersContext'
 import { ScoutView } from './scout/ScoutView'
@@ -53,85 +52,99 @@ export default function App() {
   const { t } = useTranslation()
   const [page, setPage] = useRoute()
   const [saved] = useState(readPersistedSeries)
+  const mainRef = useRef<HTMLElement>(null)
+  // Each page names the browser tab and the history entry; the dossier names itself once its teams are known.
+  useEffect(() => {
+    const names: Record<Page, string> = {
+      start: t('nav.start'),
+      scout: t('nav.scout'),
+      plan: t('nav.plan'),
+      board: t('nav.board'),
+      method: t('nav.method'),
+      dossier: t('dossier.open'),
+    }
+    document.title = `${names[page]} · ${t('nav.appName')}`
+  }, [page, t])
   return (
     <SeriesProvider initial={saved}>
       <ScoutFiltersProvider>
-        <BriefProvider>
-          <GuideProvider>
-            <DropUnknownTeams />
-            <NarrowBanner />
-            <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
-              <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {/* The horizontal Fearless logo for dark backgrounds (docs/brand/); 40 px is its minimum height. */}
-                  <img src="/fearless-horizontal-dark.svg" alt={t('nav.appName')} height={40} style={{ display: 'block' }} />
-                </UnstyledButton>
-                <Checklist />
-                <Stack component="nav" aria-label={t('nav.main')} gap="md">
-                  {NAV.map((section) => (
-                    <div key={section.group}>
-                      {section.group && (
-                        <Text c="dimmed" fz="xs" lh="xs" px={8} pb={4}>
-                          {t(section.group)}
-                        </Text>
-                      )}
-                      {section.items.map((item) => (
-                        <NavLink
-                          key={item.page}
-                          component="button"
-                          label={t(item.label)}
-                          leftSection={item.icon}
-                          active={page === item.page}
-                          aria-current={page === item.page ? 'page' : undefined}
-                          onClick={() => setPage(item.page)}
-                          variant="subtle"
-                          color="gray"
-                          h={32}
-                          px={8}
-                          style={{ borderRadius: 6, fontWeight: page === item.page ? 600 : 400 }}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </Stack>
-                <Box mt="auto">
-                  <LanguageMenu />
-                  <Text c="dimmed" fz="xs" lh="xs" px={8} mt={8}>
-                    {t('nav.dataNote')}
-                  </Text>
-                </Box>
-              </Box>
-              <Box component="main" style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
-                <Paper
-                  withBorder
-                  radius="lg"
-                  bg={tokens.panel}
-                  px={32}
-                  py={24}
-                  mih="calc(100vh - 16px)"
-                  style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
-                >
-                  {page === 'start' ? (
-                    <StartView />
-                  ) : page === 'scout' ? (
-                    <ScoutView />
-                  ) : page === 'plan' ? (
-                    <PlanView />
-                  ) : page === 'board' ? (
-                    <SeriesBoardView onOpenPlan={() => setPage('plan')} />
-                  ) : page === 'dossier' ? (
-                    <DossierView />
-                  ) : (
-                    <MethodView />
-                  )}
-                  <Text c="dimmed" fz="xs" lh="xs" mt="auto">
-                    {t('nav.riotNotice')}
-                  </Text>
-                </Paper>
+        <GuideProvider>
+          <DropUnknownTeams />
+          <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>
+            {t('nav.skipToContent')}
+          </button>
+          <NarrowBanner />
+          <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
+            <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <UnstyledButton onClick={() => setPage('scout')} px={8} py={6} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {/* The horizontal Fearless logo for dark backgrounds (docs/brand/); 40 px is its minimum height. */}
+                <img src="/fearless-horizontal-dark.svg" alt={t('nav.appName')} height={40} style={{ display: 'block' }} />
+              </UnstyledButton>
+              <Checklist />
+              <Stack component="nav" aria-label={t('nav.main')} gap="md">
+                {NAV.map((section) => (
+                  <div key={section.group}>
+                    {section.group && (
+                      <Text c="dimmed" fz="xs" lh="xs" px={8} pb={4}>
+                        {t(section.group)}
+                      </Text>
+                    )}
+                    {section.items.map((item) => (
+                      <NavLink
+                        key={item.page}
+                        component="button"
+                        label={t(item.label)}
+                        leftSection={item.icon}
+                        active={page === item.page}
+                        aria-current={page === item.page ? 'page' : undefined}
+                        onClick={() => setPage(item.page)}
+                        variant="subtle"
+                        color="gray"
+                        h={32}
+                        px={8}
+                        style={{ borderRadius: 6, fontWeight: page === item.page ? 600 : 400 }}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </Stack>
+              <Box mt="auto">
+                <LanguageMenu />
+                <Text c="dimmed" fz="xs" lh="xs" px={8} mt={8}>
+                  {t('nav.dataNote')}
+                </Text>
               </Box>
             </Box>
-          </GuideProvider>
-        </BriefProvider>
+            <Box component="main" id="main" tabIndex={-1} ref={mainRef} style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
+              <Paper
+                withBorder
+                radius="lg"
+                bg={tokens.panel}
+                px={32}
+                py={24}
+                mih="calc(100vh - 16px)"
+                style={{ display: 'flex', flexDirection: 'column', gap: 24, borderColor: tokens.border }}
+              >
+                {page === 'start' ? (
+                  <StartView />
+                ) : page === 'scout' ? (
+                  <ScoutView />
+                ) : page === 'plan' ? (
+                  <PlanView />
+                ) : page === 'board' ? (
+                  <SeriesBoardView onOpenPlan={() => setPage('plan')} />
+                ) : page === 'dossier' ? (
+                  <DossierView />
+                ) : (
+                  <MethodView />
+                )}
+                <Text c="dimmed" fz="xs" lh="xs" mt="auto">
+                  {t('nav.riotNotice')}
+                </Text>
+              </Paper>
+            </Box>
+          </Box>
+        </GuideProvider>
       </ScoutFiltersProvider>
     </SeriesProvider>
   )

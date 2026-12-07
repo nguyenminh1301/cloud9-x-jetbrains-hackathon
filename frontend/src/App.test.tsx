@@ -75,3 +75,29 @@ test('a coach sees the setup checklist above the navigation and a player does no
   renderShell(<App />)
   expect(screen.queryByText('Get set up')).not.toBeInTheDocument()
 })
+
+test('each page names the browser tab', async () => {
+  const user = userEvent.setup()
+  window.location.hash = '#/scout'
+  renderShell(<App />)
+  expect(document.title).toBe('Scout · Fearless Series Planner')
+  vi.spyOn(client, 'getEvaluation').mockResolvedValue(null)
+  await user.click(screen.getByRole('button', { name: 'Method' }))
+  expect(document.title).toBe('Method · Fearless Series Planner')
+})
+
+test('the skip link moves focus to the main content', async () => {
+  const user = userEvent.setup()
+  window.location.hash = '#/scout'
+  renderShell(<App />)
+  await user.click(screen.getByRole('button', { name: 'Skip to the main content' }))
+  expect(screen.getByRole('main')).toHaveFocus()
+})
+
+test('Plan explains a missing database instead of asking for teams that cannot be chosen', async () => {
+  vi.mocked(client.getTeams).mockRejectedValue(new client.ApiError(503, 'database not found'))
+  window.location.hash = '#/plan'
+  renderShell(<App />)
+  expect(await screen.findByRole('alert')).toHaveTextContent(/planner setup/)
+  expect(screen.queryByText('Choose both teams first')).toBeNull()
+})

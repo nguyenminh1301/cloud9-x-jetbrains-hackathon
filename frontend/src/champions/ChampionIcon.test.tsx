@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../test/render'
 import { ChampionIcon } from './ChampionIcon'
 import * as ddragon from './ddragon'
@@ -11,9 +11,12 @@ test('icon falls back to initials when cdn fails', async () => {
   expect(await screen.findByText('KS')).toBeInTheDocument()
 })
 
-test('icon shows the data dragon image when the champion is known', async () => {
+test('icon shows the data dragon image and stays out of the accessibility tree because the name sits beside it', async () => {
   vi.spyOn(ddragon, 'loadChampionIndex').mockResolvedValue(new Map([['ahri', 'https://example.test/Ahri.png']]))
-  renderWithProviders(<ChampionIcon name="Ahri" />)
-  const image = await screen.findByRole('img', { name: 'Ahri' })
+  const { container } = renderWithProviders(<ChampionIcon name="Ahri" />)
+  await waitFor(() => expect(container.querySelector('img')).not.toBeNull())
+  const image = container.querySelector('img')!
   expect(image).toHaveAttribute('src', 'https://example.test/Ahri.png')
+  expect(image).toHaveAttribute('alt', '')
+  expect(screen.queryByRole('img', { name: 'Ahri' })).toBeNull()
 })

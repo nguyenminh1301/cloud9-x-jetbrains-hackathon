@@ -12,7 +12,8 @@
     "dataNote": "Dados: dados de partidas da GRID do seu próprio clone",
     "language": "Idioma",
     "riotNotice": "Fearless Series Planner foi criado sob a política \"Legal Jibber Jabber\" da Riot Games, usando recursos de propriedade da Riot Games. A Riot Games não endossa nem patrocina este projeto.",
-    "start": "Início"
+    "start": "Início",
+    "skipToContent": "Ir para o conteúdo principal"
   },
   "common": {
     "champion": "Campeão",
@@ -183,20 +184,6 @@
       "comfortOurs": "Conforto do nosso {{role}} no jogo {{game}}: {{change}}",
       "comfortTheirs": "Conforto do {{role}} deles no jogo {{game}}: {{change}}",
       "exhausted": "O {{role}} deles: {{used}} dos seus top-{{of}} campeões já foram usados, banidos ou bloqueados"
-    },
-    "brief": {
-      "section": "Resumo de preparação",
-      "title": "Resumo de preparação",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "write": "Escrever resumo",
-      "writeAgain": "Escrever de novo",
-      "writing": "Escrevendo a partir dos números acima…",
-      "refused": "Nenhum resumo foi exibido: {{message}}.",
-      "credit": "Escrito por {{model}} em {{seconds}} s apenas com os números calculados; todo número nele aparece entre eles.",
-      "copyBlocked": "Este navegador bloqueia a cópia: selecione o texto e copie.",
-      "intro": "Um breve resumo escrito do scout e deste plano, para compartilhar com a comissão técnica.",
-      "englishOnly": "O resumo é escrito em inglês, porque a verificação dos números lê texto em inglês."
     }
   },
   "dossier": {
@@ -228,7 +215,8 @@
     },
     "plan": {
       "section": "Plano da série"
-    }
+    },
+    "needTeams": "Escolha os dois times para abrir o dossiê."
   },
   "board": {
     "title": "Painel da série",
@@ -345,7 +333,8 @@
       "bans": "Bans",
       "all": "Todas as etapas",
       "tuned": "Jogos anteriores usados no ajuste: {{games}}.",
-      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}."
+      "skipped": "Jogos ignorados porque a ordem do draft não foi registrada corretamente: {{games}}.",
+      "kind": "Tipo"
     }
   },
   "empty": {
@@ -390,7 +379,8 @@
       "replay": "Replay",
       "replayLabel": "Replay de {{blue}} vs {{orange}}",
       "scoreValue": "{{a}}–{{b}}",
-      "empty": "Ainda não há séries disponíveis."
+      "empty": "Ainda não há séries disponíveis.",
+      "actions": "Ações"
     }
   },
   "guide": {
