@@ -1,5 +1,5 @@
 import { Box, NavLink, Paper, Stack, Text, UnstyledButton } from '@mantine/core'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTeams } from './api/hooks'
 import { Checklist } from './guide/Checklist'
@@ -53,12 +53,28 @@ export default function App() {
   const { t } = useTranslation()
   const [page, setPage] = useRoute()
   const [saved] = useState(readPersistedSeries)
+  const mainRef = useRef<HTMLElement>(null)
+  // Each page names the browser tab and the history entry; the dossier names itself once its teams are known.
+  useEffect(() => {
+    const names: Record<Page, string> = {
+      start: t('nav.start'),
+      scout: t('nav.scout'),
+      plan: t('nav.plan'),
+      board: t('nav.board'),
+      method: t('nav.method'),
+      dossier: t('dossier.open'),
+    }
+    document.title = `${names[page]} · ${t('nav.appName')}`
+  }, [page, t])
   return (
     <SeriesProvider initial={saved}>
       <ScoutFiltersProvider>
         <BriefProvider>
           <GuideProvider>
             <DropUnknownTeams />
+            <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>
+              {t('nav.skipToContent')}
+            </button>
             <NarrowBanner />
             <Box style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh', background: tokens.canvas }}>
               <Box component="aside" p={12} style={{ flex: '1 1 232px', maxWidth: 232, display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -101,7 +117,7 @@ export default function App() {
                   </Text>
                 </Box>
               </Box>
-              <Box component="main" style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
+              <Box component="main" id="main" tabIndex={-1} ref={mainRef} style={{ flex: '999 1 560px', minWidth: 0, padding: '8px 8px 8px 0' }}>
                 <Paper
                   withBorder
                   radius="lg"
