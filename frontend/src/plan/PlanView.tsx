@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Box, Button, Group, SegmentedControl, Select, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { usePlan, useTeams } from '../api/hooks'
@@ -43,6 +44,12 @@ export function PlanView() {
   // The plan follows the games recorded on the series board, and a replay's point in time.
   const request = usePlanRequest()
   const plan = usePlan(request)
+  // The selection starts on the next game and returns there whenever the format, rules, teams or games change.
+  const nextGame = plan.data?.games[0]?.game_number ?? 1
+  const planKey = [ours, opponent, bestOf, preset, plan.data?.games.map((g) => g.game_number).join(',')].join('|')
+  const [pick, setPick] = useState<{ key: string; game: number | null }>({ key: planKey, game: null })
+  if (pick.key !== planKey) setPick({ key: planKey, game: null })
+  const selected = plan.data?.games.some((g) => g.game_number === pick.game) ? (pick.game as number) : nextGame
   const byId = (id: string | null) => teams.data?.find((t) => t.team_id === id) ?? null
   const ourTeam = byId(ours)
   const theirTeam = byId(opponent)
@@ -96,9 +103,9 @@ export function PlanView() {
         </>
       ) : (
         <>
-          <SeriesBox ours={ourTeam} theirs={theirTeam} games={plan.data.games} lockNote={lockNote} />
+          <SeriesBox ours={ourTeam} theirs={theirTeam} games={plan.data.games} lockNote={lockNote} selected={selected} onSelect={(game) => setPick({ key: planKey, game })} />
           <Group align="flex-start" gap="md" wrap="wrap">
-            <ComfortMatrix games={plan.data.games} />
+            <ComfortMatrix games={plan.data.games} selected={selected} />
             <Recommendations items={plan.data.recommendations} nextGame={plan.data.games[0]?.game_number ?? 1} />
           </Group>
           <Text c="dimmed" fz="xs">

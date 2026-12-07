@@ -180,7 +180,8 @@
       "game": "{{n}}세트",
       "next": "다음 세트",
       "willBePlayed": "진행 예정",
-      "chance": "확률 {{value}}%"
+      "chance": "확률 {{value}}%",
+      "hint": "세트를 선택하면 남은 숙련도 표에서 강조됩니다"
     },
     "matrix": {
       "title": "시리즈가 이어질 때 남는 숙련도",
