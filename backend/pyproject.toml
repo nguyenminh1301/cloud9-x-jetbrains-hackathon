@@ -13,7 +13,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "tzdata>=2026.6 ; sys_platform == 'win32'",
     "uvicorn[standard]>=0.55.0",
-    "zstandard>=0.25.0",
+    "zstandard>=0.26.0",
 ]
 
 [project.scripts]
